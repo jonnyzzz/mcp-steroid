@@ -5,6 +5,7 @@ import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.ide.plugins.contentModules
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.util.lang.UrlClassLoader
 import java.net.URI
 import java.net.URLClassLoader
 import java.nio.file.Files
@@ -39,6 +40,57 @@ class ScriptClassLoaderFactoryTest : BasePlatformTestCase() {
             "Expected ideClasspath to contain ProgramRunnerUtil classpath entry: $resourceEntry",
             ideEntries.any { it.normalize() == resourceEntry.normalize() },
         )
+    }
+
+    fun testIdeClasspathStartsWithPluginJars(): Unit = timeoutRunBlocking(30.seconds) {
+        // A script compiles against the plugin's own jars first, so it sees the libraries the
+        // plugin bundles (e.g. Jackson for printJson, #489) and never a platform copy.
+        val pluginJars = (ScriptClassLoaderFactory::class.java.classLoader as UrlClassLoader).files
+            .filter { Files.exists(it) }
+            .distinct()
+        assertFalse("Expected the plugin's own jars", pluginJars.isEmpty())
+        assertEquals(pluginJars, scriptClassLoaderFactory.ideClasspath().take(pluginJars.size))
+    }
+
+    fun testIdeDelegatePrefersFirstLoaderOverLastUsedGuess(): Unit = timeoutRunBlocking(30.seconds) {
+        // The first candidate is MCP Steroid itself. A class it can load must come from it even
+        // when the delegate last used another loader that has its own copy of that class.
+        val root = Files.createTempDirectory("ide-cl-first")
+        val firstCl = URLClassLoader(
+            arrayOf(createSyntheticClassJar(root, "first.jar", "ScriptClassLoaderShared").toUri().toURL()),
+            null,
+        )
+        val secondCl = URLClassLoader(
+            arrayOf(
+                createSyntheticClassJar(root, "second-shared.jar", "ScriptClassLoaderShared").toUri().toURL(),
+                createSyntheticClassJar(root, "second-only.jar", "ScriptClassLoaderSecondOnly").toUri().toURL(),
+            ),
+            null,
+        )
+        val delegate = scriptClassLoaderFactory.newIdeDelegateLoaderForTests(listOf(firstCl, secondCl))
+
+        assertSame(secondCl, delegate.loadClass("ScriptClassLoaderSecondOnly").classLoader)
+        assertSame(
+            "the first loader must win over the last-used one",
+            firstCl,
+            delegate.loadClass("ScriptClassLoaderShared").classLoader,
+        )
+    }
+
+    fun testScriptLinksToPluginJackson(): Unit = timeoutRunBlocking(30.seconds) {
+        val loader = scriptClassLoaderFactory.execCodeClassloader(createEmptyJar(Files.createTempDirectory("script-jackson")))
+        val pluginLoader = ScriptClassLoaderFactory::class.java.classLoader
+        for (name in listOf(
+            "com.fasterxml.jackson.databind.ObjectMapper",
+            "com.fasterxml.jackson.core.JsonFactory",
+            "com.fasterxml.jackson.annotation.JsonProperty",
+        )) {
+            assertSame(
+                "A script must link $name to the plugin's Jackson",
+                Class.forName(name, false, pluginLoader),
+                loader.loadClass(name),
+            )
+        }
     }
 
     fun testExecCodeClassloaderLoadsClassFromJar(): Unit = timeoutRunBlocking(30.seconds) {

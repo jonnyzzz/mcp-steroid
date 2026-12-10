@@ -172,6 +172,21 @@ class PluginRuntimeCompatibilityTest {
             .substringBefore("\nJSON-PROBE-END")
         Assertions.assertEquals(PRINT_JSON_GOLDEN, actualJson, "printJson output must not change across IDE versions")
 
+        // 5. Jackson classpath — the plugin bundles Jackson and must never use a platform copy
+        //    (#489): the plugin defines Jackson from its own jars, scripts link to those very
+        //    classes, and the script compile classpath lists the bundled jars before any other.
+        session.mcpSteroid.mcpExecuteCode(
+            code = JACKSON_CLASSPATH_PROBE,
+            taskId = "runtime-compat-jackson-classpath",
+            reason = "Runtime compatibility check - bundled Jackson classpath",
+        ).assertExitCode(0, "the bundled Jackson classpath probe should succeed")
+            .assertOutputContains(
+                "ObjectMapper -> jackson-databind-2.22.2.jar",
+                "JsonFactory -> jackson-core-2.22.2.jar",
+                "JsonProperty -> jackson-annotations-2.22.jar",
+                "JACKSON_CLASSPATH_OK",
+                message = "scripts and the plugin must both use the bundled Jackson, first on the compile classpath",
+            )
     }
 
     private companion object {
@@ -212,6 +227,41 @@ class PluginRuntimeCompatibilityTest {
             printJson(arrayOf(1, 2, 3))
             printJson(listOf(DeprecationLevel.WARNING, DeprecationLevel.ERROR))
             println("JSON-PROBE-END")
+        """.trimIndent()
+
+        val JACKSON_CLASSPATH_PROBE = """
+            import com.fasterxml.jackson.annotation.JsonProperty
+            import com.fasterxml.jackson.core.JsonFactory
+            import com.fasterxml.jackson.databind.ObjectMapper
+            import com.intellij.util.lang.UrlClassLoader
+            import com.jonnyzzz.mcpSteroid.koltinc.scriptClassLoaderFactory
+            import java.nio.file.Files
+            import java.util.zip.ZipFile
+
+            val pluginLoader = com.jonnyzzz.mcpSteroid.execution.McpScriptContext::class.java.classLoader
+            val pluginJars = (pluginLoader as UrlClassLoader).files.toSet()
+            val compileClasspath = scriptClassLoaderFactory.ideClasspath()
+            val problems = mutableListOf<String>()
+            for (scriptSide in listOf(ObjectMapper::class.java, JsonFactory::class.java, JsonProperty::class.java)) {
+                val pluginSide = Class.forName(scriptSide.name, false, pluginLoader)
+                if (pluginSide.classLoader !== pluginLoader) {
+                    problems += "${'$'}{scriptSide.name}: the plugin uses the copy from ${'$'}{pluginSide.classLoader}, not its bundled jar"
+                }
+                if (scriptSide !== pluginSide) {
+                    problems += "${'$'}{scriptSide.name}: the script links to ${'$'}{scriptSide.classLoader}, the plugin to ${'$'}{pluginSide.classLoader}"
+                }
+                val entry = scriptSide.name.replace('.', '/') + ".class"
+                val first = compileClasspath.firstOrNull { jar ->
+                    Files.isRegularFile(jar) && ZipFile(jar.toFile()).use { it.getEntry(entry) != null }
+                }
+                if (first == null || first !in pluginJars) {
+                    problems += "${'$'}{scriptSide.name}: first on the script compile classpath is ${'$'}first, not a bundled plugin jar"
+                } else {
+                    println("${'$'}{scriptSide.simpleName} -> ${'$'}{first.fileName}")
+                }
+            }
+            check(problems.isEmpty()) { problems.joinToString("\n") }
+            println("JACKSON_CLASSPATH_OK")
         """.trimIndent()
 
         val PRINT_JSON_GOLDEN = """

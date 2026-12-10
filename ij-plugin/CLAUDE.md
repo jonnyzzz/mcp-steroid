@@ -408,6 +408,22 @@ pointing it back into WSL makes compiler I/O use the UNC path again. The BTA mig
 `cmd.exe /c kotlinc.bat` environment-routing failure from #78, but direct BTA output on WSL storage
 remains unverified.
 
+### Third-party libraries: bundle them, never borrow the platform's
+
+The platform's own libraries (`intellij.libraries.*`) are not API. Their packaging moves between
+releases — 2026.3 (263) turned Jackson into content modules hidden from non-bundled plugins, so
+every `execute_code` failed with `NoClassDefFoundError: ObjectMapper` (#489). A library the plugin
+uses goes into `dependencies { implementation(...) }` and the `verifyBundledLibraries` allowlist.
+Do not depend on a platform library module in `plugin.xml` either: that ties plugin loading to a
+module name that may be repackaged again.
+
+Scripts must see the plugin's copies — e.g. an `ObjectMapper` ignores annotations of another
+Jackson — so `ScriptClassLoaderFactory` puts MCP Steroid itself FIRST: its jars lead the script
+compile classpath, and its classloader is asked before any other at runtime. There is no
+per-library special case. Guarded by `ScriptClassLoaderFactoryTest` (in-process) and by the golden
+`printJson` + Jackson classpath steps of `PluginRuntimeCompatibilityTest` (Docker, every released
+IDE).
+
 ### Kotlin compiler version
 
 The snippet compiler is the Kotlin Build Tools implementation pinned directly in
