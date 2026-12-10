@@ -424,6 +424,11 @@ per-library special case. Guarded by `ScriptClassLoaderFactoryTest` (in-process)
 `printJson` + Jackson classpath steps of `PluginRuntimeCompatibilityTest` (Docker, every released
 IDE).
 
+The opposite case is a library the platform documents as provided: slf4j (`lib/util-8.jar`). It
+stays excluded from the plugin (`configurations.implementation { exclude(group = "org.slf4j") }`);
+`verifyBundledLibraries` fails if any bundled jar carries `org/slf4j/` classes, and the Docker
+classpath probe asserts the plugin resolves `org.slf4j.LoggerFactory` from the IDE's own loader.
+
 ### Kotlin compiler version
 
 The snippet compiler is the Kotlin Build Tools implementation pinned directly in

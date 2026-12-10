@@ -172,9 +172,10 @@ class PluginRuntimeCompatibilityTest {
             .substringBefore("\nJSON-PROBE-END")
         Assertions.assertEquals(PRINT_JSON_GOLDEN, actualJson, "printJson output must not change across IDE versions")
 
-        // 5. Jackson classpath — the plugin bundles Jackson and must never use a platform copy
+        // 5. Library classpath — the plugin bundles Jackson and must never use a platform copy
         //    (#489): the plugin defines Jackson from its own jars, scripts link to those very
         //    classes, and the script compile classpath lists the bundled jars before any other.
+        //    slf4j is platform-provided: the plugin must resolve it from the IDE's own loader.
         session.mcpSteroid.mcpExecuteCode(
             code = JACKSON_CLASSPATH_PROBE,
             taskId = "runtime-compat-jackson-classpath",
@@ -184,8 +185,10 @@ class PluginRuntimeCompatibilityTest {
                 "ObjectMapper -> jackson-databind-2.22.2.jar",
                 "JsonFactory -> jackson-core-2.22.2.jar",
                 "JsonProperty -> jackson-annotations-2.22.jar",
+                "LoggerFactory -> platform",
                 "JACKSON_CLASSPATH_OK",
-                message = "scripts and the plugin must both use the bundled Jackson, first on the compile classpath",
+                message = "scripts and the plugin must both use the bundled Jackson, first on the compile " +
+                    "classpath, and the platform-provided slf4j",
             )
     }
 
@@ -259,6 +262,14 @@ class PluginRuntimeCompatibilityTest {
                 } else {
                     println("${'$'}{scriptSide.simpleName} -> ${'$'}{first.fileName}")
                 }
+            }
+            // slf4j is the opposite case: the platform provides it, the plugin must not bundle it.
+            val platformLoader = com.intellij.openapi.diagnostic.Logger::class.java.classLoader
+            val slf4j = Class.forName("org.slf4j.LoggerFactory", false, pluginLoader)
+            if (slf4j.classLoader === pluginLoader || slf4j.classLoader !== platformLoader) {
+                problems += "org.slf4j.LoggerFactory: the plugin uses the copy from ${'$'}{slf4j.classLoader}, expected the platform's ${'$'}platformLoader"
+            } else {
+                println("LoggerFactory -> platform")
             }
             check(problems.isEmpty()) { problems.joinToString("\n") }
             println("JACKSON_CLASSPATH_OK")

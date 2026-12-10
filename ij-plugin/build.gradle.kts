@@ -13,6 +13,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
 import java.util.*
+import java.util.zip.ZipFile
 
 plugins {
     kotlin("jvm")
@@ -719,6 +720,25 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
                 appendLine()
                 appendLine("Update expectedLibraries in build.gradle.kts if this change is intentional.")
             })
+        }
+
+        // Platform-provided libraries must stay platform-provided: no bundled jar may carry
+        // their classes, not even shaded into another jar. slf4j is the platform's logging API
+        // (lib/util-8.jar); a second copy in the plugin classloader would split logging.
+        val platformProvidedPackages = listOf("org/slf4j/")
+        val leaks = sortedSetOf<String>()
+        zipTree(zip).matching { include("${pluginPrefix}lib/*.jar") }.forEach { jar ->
+            ZipFile(jar).use { z ->
+                for (pkg in platformProvidedPackages) {
+                    if (z.stream().anyMatch { it.name.startsWith(pkg) }) leaks += "${jar.name}: $pkg"
+                }
+            }
+        }
+        if (leaks.isNotEmpty()) {
+            throw GradleException(
+                "Platform-provided classes are bundled in the plugin (they must come from the IDE):\n" +
+                    leaks.joinToString("\n") { "  - $it" }
+            )
         }
     }
 }
