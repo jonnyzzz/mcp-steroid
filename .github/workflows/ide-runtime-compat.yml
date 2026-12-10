@@ -1,0 +1,104 @@
+# Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: IDE Runtime Compat
+
+# Installs the production plugin .zip into every released IntelliJ IDEA major the plugin
+# supports (sinceBuild = 261) and runs the core MCP tools against it — the
+# PluginRuntimeCompatibilityTest pinned cases. These catch breaks that only show up at
+# runtime in one IDE release and that neither compilation nor the Plugin Verifier sees,
+# e.g. 2026.3 hiding the platform's Jackson from plugin classloaders (#489).
+#
+# Full coverage (all products, EAP, the compat lane) stays on TeamCity; this workflow is the
+# GitHub-side check for the released-IDE matrix. One IDE container per job: an IDE container
+# needs several GB of RAM, so cases never share a runner.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ij-plugin/**'
+      - 'kotlin-cli/**'
+      - 'mcp-*/**'
+      - 'test-integration/**'
+      - 'intellij-downloader/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - '.github/workflows/ide-runtime-compat.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ij-plugin/**'
+      - 'kotlin-cli/**'
+      - 'mcp-*/**'
+      - 'test-integration/**'
+      - 'intellij-downloader/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - '.github/workflows/ide-runtime-compat.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ide-runtime-compat-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  runtime-compat:
+    name: IntelliJ IDEA ${{ matrix.ide }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ide: ["2026_1", "2026_2", "2026_3"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The runner image ships ~14 GB free; the IDE archive, the IDE Docker image and the
+      # Gradle caches need more. Drop toolchains this build never uses.
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force
+          df -h /
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: temurin
+
+      - name: Run PluginRuntimeCompatibilityTest (IntelliJ IDEA ${{ matrix.ide }})
+        env:
+          BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN }}
+        run: |
+          ./gradlew :test-integration:test \
+            "-PtestFilter=*PluginRuntimeCompatibilityTest.runtime compat idea ${{ matrix.ide }}" \
+            --no-daemon \
+            --stacktrace
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-compat-idea-${{ matrix.ide }}
+          path: |
+            test-integration/build/test-logs/
+            test-integration/build/reports/tests/
+          if-no-files-found: warn
+          retention-days: 14

@@ -672,7 +672,25 @@ Build the plugin against IntelliJ 2025.3 (253), then run the same binary against
 | `PluginRuntimeCompatibilityTest` | Plugin **runs** correctly in newer IDEs | Docker IDE container + MCP tool calls |
 
 `PluginRuntimeCompatibilityTest` exercises `list_windows`, which triggers mcp-steroid#18
-(ClassCastException on the `kotlin.Pair` vs `c.i.o.u.Pair` type change in 262).
+(ClassCastException on the `kotlin.Pair` vs `c.i.o.u.Pair` type change in 262), and `printJson`,
+which caught 2026.3 hiding the platform's Jackson from plugin classloaders (#489 — the plugin now
+bundles `jackson-databind`). Two more steps guard that bundled Jackson on every IDE:
+- **golden `printJson` output** — recorded with the pre-#489 plugin (platform Jackson) on 2026.1 and
+  2026.2; any serialization drift (escaping, `isX` getters, enums, annotations declared in the
+  script) fails the comparison;
+- **Jackson classpath probe** — the plugin defines `ObjectMapper` / `JsonFactory` / `JsonProperty`
+  from its own jars, the script links to those very classes, and the first jar carrying each of them
+  on the script compile classpath (`ScriptClassLoaderFactory.ideClasspath()`, which lists the
+  plugin's own jars first) is the bundled one;
+  `org.slf4j.LoggerFactory`, platform-provided, must come from the IDE's own loader.
+
+Besides the rolling `idea stable` / `idea eap` cases it has one **pinned** case per released
+IntelliJ IDEA major the plugin supports — `runtime compat idea 2026_1`, `2026_2`, `2026_3` — each
+asserting that the resolved IDE really is that release. Add a case for every new release, together
+with its entry in `McpSteroidIdeTargets.verifierTargets` (Plugin Verifier; 263 waits for a verifier
+that resolves the VCS API moved into the bundled `com.intellij.platform.vcs` plugin, see the comment
+there). The pinned cases also run on GitHub Actions (`.github/workflows/ide-runtime-compat.yml`, one
+runner per IDE).
 
 ```bash
 ./gradlew :test-integration:test --tests '*PluginBuildCompatibilityTest*'
