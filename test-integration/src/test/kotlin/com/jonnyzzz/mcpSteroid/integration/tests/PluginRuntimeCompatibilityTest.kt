@@ -26,6 +26,13 @@ import java.util.concurrent.TimeUnit
  * direction (mcp-steroid#18) — a regression in either direction surfaces
  * here as ClassCastException at runtime.
  *
+ * The pinned `idea 2026_N` cases cover every released major the plugin
+ * supports (`sinceBuild = 261`), independently of where the rolling
+ * stable/EAP channels currently point. Each one also asserts that the
+ * resolved IDE really is the requested release, so a resolver slide
+ * cannot silently drop an old major from the matrix. Add a case here for
+ * every new IntelliJ release.
+ *
  * The PyCharm cases (since followup #1) are the prod-minimal-deps gate:
  * vanilla PyCharm does NOT ship `com.intellij.java` or
  * `org.jetbrains.kotlin`. If the plugin accidentally pulls a type from
@@ -53,6 +60,24 @@ class PluginRuntimeCompatibilityTest {
             dockerFileBase = "ide-agent",
         )
 
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    fun `runtime compat idea 2026_1`() =
+        verifyRuntimeCompat(
+            distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "2026.1"),
+            dockerFileBase = "ide-agent",
+            expectedVersionPrefix = "2026.1",
+        )
+
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    fun `runtime compat idea 2026_2`() =
+        verifyRuntimeCompat(
+            distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "2026.2"),
+            dockerFileBase = "ide-agent",
+            expectedVersionPrefix = "2026.2",
+        )
+
     /**
      * Vanilla PyCharm — prod-minimal-deps gate. The production plugin must
      * load even though PyCharm doesn't ship `com.intellij.java` or
@@ -78,6 +103,7 @@ class PluginRuntimeCompatibilityTest {
     private fun verifyRuntimeCompat(
         distribution: IdeDistribution,
         dockerFileBase: String,
+        expectedVersionPrefix: String? = null,
     ) = runWithCloseableStack { lifetime ->
         val session = IntelliJContainer.create(lifetime,IntelliJContainerOpts(
             dockerFileBase,
@@ -106,5 +132,104 @@ class PluginRuntimeCompatibilityTest {
             reason = "Runtime compatibility check",
         ).assertExitCode(0, "execute_code should succeed")
             .assertOutputContains("RUNTIME_COMPAT_OK", message = "should print IDE version")
+            .also { result ->
+                if (expectedVersionPrefix != null) {
+                    result.assertOutputContains(
+                        "RUNTIME_COMPAT_OK: $expectedVersionPrefix",
+                        message = "the resolved IDE must be the requested $expectedVersionPrefix release",
+                    )
+                }
+            }
+
+        // 4. printJson — exact output on every IDE. The expected text was recorded with the plugin
+        //    serializing through the platform's Jackson on 2026.1 and 2026.2 (before #489); the
+        //    bundled Jackson must keep it byte-identical there and produce the same on 2026.3.
+        //    Covers escaping, numbers, nulls, Kotlin data-class getters (`isX` naming), enums,
+        //    arrays, empty beans (FAIL_ON_EMPTY_BEANS is off) and Jackson annotations declared in
+        //    the script — those only work while the script and the serializer see one Jackson.
+        val json = session.mcpSteroid.mcpExecuteCode(
+            code = PRINT_JSON_PROBE,
+            taskId = "runtime-compat-json",
+            reason = "Runtime compatibility check - printJson",
+        ).assertExitCode(0, "printJson should succeed")
+        val actualJson = json.stdout.replace("\r\n", "\n")
+            .substringAfter("JSON-PROBE-BEGIN\n", missingDelimiterValue = "<no JSON-PROBE-BEGIN marker>")
+            .substringBefore("\nJSON-PROBE-END")
+        Assertions.assertEquals(PRINT_JSON_GOLDEN, actualJson, "printJson output must not change across IDE versions")
+
+    }
+
+    private companion object {
+        val PRINT_JSON_PROBE = """
+            import com.fasterxml.jackson.annotation.JsonIgnore
+            import com.fasterxml.jackson.annotation.JsonProperty
+
+            data class Probe(
+                val name: String,
+                val count: Int,
+                val big: Long,
+                val ratio: Double,
+                val active: Boolean,
+                val isFlag: Boolean,
+                val tags: List<String>,
+                val missing: String?,
+                val unit: java.util.concurrent.TimeUnit,
+            )
+            data class Annotated(
+                @get:JsonProperty("renamed") val original: String,
+                @get:JsonIgnore val hidden: String,
+                val visible: Int,
+            )
+            class Empty
+
+            println("JSON-PROBE-BEGIN")
+            printJson(mapOf(
+                "text" to "quote \" backslash \\ unicode \u00e9 tab\t end",
+                "int" to 1,
+                "double" to 0.5,
+                "null" to null,
+                "list" to listOf(1, "two", null),
+                "nested" to mapOf("a" to listOf(mapOf("b" to 2))),
+            ))
+            printJson(Probe("probe", 42, 1234567890123L, 0.25, true, false, listOf("x", "y"), null, java.util.concurrent.TimeUnit.SECONDS))
+            printJson(Annotated("value", "secret", 3))
+            printJson(Empty())
+            printJson(arrayOf(1, 2, 3))
+            printJson(listOf(DeprecationLevel.WARNING, DeprecationLevel.ERROR))
+            println("JSON-PROBE-END")
+        """.trimIndent()
+
+        val PRINT_JSON_GOLDEN = """
+            {
+              "text" : "quote \" backslash \\ unicode é tab\t end",
+              "int" : 1,
+              "double" : 0.5,
+              "null" : null,
+              "list" : [ 1, "two", null ],
+              "nested" : {
+                "a" : [ {
+                  "b" : 2
+                } ]
+              }
+            }
+            {
+              "name" : "probe",
+              "count" : 42,
+              "big" : 1234567890123,
+              "ratio" : 0.25,
+              "active" : true,
+              "tags" : [ "x", "y" ],
+              "missing" : null,
+              "unit" : "SECONDS",
+              "flag" : false
+            }
+            {
+              "visible" : 3,
+              "renamed" : "value"
+            }
+            { }
+            [ 1, 2, 3 ]
+            [ "WARNING", "ERROR" ]
+        """.trimIndent()
     }
 }
