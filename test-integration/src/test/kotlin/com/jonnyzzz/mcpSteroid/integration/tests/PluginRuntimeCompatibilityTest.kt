@@ -79,6 +79,21 @@ class PluginRuntimeCompatibilityTest {
         )
 
     /**
+     * 2026.3 (263) no longer exposes the platform's Jackson to a non-bundled
+     * plugin's classloader — every execute_code failed with
+     * `NoClassDefFoundError: com/fasterxml/jackson/databind/ObjectMapper`
+     * (JetBrains/mcp-steroid#489).
+     */
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    fun `runtime compat idea 2026_3`() =
+        verifyRuntimeCompat(
+            distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "2026.3"),
+            dockerFileBase = "ide-agent",
+            expectedVersionPrefix = "2026.3",
+        )
+
+    /**
      * Vanilla PyCharm — prod-minimal-deps gate. The production plugin must
      * load even though PyCharm doesn't ship `com.intellij.java` or
      * `org.jetbrains.kotlin`. A regression that drags one of those plugins
