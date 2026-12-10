@@ -326,7 +326,7 @@ intellijPlatform {
             // downloaded + unpacked into `build/local-ides/<P>-<build>-<os>-<arch>/`
             // (where <P> is IU for IDEA, PY for PyCharm) and fed to IPGP via
             // `local(file)`. The per-major matrix lives in
-            // `McpSteroidIdeTargets.verifierTargets` so adding 263 EAP later is
+            // `McpSteroidIdeTargets.verifierTargets` so adding the next major is
             // a single-place edit covered by `McpSteroidIdeTargetsTest`. The
             // product axis follows `targetIdeProduct` so a PyCharm build
             // verifies against PyCharm IDEs, not IDEA ones (audit #11).
@@ -449,7 +449,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
 // bundle. A LinkageError in the forked JVM fails the build at :check time
 // (wired below) and at :verifyPlugin time.
 //
-// One sub-task per verifierTargets entry, so 262 EAP is exercised alongside 261.
+// One sub-task per verifierTargets entry, so every verified major gets its own check.
 val verifyBundledKotlinxRuntimeTasks = McpSteroidIdeTargets.verifierTargets.map { target ->
     tasks.register("verifyBundledKotlinxRuntime${target.major}", VerifyBundledKotlinxRuntimeTask::class) {
         group = "verification"
