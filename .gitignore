@@ -5,6 +5,8 @@
 *.kotlin_module
 build/
 
+brand/
+
 .claude/scheduled_tasks.lock
 .claude/worktrees
 
