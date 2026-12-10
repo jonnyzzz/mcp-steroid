@@ -92,6 +92,15 @@ jobs:
             --no-daemon \
             --stacktrace
 
+      # The IDE container writes parts of the run dir (e.g. ide-config) as its own user with
+      # owner-only modes; make everything readable so the artifact upload can archive it.
+      - name: Make test logs readable
+        if: always()
+        run: |
+          if [ -d test-integration/build/test-logs ]; then
+            sudo chmod -R a+rX test-integration/build/test-logs
+          fi
+
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
