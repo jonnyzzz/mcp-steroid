@@ -252,6 +252,7 @@ class SteroidsMcpServer(
 
     private fun Application.mcpModule() {
         install(requestLoggingPlugin)
+        installMcpCors(extraAllowedHosts = { Registry.stringValue("mcp.steroid.server.allowedHosts") })
         install(SSE)
         routing {
                 with(McpHttpTransport) {
@@ -388,7 +389,8 @@ class SteroidsMcpServer(
             val method = call.request.httpMethod.value
             val uri = call.request.uri
             val remoteHost = call.request.local.remoteHost
-            log.info("[MCP-HTTP] <- $method $uri from $remoteHost")
+            val hostHeader = call.request.headers.getAll(HttpHeaders.Host)?.joinToString(",")
+            log.info("[MCP-HTTP] <- $method $uri from $remoteHost host=$hostHeader")
 
             call.response.pipeline.intercept(ApplicationSendPipeline.After) {
                 val status = call.response.status() ?: HttpStatusCode.OK

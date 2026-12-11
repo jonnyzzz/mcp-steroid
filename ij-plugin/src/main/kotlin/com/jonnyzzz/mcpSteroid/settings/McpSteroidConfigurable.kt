@@ -380,7 +380,8 @@ class McpSteroidConfigurable : BoundConfigurable(DISPLAY_NAME) {
                 comment(
                     "Port and bind address are configurable via the IDE Registry: " +
                         "<code>mcp.steroid.server.port</code> (0 = auto-assign) and " +
-                        "<code>mcp.steroid.server.host</code>."
+                        "<code>mcp.steroid.server.host</code>. Host names other than localhost, 127.0.0.1 " +
+                        "and [::1] must be listed in <code>mcp.steroid.server.allowedHosts</code>."
                 )
             }
         }

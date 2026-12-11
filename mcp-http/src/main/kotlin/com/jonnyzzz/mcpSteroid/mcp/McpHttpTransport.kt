@@ -22,7 +22,6 @@ import kotlinx.serialization.json.jsonObject
  * The transport supports:
  * - POST requests for sending messages (requests and notifications)
  * - GET requests for establishing SSE streams for server-to-client notifications
- * - OPTIONS requests for CORS preflight
  * - Session management via Mcp-Session-Id header
  *
  * Header requirements per MCP spec:
@@ -45,14 +44,9 @@ object McpHttpTransport {
      */
     fun Route.installMcp(path: String, server: McpServerCore) {
         route(path) {
-            // OPTIONS - CORS preflight
-            options {
-                handleOptions(call)
-            }
-
             // POST - Handle incoming messages (requests and notifications)
             post {
-                addCorsHeaders(call)
+                addProtocolVersionHeader(call)
                 handlePost(call, server)
             }
 
@@ -61,13 +55,13 @@ object McpHttpTransport {
             // - Client MUST include Accept header with text/event-stream
             // - Server MUST return Content-Type: text/event-stream OR HTTP 405 Method Not Allowed
             get {
-                addCorsHeaders(call)
+                addProtocolVersionHeader(call)
                 handleGet(call, server)
             }
 
             // DELETE - Terminate session
             delete {
-                addCorsHeaders(call)
+                addProtocolVersionHeader(call)
                 val remoteHost = call.request.local.remoteHost
                 log.info("[MCP] DELETE request from $remoteHost")
                 handleDelete(call, server)
@@ -76,27 +70,10 @@ object McpHttpTransport {
     }
 
     /**
-     * Handle OPTIONS preflight requests for CORS.
+     * Per MCP 2025-11-25 spec: include the protocol version in all responses.
+     * CORS is not handled here: see [installMcpCors].
      */
-    private suspend fun handleOptions(call: ApplicationCall) {
-        val remoteHost = call.request.local.remoteHost
-        log.info("[MCP] OPTIONS request from $remoteHost - returning CORS headers")
-        addCorsHeaders(call)
-        call.respond(HttpStatusCode.NoContent)
-    }
-
-    /**
-     * Add CORS headers to allow cross-origin requests from Claude CLI and other tools.
-     */
-    private fun addCorsHeaders(call: ApplicationCall) {
-        call.response.header("Access-Control-Allow-Origin", "*")
-        call.response.header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        call.response.header(
-            "Access-Control-Allow-Headers",
-            "Content-Type, Accept, $SESSION_HEADER, $SESSION_NOTICE_HEADER, $PROTOCOL_VERSION_HEADER"
-        )
-        call.response.header("Access-Control-Expose-Headers", "$SESSION_HEADER, $SESSION_NOTICE_HEADER, $PROTOCOL_VERSION_HEADER")
-        // Per MCP 2025-11-25 spec: Include protocol version in all responses
+    private fun addProtocolVersionHeader(call: ApplicationCall) {
         call.response.header(PROTOCOL_VERSION_HEADER, MCP_PROTOCOL_VERSION)
     }
 

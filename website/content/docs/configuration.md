@@ -13,6 +13,7 @@ MCP Steroid can be configured via IntelliJ's Registry (`Help > Find Action > Reg
 |-------------|---------|-------------|
 | `mcp.steroid.server.port` | `6315` | MCP server port. Use `0` for auto-assign. The actual URL is written to `.idea/mcp-steroid.md`. |
 | `mcp.steroid.server.host` | `127.0.0.1` | MCP server bind address. Use `0.0.0.0` for Docker/remote access. |
+| `mcp.steroid.server.allowedHosts` | (empty) | Extra host names the server answers to, besides `localhost`, `127.0.0.1` and `[::1]`. Comma-separated; `*` matches any characters; ports are ignored. Example: `host.docker.internal, *.corp.example`. A request whose `Host` header, or whose web page `Origin`, names any other host gets HTTP 403. Needed when an agent reaches the IDE by another name, e.g. from a Docker container. |
 
 ## Execution
 
