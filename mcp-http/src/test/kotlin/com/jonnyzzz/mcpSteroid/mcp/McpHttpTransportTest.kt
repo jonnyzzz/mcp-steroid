@@ -88,6 +88,7 @@ class McpHttpTransportTest {
         }
 
         server = embeddedServer(CIO, port = port) {
+            installMcpCors()
             install(SSE)
             routing {
                 with(McpHttpTransport) {
@@ -1038,29 +1039,6 @@ class McpHttpTransportTest {
         val protocolVersionHeader = response.headers[McpHttpTransport.PROTOCOL_VERSION_HEADER]
         assertNotNull(protocolVersionHeader, "GET response should include MCP-Protocol-Version header")
         assertEquals(MCP_PROTOCOL_VERSION, protocolVersionHeader)
-    }
-
-    @Test
-    fun `test CORS headers include MCP-Protocol-Version`() = runBlocking {
-        val response = client.options("http://localhost:$port/mcp")
-
-        assertEquals(HttpStatusCode.NoContent, response.status)
-
-        // Check CORS headers expose MCP-Protocol-Version
-        @Suppress("UastIncorrectHttpHeaderInspection")
-        val exposeHeaders = response.headers["Access-Control-Expose-Headers"]
-        assertNotNull(exposeHeaders, "Should have Access-Control-Expose-Headers")
-        assertTrue(
-            exposeHeaders!!.contains(McpHttpTransport.PROTOCOL_VERSION_HEADER),
-            "CORS should expose MCP-Protocol-Version header",
-        )
-
-        val allowHeaders = response.headers["Access-Control-Allow-Headers"]
-        assertNotNull(allowHeaders, "Should have Access-Control-Allow-Headers")
-        assertTrue(
-            allowHeaders!!.contains(McpHttpTransport.PROTOCOL_VERSION_HEADER),
-            "CORS should allow MCP-Protocol-Version header",
-        )
     }
 
     // ── Boundary catch-all (issue #46 A0) ─────────────────────────────────

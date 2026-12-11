@@ -252,6 +252,7 @@ class SteroidsMcpServer(
 
     private fun Application.mcpModule() {
         install(requestLoggingPlugin)
+        installMcpCors()
         install(SSE)
         routing {
                 with(McpHttpTransport) {
