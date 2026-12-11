@@ -3,7 +3,6 @@ package com.jonnyzzz.mcpSteroid.ideDownloader
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -33,14 +32,11 @@ class McpSteroidIdeTargetsTest {
     }
 
     @Test
-    fun `262 entry uses the named per-major EAP snapshot tag`() {
-        val target = McpSteroidIdeTargets.verifierTargets.singleOrNull { it.major == "262" }
-        assertNotNull("262 verifier entry must exist", target)
+    fun `released majors are pinned by their public version`() {
         assertEquals(
-            "262 must use the per-major EAP-SNAPSHOT spelling so a future 263 EAP " +
-                "cut cannot silently take its place.",
-            "262-EAP-SNAPSHOT",
-            target!!.version,
+            "Each released major is verified against its own release line, never an EAP tag.",
+            mapOf("261" to "2026.1", "262" to "2026.2"),
+            McpSteroidIdeTargets.verifierTargets.associate { it.major to it.version },
         )
     }
 

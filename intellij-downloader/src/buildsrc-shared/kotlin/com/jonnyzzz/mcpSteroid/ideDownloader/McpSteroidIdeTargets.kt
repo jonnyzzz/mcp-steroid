@@ -6,7 +6,7 @@ package com.jonnyzzz.mcpSteroid.ideDownloader
  *
  * [major] is the platform build-number major (e.g. "261", "262") and acts as
  * the per-major scope — every entry MUST be locked to one major, so a future
- * EAP cut (263) cannot silently take its place inside our verifier matrix.
+ * EAP cut cannot silently take its place inside our verifier matrix.
  *
  * [version] is what the IntelliJ Platform Gradle Plugin / the downloader's
  * products-API resolver consumes. It may be:
@@ -50,12 +50,21 @@ object McpSteroidIdeTargets {
      * deterministic Gradle task naming; the matrix-shape test
      * (`McpSteroidIdeTargetsTest`) enforces the per-major contract.
      *
-     * 262 uses the named EAP tag explicitly so a future 263 EAP cut surfaces
-     * as a missing-major test failure, not a silent slide.
+     * Released majors are pinned by their public version string, so an entry
+     * can never slide to another major.
      */
     val verifierTargets: List<IdeTarget> = listOf(
         IdeTarget(major = "261", version = "2026.1"),
-        IdeTarget(major = "262", version = "262-EAP-SNAPSHOT"),
+        IdeTarget(major = "262", version = "2026.2"),
+        // 263 (2026.3) is supported and covered by the pinned PluginRuntimeCompatibilityTest case,
+        // but not verified yet: Plugin Verifier 1.411 cannot resolve the VCS API that 263 moved into
+        // the bundled com.intellij.platform.vcs plugin, for any plugin (it reports AbstractVcs,
+        // ChangeListManager, ... unresolved even for the bundled GitHub plugin). Add
+        // IdeTarget(major = "263", version = "2026.3") once a verifier release resolves them.
+        //
+        // Next major EAP: 2027.1 is 271 (there is no 264..270 line). Add
+        // IdeTarget(major = "271", version = "271-EAP-SNAPSHOT") once the IntelliJ snapshots
+        // repository publishes it; as of 2026-12-11 it has only 271.4796-EAP-CANDIDATE.
     )
 
     /** All IDE entries the build cares about, deduplicated. */

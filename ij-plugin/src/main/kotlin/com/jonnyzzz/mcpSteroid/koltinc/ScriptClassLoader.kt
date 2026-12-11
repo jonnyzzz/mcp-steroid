@@ -21,12 +21,21 @@ inline val scriptClassLoaderFactory get(): ScriptClassLoaderFactory = service()
 
 @Service(Service.Level.APP)
 class ScriptClassLoaderFactory {
+    /**
+     * Loaded plugins with MCP Steroid itself first. A script compiles and links against the
+     * plugin's own classpath before anything else, so it sees the very libraries the plugin
+     * bundles (e.g. the Jackson behind `printJson`, #489) instead of a platform copy whose
+     * packaging changes between IDE releases.
+     */
     private fun orderedPluginDescriptors(): List<IdeaPluginDescriptor> {
-        return PluginManagerCore.loadedPlugins
+        val ownClassLoader = ScriptClassLoaderFactory::class.java.classLoader
+        val (own, others) = PluginManagerCore.loadedPlugins
             .filter {
                 //make sure we are not dealing with removed plugins
                 PluginManagerCore.isLoaded(it.pluginId)
             }
+            .partition { it.pluginClassLoader === ownClassLoader }
+        return own + others
     }
 
     fun execCodeClassloader(jar: Path): ClassLoader {
@@ -34,6 +43,10 @@ class ScriptClassLoaderFactory {
         return URLClassLoader(arrayOf(jar.toUri().toURL()), newIdeClassloader())
     }
 
+    /**
+     * Compile classpath for scripts: MCP Steroid's own jars first, then every other loaded
+     * plugin and content module (see [orderedPluginDescriptors]).
+     */
     fun ideClasspath(): List<Path> {
         return orderedPluginDescriptors()
             .asSequence()
@@ -86,6 +99,14 @@ class ScriptClassLoaderFactory {
 
             @Throws(ClassNotFoundException::class)
             override fun findClass(name: String): Class<*> {
+                // The first candidate (MCP Steroid itself, see orderedPluginDescriptors) always
+                // wins, matching ideClasspath() order. It is asked before the guesses below, which
+                // may point at another loader that has a different copy of the same class.
+                val first = candidates.firstOrNull()
+                if (first != null && first.getResource(name.replace('.', '/') + ".class") != null) {
+                    return first.loadClass(name)
+                }
+
                 val hash = StringHash.buz(name.substringBefore("$"))
 
                 var c: Class<*>? = null

@@ -13,6 +13,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
 import java.util.*
+import java.util.zip.ZipFile
 
 plugins {
     kotlin("jvm")
@@ -220,6 +221,12 @@ dependencies {
     // PostHog analytics
     implementation("com.posthog:posthog-server:2.3.0")
 
+    // printJson serializer (McpScriptContextImpl). Bundled because the platform's
+    // Jackson lives in the intellij.libraries.jackson.databind content module, which
+    // 2026.3 (263) no longer exposes to a non-bundled plugin's classloader (#489).
+    // Pinned to the version the 263 platform ships.
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.22.2")
+
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation(project(":intellij-downloader"))
@@ -319,7 +326,7 @@ intellijPlatform {
             // downloaded + unpacked into `build/local-ides/<P>-<build>-<os>-<arch>/`
             // (where <P> is IU for IDEA, PY for PyCharm) and fed to IPGP via
             // `local(file)`. The per-major matrix lives in
-            // `McpSteroidIdeTargets.verifierTargets` so adding 263 EAP later is
+            // `McpSteroidIdeTargets.verifierTargets` so adding the next major is
             // a single-place edit covered by `McpSteroidIdeTargetsTest`. The
             // product axis follows `targetIdeProduct` so a PyCharm build
             // verifies against PyCharm IDEs, not IDEA ones (audit #11).
@@ -442,7 +449,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
 // bundle. A LinkageError in the forked JVM fails the build at :check time
 // (wired below) and at :verifyPlugin time.
 //
-// One sub-task per verifierTargets entry, so 262 EAP is exercised alongside 261.
+// One sub-task per verifierTargets entry, so every verified major gets its own check.
 val verifyBundledKotlinxRuntimeTasks = McpSteroidIdeTargets.verifierTargets.map { target ->
     tasks.register("verifyBundledKotlinxRuntime${target.major}", VerifyBundledKotlinxRuntimeTask::class) {
         group = "verification"
@@ -667,6 +674,9 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             //libraries
             "lib/config-1.4.5.jar",
             "lib/gson-2.10.1.jar",
+            "lib/jackson-annotations-2.22.jar",
+            "lib/jackson-core-2.22.2.jar",
+            "lib/jackson-databind-2.22.2.jar",
             "lib/jansi-2.4.2.jar",
 
             "lib/ktor-events-jvm-3.3.2.jar",
@@ -710,6 +720,25 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
                 appendLine()
                 appendLine("Update expectedLibraries in build.gradle.kts if this change is intentional.")
             })
+        }
+
+        // Platform-provided libraries must stay platform-provided: no bundled jar may carry
+        // their classes, not even shaded into another jar. slf4j is the platform's logging API
+        // (lib/util-8.jar); a second copy in the plugin classloader would split logging.
+        val platformProvidedPackages = listOf("org/slf4j/")
+        val leaks = sortedSetOf<String>()
+        zipTree(zip).matching { include("${pluginPrefix}lib/*.jar") }.forEach { jar ->
+            ZipFile(jar).use { z ->
+                for (pkg in platformProvidedPackages) {
+                    if (z.stream().anyMatch { it.name.startsWith(pkg) }) leaks += "${jar.name}: $pkg"
+                }
+            }
+        }
+        if (leaks.isNotEmpty()) {
+            throw GradleException(
+                "Platform-provided classes are bundled in the plugin (they must come from the IDE):\n" +
+                    leaks.joinToString("\n") { "  - $it" }
+            )
         }
     }
 }
