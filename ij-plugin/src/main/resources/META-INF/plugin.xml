@@ -108,6 +108,9 @@
         <registryKey key="mcp.steroid.server.host" defaultValue="127.0.0.1"
             description="MCP server bind address (use 0.0.0.0 for Docker access)"/>
 
+        <registryKey key="mcp.steroid.server.allowedHosts" defaultValue=""
+            description="Extra host names the MCP server answers to, besides localhost, 127.0.0.1 and [::1]: comma-separated, * matches any characters, ports are ignored (e.g. host.docker.internal, *.corp.example). Checked against the Host header and against the Origin of web pages."/>
+
         <!-- Demo Mode registry keys -->
         <registryKey key="mcp.steroid.demo.enabled" defaultValue="false"
             description="Enable Demo Mode overlay for MCP execution"/>

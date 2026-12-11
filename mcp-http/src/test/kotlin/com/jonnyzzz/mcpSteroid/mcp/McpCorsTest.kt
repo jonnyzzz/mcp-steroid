@@ -20,15 +20,20 @@ import java.net.Socket
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * CORS of the MCP HTTP server ([installMcpCors]), wired as in production:
- * CORS headers appear only when the request carries an `Origin`, only loopback origins get them,
- * and every other origin is refused with 403 before the MCP route runs.
+ * Host check and CORS of the MCP HTTP server ([installMcpCors]), wired as in production:
+ * every request must name an allowed host in `Host`; CORS headers appear only when the request
+ * carries an `Origin`, only pages on allowed hosts get them, and everything else is refused with
+ * 403 before the MCP route runs. Allowed hosts are loopback plus [extraHosts], the stand-in for
+ * the `mcp.steroid.server.allowedHosts` registry key.
  */
 class McpCorsTest {
     private lateinit var server: EmbeddedServer<*, *>
     private lateinit var client: HttpClient
     private val toolCalls = AtomicInteger()
     private var port: Int = 0
+
+    @Volatile
+    private var extraHosts: String = ""
 
     @BeforeEach
     fun setUp() {
@@ -47,7 +52,7 @@ class McpCorsTest {
         })
 
         server = embeddedServer(CIO, port = 0, host = "127.0.0.1") {
-            installMcpCors()
+            installMcpCors(extraAllowedHosts = { extraHosts })
             install(SSE)
             routing {
                 with(McpHttpTransport) {
@@ -214,24 +219,99 @@ class McpCorsTest {
         assertEquals(0, toolCalls.get())
     }
 
+    /**
+     * Sends a tools/call over a raw socket, so `Host` and `Origin` are exactly what we write
+     * (null leaves the header out), and returns the status line and the response headers.
+     */
+    private fun rawToolCall(host: String?, origin: String? = null, httpVersion: String = "HTTP/1.1"): Pair<String, List<String>> {
+        val body = """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"count","arguments":{}}}"""
+        return Socket("127.0.0.1", port).use { socket ->
+            val request = buildString {
+                append("POST /mcp $httpVersion\r\n")
+                if (host != null) append("Host: $host\r\n")
+                if (origin != null) append("Origin: $origin\r\n")
+                append("Content-Type: application/json\r\n")
+                append("Accept: application/json\r\n")
+                append("Content-Length: ${body.toByteArray().size}\r\n")
+                append("Connection: close\r\n\r\n")
+                append(body)
+            }
+            socket.getOutputStream().apply { write(request.toByteArray()); flush() }
+            val lines = socket.getInputStream().bufferedReader().lineSequence().takeWhile { it.isNotEmpty() }.toList()
+            lines.first() to lines.drop(1)
+        }
+    }
+
     @Test
     fun `DNS rebinding page is not treated as same origin`() {
         // A page on http://rebind.example:<port> whose name now resolves to 127.0.0.1: the browser
-        // sends a matching Host and Origin. Raw socket, so the Host header is exactly what we write.
-        val body = """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"count","arguments":{}}}"""
-        val statusLine = Socket("127.0.0.1", port).use { socket ->
-            val request = "POST /mcp HTTP/1.1\r\n" +
-                    "Host: rebind.example:$port\r\n" +
-                    "Origin: http://rebind.example:$port\r\n" +
-                    "Content-Type: application/json\r\n" +
-                    "Accept: application/json\r\n" +
-                    "Content-Length: ${body.toByteArray().size}\r\n" +
-                    "Connection: close\r\n\r\n" + body
-            socket.getOutputStream().apply { write(request.toByteArray()); flush() }
-            socket.getInputStream().bufferedReader().readLine()
-        }
-        assertEquals("HTTP/1.1 403 Forbidden", statusLine)
+        // sends a matching Host and Origin.
+        val (status, _) = rawToolCall(host = "rebind.example:$port", origin = "http://rebind.example:$port")
+        assertEquals("HTTP/1.1 403 Forbidden", status)
         assertEquals(0, toolCalls.get())
+    }
+
+    @Test
+    fun `a foreign Host is refused even without Origin`() {
+        // The same rebinding page, but a request the browser sends without Origin (a plain GET or
+        // a no-cors request): the Host header still names the attacker's domain.
+        for (host in listOf("rebind.example:$port", "rebind.example", "localhost.rebind.example:$port", "127.0.0.2:$port", "")) {
+            assertEquals("HTTP/1.1 403 Forbidden", rawToolCall(host = host).first, host)
+        }
+        val noHost = rawToolCall(host = null, httpVersion = "HTTP/1.0").first
+        assertTrue(noHost.endsWith(" 403 Forbidden"), "A request without Host got: $noHost")
+        assertEquals(0, toolCalls.get(), "A refused Host reached the tool")
+    }
+
+    @Test
+    fun `loopback Host headers are accepted with and without a port`() {
+        val hosts = listOf("localhost:$port", "LOCALHOST:$port", "127.0.0.1:$port", "[::1]:$port", "localhost")
+        for (host in hosts) {
+            assertEquals("HTTP/1.1 200 OK", rawToolCall(host = host).first, host)
+        }
+        assertEquals(hosts.size, toolCalls.get())
+    }
+
+    @Test
+    fun `allowed hosts setting admits more hosts and applies without a restart`() = runBlocking {
+        val origin = "http://ws-7.corp.example:3000"
+        assertEquals("HTTP/1.1 403 Forbidden", rawToolCall(host = "host.docker.internal:$port").first)
+        assertEquals("HTTP/1.1 403 Forbidden", rawToolCall(host = "localhost:$port", origin = origin).first)
+        assertEquals(0, toolCalls.get())
+
+        extraHosts = "host.docker.internal, *.corp.example"
+        assertEquals("HTTP/1.1 200 OK", rawToolCall(host = "host.docker.internal:$port").first)
+        assertEquals("HTTP/1.1 200 OK", rawToolCall(host = "ws-7.corp.example:$port").first)
+        val (status, headers) = rawToolCall(host = "localhost:$port", origin = origin)
+        assertEquals("HTTP/1.1 200 OK", status)
+        assertTrue(headers.any { it.equals("${HttpHeaders.AccessControlAllowOrigin}: $origin", ignoreCase = true) }, "$headers")
+        assertEquals(HttpStatusCode.NoContent, preflight(origin, HttpMethod.Post, "content-type").status)
+        assertEquals(3, toolCalls.get())
+
+        for (host in listOf("corp.example", "ws-7.corp.example.evil", "docker.internal", "evil-host.docker.internal")) {
+            assertEquals("HTTP/1.1 403 Forbidden", rawToolCall(host = "$host:$port").first, host)
+        }
+
+        extraHosts = ""
+        assertEquals("HTTP/1.1 403 Forbidden", rawToolCall(host = "host.docker.internal:$port").first)
+        assertEquals(3, toolCalls.get())
+    }
+
+    @Test
+    fun `host patterns match whole host names case-insensitively`() {
+        fun allowed(patterns: String, host: String) = AllowedHosts { patterns }.isAllowedHost(host)
+        assertTrue(allowed("", "localhost"))
+        assertTrue(allowed("", "[::1]"))
+        assertFalse(allowed("", "host.docker.internal"))
+        assertTrue(allowed("host.docker.internal", "HOST.docker.internal"))
+        assertTrue(allowed("a, *.corp.example\tb", "x.y.corp.example"))
+        assertFalse(allowed("*.corp.example", "corp.example"))
+        assertTrue(allowed("10.0.0.*", "10.0.0.17"))
+        assertFalse(allowed("10.0.0.*", "10.0.1.17"))
+        assertFalse(allowed("my.host", "myxhost"), "a dot is not a regex wildcard")
+        assertTrue(allowed("[fd00::1]", "[fd00::1]"))
+        assertTrue(allowed("*", "anything.example"))
+        assertEquals(2, parseHostPatterns(" a ,, b ").size)
     }
 
     @Test

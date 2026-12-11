@@ -30,12 +30,14 @@ import java.util.concurrent.TimeUnit
  *
  * Browser side (curl with the headers a browser sends): no `Origin` gets no CORS headers, a
  * loopback page gets CORS, and a foreign or DNS-rebinding page is refused with 403 before
- * `steroid_execute_code` runs.
+ * `steroid_execute_code` runs, also when it sends no `Origin`. The
+ * `mcp.steroid.server.allowedHosts` registry key admits another host name without a restart.
  *
  * Agent side: Claude Code, Codex and Gemini are registered with the same `mcp add` commands the
- * plugin prints for users, then connect over HTTP. They send no `Origin`, so CORS must not touch
- * them. This needs no API key: `claude mcp list` / `gemini mcp list` connect to check health, and
- * `codex exec` starts its MCP servers before its first model call.
+ * plugin prints for users, then connect over HTTP. They send no `Origin` and send the `Host` of
+ * their configured URL (`localhost:6315`), which every test records from the IDE log. This needs no
+ * API key: `claude mcp list` / `gemini mcp list` connect to check health, and `codex exec` starts
+ * its MCP servers before its first model call.
  */
 class McpServerCorsIntegrationTest {
 
@@ -190,6 +192,74 @@ class McpServerCorsIntegrationTest {
         assertTrue(!fileExists(marker)) { "steroid_execute_code ran for a foreign origin" }
     }
 
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    fun `foreign Host is refused without Origin`() {
+        // A DNS-rebinding page can send a plain GET with no Origin; its Host still names its domain.
+        val base = mcpUrl.substringBeforeLast("/mcp")
+        val port = mcpUrl.substringAfter("://").substringBefore('/').substringAfter(':')
+        assertEquals(200, curl("$base/skill.md").status)
+        assertEquals(403, curl("$base/skill.md", "-H", "Host: rebind.example:$port").status)
+        assertEquals(403, curl("$base/api/jonnyzzz/mcp-steroid/v1/windows", "-H", "Host: rebind.example:$port").status)
+        assertEquals(403, postJson(initializeBody, "Host: rebind.example:$port").status)
+        for (host in listOf("localhost:$port", "127.0.0.1:$port", "[::1]:$port")) {
+            assertEquals(200, curl("$base/skill.md", "-H", "Host: $host").status) { host }
+        }
+    }
+
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    fun `allowed hosts registry key admits another host name`() {
+        val base = mcpUrl.substringBeforeLast("/mcp")
+        val port = mcpUrl.substringAfter("://").substringBefore('/').substringAfter(':')
+        val host = "Host: ws-7.allowed.example:$port"
+        val origin = "Origin: http://ws-7.allowed.example:3000"
+        assertEquals(403, curl("$base/skill.md", "-H", host).status)
+        assertEquals(403, postJson(initializeBody, origin).status)
+
+        setAllowedHosts("*.allowed.example")
+        try {
+            assertEquals(200, curl("$base/skill.md", "-H", host).status)
+            val reply = postJson(initializeBody, host, origin)
+            assertEquals(200, reply.status)
+            assertEquals("http://ws-7.allowed.example:3000", reply.header("Access-Control-Allow-Origin"))
+            assertEquals(403, curl("$base/skill.md", "-H", "Host: allowed.example.evil:$port").status)
+        } finally {
+            setAllowedHosts(null)
+        }
+        assertEquals(403, curl("$base/skill.md", "-H", host).status)
+    }
+
+    /** Sets the registry key in the running IDE, or resets it to its default for null. */
+    private fun setAllowedHosts(value: String?) {
+        val change = if (value == null) "resetToDefault()" else "setValue(\"$value\")"
+        val result = session.mcpSteroid.mcpExecuteCode(
+            code = """
+                val key = com.intellij.openapi.util.registry.Registry.get("mcp.steroid.server.allowedHosts")
+                key.$change
+                println("ALLOWED_HOSTS=[" + key.asString() + "]")
+            """.trimIndent(),
+            reason = "CORS probe: set mcp.steroid.server.allowedHosts",
+        )
+        assertTrue("ALLOWED_HOSTS=[${value.orEmpty()}]" in result.stdout) { "Registry not set:\n${result.stdout}\n${result.stderr}" }
+    }
+
+    /** `Host` header values of the requests logged after [fromLine], as the IDE received them. */
+    private fun hostsLogged(fromLine: Int): Set<String> = session.intellijDriver.readLogs()
+        .drop(fromLine)
+        .filter { "[MCP-HTTP] <- POST /mcp " in it }
+        .map { it.substringAfter(" host=").trim() }
+        .toSet()
+
+    private fun logLines(): Int = session.intellijDriver.readLogs().size
+
+    private fun assertAgentHost(agent: String, fromLine: Int) {
+        val port = mcpUrl.substringAfter("://").substringBefore('/').substringAfter(':')
+        val hosts = hostsLogged(fromLine)
+        println("[CORS] $agent sent Host: $hosts")
+        assertTrue("localhost:$port" in hosts) { "$agent did not send Host localhost:$port, logged: $hosts" }
+    }
+
     private fun agent(binary: String, args: List<String>, extraEnv: Map<String, String> = emptyMap()): ProcessResult =
         session.scope.startProcessInContainer {
             this
@@ -207,6 +277,7 @@ class McpServerCorsIntegrationTest {
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
     fun `Claude Code connects`() {
         val refusalsBefore = corsRefusalsLogged().size
+        val linesBefore = logLines()
         val add = agent("claude", claudeMcpAddArgs(mcpUrl, "mcp-steroid-cors"))
         assertEquals(0, add.exitCode) { "claude mcp add failed:\n${add.stdout}\n${add.stderr}" }
 
@@ -216,12 +287,14 @@ class McpServerCorsIntegrationTest {
             "claude does not report mcp-steroid-cors as connected:\n${list.stdout}\n${list.stderr}"
         }
         assertEquals(refusalsBefore, corsRefusalsLogged().size) { "CORS refused Claude Code: ${corsRefusalsLogged()}" }
+        assertAgentHost("Claude Code", linesBefore)
     }
 
     @Test
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
     fun `Gemini connects`() {
         val refusalsBefore = corsRefusalsLogged().size
+        val linesBefore = logLines()
         val env = mapOf("GEMINI_CLI_TRUST_WORKSPACE" to "true")
         val add = agent("gemini", geminiMcpAddArgs(mcpUrl, "mcp-steroid-cors"), env)
         assertEquals(0, add.exitCode) { "gemini mcp add failed:\n${add.stdout}\n${add.stderr}" }
@@ -233,6 +306,7 @@ class McpServerCorsIntegrationTest {
             "gemini does not report mcp-steroid-cors as connected:\n$output"
         }
         assertEquals(refusalsBefore, corsRefusalsLogged().size) { "CORS refused Gemini: ${corsRefusalsLogged()}" }
+        assertAgentHost("Gemini", linesBefore)
     }
 
     @Test
@@ -245,6 +319,7 @@ class McpServerCorsIntegrationTest {
         // No API key: Codex starts its MCP servers, then its first model call fails. The MCP
         // initialize/tools/list it sends on the way must reach the MCP handler.
         val requestsBefore = mcpRequestsLogged()
+        val linesBefore = logLines()
         val exec = agent(
             "codex",
             listOf("exec", "--skip-git-repo-check", "--json", "Reply with OK."),
@@ -259,6 +334,7 @@ class McpServerCorsIntegrationTest {
             Regex("""mcp-steroid-cors.*(failed|error)""", RegexOption.IGNORE_CASE).find(output)?.value,
         ) { "Codex reports an MCP failure:\n$output" }
         assertEquals(refusalsBefore, corsRefusalsLogged().size) { "CORS refused Codex: ${corsRefusalsLogged()}" }
+        assertAgentHost("Codex", linesBefore)
         println("[CORS] Codex MCP requests: ${codexRequests.joinToString("\n")}")
     }
 

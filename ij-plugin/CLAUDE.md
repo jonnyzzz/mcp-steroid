@@ -398,15 +398,19 @@ Registry keys: `mcp.steroid.server.port`, `.host`, `.execution.timeout`,
 default 120 s, 0 disables), `.dialog.killer.enabled`, `.demo.enabled`, `.storage.path`,
 `.kotlinc.parameters`.
 
-### CORS on the MCP HTTP server
+### Host check and CORS on the MCP HTTP server
 
-`installMcpCors()` (`mcp-http/.../McpCors.kt`) is the only CORS code. A request without `Origin`
-(every agent CLI, devrig) gets no CORS headers. A request with `Origin` must come from a loopback
-page — `http(s)://localhost`, `127.0.0.1` or `[::1]`, any port — or it is refused with 403 before
-any route runs; that covers `null`, unparsable and DNS-rebinding origins. Do not swap in Ktor's
-`CORS` plugin: it waves through any `Origin` it cannot parse, IPv6 origins included. Guarded by
-`McpCorsTest` (in-process) and `McpServerCorsIntegrationTest` (Docker: curl probes plus Claude
-Code, Codex and Gemini connecting).
+`installMcpCors()` (`mcp-http/.../McpCors.kt`) is the only Host/CORS code. Allowed hosts are
+`localhost`, `127.0.0.1`, `[::1]` plus the patterns in the `mcp.steroid.server.allowedHosts`
+registry key (comma-separated, `*` wildcards, ports ignored). Every request's `Host` header must
+name an allowed host, or it gets 403 before any route runs — that stops DNS-rebinding pages even
+on a plain GET. Agent CLIs send the host of their configured URL (`localhost:6315`), so they pass.
+A request without `Origin` (every agent CLI, devrig) gets no CORS headers. A request with `Origin`
+must come from a page on an allowed host, or it gets 403; that covers `null` and unparsable
+origins. Do not swap in Ktor's `CORS` plugin: it waves through any `Origin` it cannot parse, IPv6
+origins included. Plugin tests reach the IDE from Docker as `host.docker.internal`, so
+`setServerPortProperties()` allows that host. Guarded by `McpCorsTest` (in-process) and
+`McpServerCorsIntegrationTest` (Docker: curl probes plus Claude Code, Codex and Gemini connecting).
 
 ### WSL-hosted projects and `mcp.steroid.storage.path` ([#78](https://github.com/jonnyzzz/mcp-steroid/issues/78))
 
