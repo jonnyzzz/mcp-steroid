@@ -1,0 +1,20 @@
+<!--
+  Content module `mcp-steroid.vcs` (see <content> in META-INF/plugin.xml): MCP Steroid's VCS
+  integration. The VCS API is core platform in 2026.1/2026.2 and moved into the bundled
+  "Version Control" plugin (com.intellij.platform.vcs) in 2026.3. The module depends on the stable
+  `com.intellij.modules.vcs` alias, which resolves on every version (bundled Git4Idea declares the
+  same dependency in 2026.3), so the IDE loads it wherever VCS is available and the classes of the
+  `com.jonnyzzz.mcpSteroid.vcs` package get a classloader that sees the VCS API.
+-->
+<idea-plugin package="com.jonnyzzz.mcpSteroid.vcs">
+    <dependencies>
+        <plugin id="com.intellij.modules.vcs"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Silence the VCS Add/Remove confirmation dialogs that block agent flow.
+             See VcsConfirmationSilencer KDoc for rationale and side-effects. -->
+        <postStartupActivity
+                implementation="com.jonnyzzz.mcpSteroid.vcs.VcsConfirmationSilencer"/>
+    </extensions>
+</idea-plugin>

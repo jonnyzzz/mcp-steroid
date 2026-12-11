@@ -34,6 +34,15 @@
     -->
     <depends optional="true" config-file="mcpServer-integration.xml">com.intellij.mcpServer</depends>
 
+    <!--
+      VCS integration (VcsConfirmationSilencer), a content module that depends on the
+      com.intellij.modules.vcs alias: core platform in 2026.1/2026.2, the bundled
+      com.intellij.platform.vcs plugin in 2026.3. Descriptor: /mcp-steroid.vcs.xml.
+    -->
+    <content>
+        <module name="mcp-steroid.vcs"/>
+    </content>
+
     <extensionPoints>
         <!-- Extension point for screenshot metadata providers -->
         <extensionPoint
@@ -147,11 +156,6 @@
         <!-- Start MCP server when a project opens (writes URL files, runs analytics) -->
         <postStartupActivity
                 implementation="com.jonnyzzz.mcpSteroid.server.SteroidsMcpServerStartupActivity"/>
-
-        <!-- Silence the VCS Add/Remove confirmation dialogs that block agent flow.
-             See VcsConfirmationSilencer KDoc for rationale and side-effects. -->
-        <postStartupActivity
-                implementation="com.jonnyzzz.mcpSteroid.execution.VcsConfirmationSilencer"/>
     </extensions>
 
     <!-- Start MCP server at IDE startup, before any project opens -->

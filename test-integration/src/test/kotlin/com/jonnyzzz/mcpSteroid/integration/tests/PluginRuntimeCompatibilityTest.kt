@@ -190,6 +190,17 @@ class PluginRuntimeCompatibilityTest {
                 message = "scripts and the plugin must both use the bundled Jackson, first on the compile " +
                     "classpath, and the platform-provided slf4j",
             )
+
+        // 6. VCS content module — VcsConfirmationSilencer lives in the plugin's `mcp-steroid.vcs`
+        //    content module, which depends on the `com.intellij.modules.vcs` alias (core platform in
+        //    2026.1/2026.2, the bundled com.intellij.platform.vcs plugin in 2026.3). It must load on
+        //    every IDE.
+        session.mcpSteroid.mcpExecuteCode(
+            code = VCS_MODULE_PROBE,
+            taskId = "runtime-compat-vcs-module",
+            reason = "Runtime compatibility check - VCS content module",
+        ).assertExitCode(0, "the VCS content module probe should succeed")
+            .assertOutputContains("VCS_MODULE_OK", message = "the mcp-steroid.vcs content module must load")
     }
 
     private companion object {
@@ -273,6 +284,27 @@ class PluginRuntimeCompatibilityTest {
             }
             check(problems.isEmpty()) { problems.joinToString("\n") }
             println("JACKSON_CLASSPATH_OK")
+        """.trimIndent()
+
+        val VCS_MODULE_PROBE = """
+            import com.intellij.ide.plugins.PluginManagerCore
+            import com.intellij.ide.plugins.contentModules
+            import com.intellij.openapi.extensions.PluginId
+
+            val plugin = PluginManagerCore.getPlugin(PluginId.getId("com.jonnyzzz.mcp-steroid"))
+                ?: error("MCP Steroid plugin descriptor not found")
+            val moduleLoader = plugin.contentModules.singleOrNull()?.pluginClassLoader
+                ?: error("the mcp-steroid.vcs content module is not loaded: ${'$'}{plugin.contentModules}")
+            check(moduleLoader !== plugin.pluginClassLoader) {
+                "the mcp-steroid.vcs content module must have its own classloader"
+            }
+            val silencer = Class.forName("com.jonnyzzz.mcpSteroid.vcs.VcsConfirmationSilencer", false, moduleLoader)
+            check(silencer.classLoader === moduleLoader) {
+                "VcsConfirmationSilencer must be defined by the content module, not ${'$'}{silencer.classLoader}"
+            }
+            val vcsManager = Class.forName("com.intellij.openapi.vcs.ProjectLevelVcsManager", false, moduleLoader)
+            println("ProjectLevelVcsManager -> ${'$'}{vcsManager.classLoader}")
+            println("VCS_MODULE_OK")
         """.trimIndent()
 
         val PRINT_JSON_GOLDEN = """
