@@ -25,7 +25,7 @@ dependencies {
     implementation(project(":prompts"))
 
     // PostHog analytics
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.30.0")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

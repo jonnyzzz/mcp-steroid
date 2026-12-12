@@ -218,7 +218,7 @@ dependencies {
     implementation(project(":devrig-common"))
 
     // PostHog analytics
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.30.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
@@ -682,10 +682,10 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/ktor-utils-jvm-3.3.2.jar",
             "lib/ktor-websockets-jvm-3.3.2.jar",
 
-            "lib/okhttp-4.11.0.jar",
-            "lib/okio-jvm-3.2.0.jar",
-            "lib/posthog-6.4.0.jar",
-            "lib/posthog-server-2.3.0.jar",
+            "lib/okhttp-4.12.1.jar",
+            "lib/okio-jvm-3.11.0.jar",
+            "lib/posthog-7.4.1.jar",
+            "lib/posthog-server-2.30.0.jar",
 
             "lib/kotlin-build-tools-api-2.4.20-RC-197.jar",
 
