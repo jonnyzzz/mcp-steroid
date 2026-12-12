@@ -9,8 +9,8 @@
 # (docs/updates-check/devrig-auto-update.md). So the website may only be advanced once the GitHub
 # release is completely ready. This script fails (non-zero) unless:
 #   - release v<VERSION> exists and is neither a draft nor a prerelease;
-#   - it carries all three release assets: mcp-steroid-<VERSION>.0-r-<hash>.zip,
-#     devrig-<VERSION>.0-r-<hash>.zip (the #360 release-lane naming), and EULA;
+#   - it carries all five release assets: mcp-steroid-<VERSION>.0-r-<hash>.zip,
+#     devrig-<VERSION>.0-r-<hash>.zip (the #360 release-lane naming), EULA, NOTICE and LICENSE;
 #   - the devrig asset is a real release artifact (no SNAPSHOT in the name).
 #
 # The website build itself is the mechanical backstop (:website-gen / :installer-gen fail hard when
@@ -53,9 +53,13 @@ case "$devrig_asset" in
 esac
 
 printf '%s\n' "$assets" | grep -qx "EULA" || fail "EULA asset missing on $TAG"
+printf '%s\n' "$assets" | grep -qx "NOTICE" || fail "NOTICE asset missing on $TAG"
+printf '%s\n' "$assets" | grep -qx "LICENSE" || fail "LICENSE asset missing on $TAG"
 
 echo "READY: release $TAG is published with:"
 echo "  plugin: $plugin_asset"
 echo "  devrig: $devrig_asset"
 echo "  EULA:   present"
+echo "  NOTICE: present"
+echo "  LICENSE: present"
 echo "Safe to advance the website branch (Stage 7c) — this publishes version.json and starts the auto-update rollout."

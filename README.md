@@ -263,6 +263,8 @@ The server runs **inside the IDE's JVM process** — no inter-process communicat
 
 **MCP Steroid** is an open-source project by Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)), licensed under [Apache 2.0](LICENSE).
 
+This repository is based on the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains s.r.o.
+
 Read more:
 - [MCP Steroid Is Now Open Source](https://jonnyzzz.com/blog/2026/04/07/mcp-steroid-open-source/) — announcement and project history
 - [IntelliJ as a Skill Factory](https://jonnyzzz.com/blog/2026/04/08/mcp-steroid-skill-factory/) — build custom agent skills without plugin development
@@ -282,7 +284,7 @@ who have helped make MCP Steroid better.
 
 ## License
 
-MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE).
+MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE), based on [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). Release binaries are distributed under the [EULA](EULA) and carry the [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
 
 ---
 

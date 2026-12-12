@@ -1,6 +1,25 @@
 MCP Steroid (devrig)
 https://github.com/jonnyzzz/mcp-steroid
 
+This software is based on MCP Steroid from the JetBrains/mcp-steroid
+repository:
+https://github.com/JetBrains/mcp-steroid
+
+Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
+Copyright 2025-2026 JetBrains
+
+The JetBrains/mcp-steroid repository is licensed under the Apache
+License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+This software contains modifications that are not part of that
+repository; the Git history of https://github.com/jonnyzzz/mcp-steroid
+records every change.
+
+This software is not affiliated with, sponsored by, or endorsed by
+JetBrains s.r.o. IntelliJ IDEA, IntelliJ Platform, and JetBrains are
+trademarks of JetBrains s.r.o.
+
+----------------------------------------------------------------------
+
 This software includes code from IntelliJ IDEA
 Copyright (C) JetBrains s.r.o.
 https://www.jetbrains.com/idea/

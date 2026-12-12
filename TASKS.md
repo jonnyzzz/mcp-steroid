@@ -85,6 +85,13 @@ the `installer-epic` memory for the full delivered list. Still open:
    `printVersion`); (3) the dist `npx-kt/src/main/dist/licenses/README.md`;
    (4) a positive independence statement in EULA (it only names JetBrains as a non-party); (5) a
    release-checklist item; (6) a build-time guard/test asserting the disclosure. (Backlog; wording TBD.)
+   **Upstream attribution — DONE (2026-12-12).** This repo is based on
+   https://github.com/JetBrains/mcp-steroid (Apache 2.0). The repo-root `NOTICE` says so (upstream NOTICE
+   text kept verbatim below it); `NOTICE` + `LICENSE` ship in the plugin zip, the devrig dist (root +
+   `licenses/mcp-steroid/`), as GitHub release assets and on the website (`/NOTICE`, `/LICENSE`); the
+   plugin description, README, website footer/index and `docs/devrig` page carry a short "based on" line.
+   Guards: both `verifyBundledLibraries` tasks fail if a bundled NOTICE drops `UPSTREAM_REPOSITORY_URL`
+   (buildSrc), and `release/scripts/verify-release-ready.sh` requires the NOTICE + LICENSE assets.
 
 10. **devrig ↔ plugin protocol forward-compat.** Additive-only wire contract. Done: (1) contract test
     `DevrigToolBridgeClientTest`, (3) `ij-plugin/CLAUDE.md` "devrig ↔ plugin wire contract" rule, (4) audit of
