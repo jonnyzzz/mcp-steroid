@@ -39,16 +39,17 @@ val websiteGenMain = "com.jonnyzzz.mcpSteroid.websitegen.WebsiteArtifactsKt"
 // on this module's classes (no project() deps), so it never builds the rest of the project — fast.
 val generateWebsite = tasks.register<JavaExec>("generateWebsite") {
     group = "website"
-    description = "Generate ALL website static files (version.json + updatePlugins.xml + install.sh + install.ps1 + EULA + LICENSE) into website/build/generated-static."
+    description = "Generate ALL website static files (version.json + updatePlugins.xml + install.sh + install.ps1 + EULA + LICENSE + NOTICE) into website/build/generated-static."
     mainClass.set(websiteGenMain)
     classpath = sourceSets["main"].runtimeClasspath
     // The website Make contract is a SINGLE task that produces every static file. This task writes
-    // version.json + updatePlugins.xml (+ copies EULA/LICENSE below); the installer scripts come from
+    // version.json + updatePlugins.xml (+ copies EULA/LICENSE/NOTICE below); the installer scripts come from
     // :installer-gen:generateInstaller, which writes into the same dir — so depend on it.
     dependsOn(":installer-gen:generateInstaller")
 
     val eula = rootProject.layout.projectDirectory.file("EULA")
     val license = rootProject.layout.projectDirectory.file("LICENSE")
+    val notice = rootProject.layout.projectDirectory.file("NOTICE")
     val versionFile = rootProject.layout.projectDirectory.file("VERSION")
     // Generated static files go into website/build/ (a `build/` dir → already gitignored, never the
     // tracked source tree), which Hugo merges via its `staticDir` list. Adding a new generated file needs
@@ -71,12 +72,13 @@ val generateWebsite = tasks.register<JavaExec>("generateWebsite") {
         }
         args = resolved
     }
-    // Own EULA + LICENSE too, so ALL served static files come from this one task (single source of truth),
+    // Own EULA + LICENSE + NOTICE too, so ALL served static files come from this one task (single source of truth),
     // not an out-of-band Makefile copy into a Gradle-owned dir. Copied from the repo root, served verbatim.
     doLast {
         outDir.asFile.mkdirs()
         eula.asFile.copyTo(outDir.file("EULA").asFile, overwrite = true)
         license.asFile.copyTo(outDir.file("LICENSE").asFile, overwrite = true)
+        notice.asFile.copyTo(outDir.file("NOTICE").asFile, overwrite = true)
     }
 }
 

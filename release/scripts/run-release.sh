@@ -412,7 +412,9 @@ if [[ "$RUN_PUBLISH" == "1" ]]; then
   # Resolve publish target from the website (public) repo
   PUBLISH_TARGET="$(git -C "$ROOT_DIR/website" rev-parse HEAD)"
 
-  # gh uses the source filename as the asset name — EULA is uploaded as "EULA",
+  # gh uses the source filename as the asset name — EULA, NOTICE and LICENSE are
+  # uploaded as "EULA", "NOTICE" and "LICENSE" (NOTICE carries the attribution to the
+  # JetBrains/mcp-steroid repository this project is based on),
   # the plugin zip as mcp-steroid-<version>-<hash>.zip, and the devrig CLI zip as
   # devrig-<version>-<hash>.zip.
   # Normalize again right before publish so a hand-edited or pre-existing
@@ -421,7 +423,7 @@ if [[ "$RUN_PUBLISH" == "1" ]]; then
   PUBLISH_NOTES_FILE="$(mktemp -t "release-notes-publish.${VERSION}.XXXXXX")"
   unwrap_release_notes "$RELEASE_NOTES_FILE" "$PUBLISH_NOTES_FILE"
 
-  gh release create "$RELEASE_TAG" "$RELEASE_ZIP_FILE" "$RELEASE_DEVRIG_ZIP_FILE" "$ROOT_DIR/EULA" \
+  gh release create "$RELEASE_TAG" "$RELEASE_ZIP_FILE" "$RELEASE_DEVRIG_ZIP_FILE" "$ROOT_DIR/EULA" "$ROOT_DIR/NOTICE" "$ROOT_DIR/LICENSE" \
     --repo jonnyzzz/mcp-steroid \
     --target "$PUBLISH_TARGET" \
     --notes-file "$PUBLISH_NOTES_FILE"

@@ -516,8 +516,13 @@ listOf(tasks.prepareSandbox, tasks.prepareTestSandbox, prepareSandbox_integratio
         from(rootProject.layout.projectDirectory.file("EULA")) {
             into(intellijPlatform.projectName)
         }
-        // Include NOTICE (Apache 2.0 §4(d) third-party attribution) in plugin root
+        // Include NOTICE (Apache 2.0 §4(d) attribution: based on JetBrains/mcp-steroid,
+        // plus third-party code) in plugin root
         from(rootProject.layout.projectDirectory.file("NOTICE")) {
+            into(intellijPlatform.projectName)
+        }
+        // Include the Apache 2.0 LICENSE (§4(a): recipients get a copy of the License) in plugin root
+        from(rootProject.layout.projectDirectory.file("LICENSE")) {
             into(intellijPlatform.projectName)
         }
     }
@@ -592,6 +597,12 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
 
         check(allFiles.isNotEmpty()) { "no libraries found in ${allFiles.joinToString { "\n  - $it" }}" }
 
+        // The bundled NOTICE must keep the attribution to the upstream repository.
+        val bundledNotice = zipTree(zip).matching { include("$pluginPrefix" + "NOTICE") }.singleFile.readText()
+        check(UPSTREAM_REPOSITORY_URL in bundledNotice) {
+            "Bundled NOTICE must say the project is based on $UPSTREAM_REPOSITORY_URL"
+        }
+
         val ocrFiles = allFiles.filter { it.startsWith("ocr-tesseract/") }.toSortedSet()
         check(ocrFiles.contains("ocr-tesseract/bin/ocr-tesseract:X")) { "ocr-tesseract must be included in " + ocrFiles.joinToString { "\n $it" } }
         check(ocrFiles.contains("ocr-tesseract/bin/ocr-tesseract.bat")) { "ocr-tesseract must be included in " + ocrFiles.joinToString { "\n $it" } }
@@ -648,8 +659,10 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val expectedFiles = sortedSetOf(
             // EULA file
             "EULA",
-            // Apache 2.0 §4(d) third-party attribution notices
+            // Apache 2.0 §4(d) attribution notices (based on JetBrains/mcp-steroid + third-party code)
             "NOTICE",
+            // Apache 2.0 §4(a) copy of the License
+            "LICENSE",
 
             //our binaires
             "lib/ai-agents-$pluginVersion.jar",
