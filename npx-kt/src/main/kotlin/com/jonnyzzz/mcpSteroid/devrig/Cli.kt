@@ -814,12 +814,27 @@ private class BackendProvisionCommand(
     }
 }
 
+/**
+ * Printed after the version by `devrig --version` (GNU convention: line 1 is the version, the
+ * attribution follows), and as `notice` in its JSON form. Keep it in step with the repo-root NOTICE,
+ * which ships in the devrig distribution.
+ */
+val DEVRIG_UPSTREAM_NOTICE: List<String> = listOf(
+    "Based on MCP Steroid from https://github.com/JetBrains/mcp-steroid (Apache License 2.0); see the NOTICE file.",
+    "Not affiliated with, sponsored by, or endorsed by JetBrains.",
+)
+
 fun printVersion(out: PrintStream, json: Boolean = false): Int {
     val version = DevrigVersionMetadata.getDevrigVersion()
     if (json) {
-        out.println(buildJsonObject { put("version", version) })
+        out.println(buildJsonObject {
+            put("version", version)
+            put("notice", DEVRIG_UPSTREAM_NOTICE.joinToString(" "))
+        })
     } else {
+        // The version stays alone on the first line: scripts read `devrig --version | head -1`.
         out.println(version)
+        DEVRIG_UPSTREAM_NOTICE.forEach(out::println)
     }
     return 0
 }
