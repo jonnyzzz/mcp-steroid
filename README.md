@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Connect your AI coding agent to a real JetBrains IDE</strong><br>
-  <em>Install <code>devrig</code>, and your agent works through the whole IntelliJ — not just the files</em>
+  <em>Install <code>devrig</code>, and your agent works through the whole IDE — not just the files</em>
 </p>
 
 <p align="center">
@@ -38,11 +38,11 @@ uses MCP Steroid.
 
 Unlike file-only assistants, this gives AI agents the same capabilities developers use: semantic
 code understanding, advanced refactorings, debugging, test running, visual awareness, and the
-entire IntelliJ API surface — all inside the running IDE's JVM.
+entire IntelliJ Platform API surface — all inside the running IDE's JVM.
 
 ### One bridge, every IDE
 
-A single `devrig` process connects your AI Agent to **all** the IntelliJ-family IDEs running on
+A single `devrig` process connects your AI Agent to **all** the JetBrains IDEs running on
 your machine at once — each open on a different project — and can download and start more on demand.
 
 <p align="center">
@@ -53,7 +53,7 @@ your machine at once — each open on a different project — and can download a
 
 - **Visual IDE understanding** — screenshots + OCR + component tree
 - **UI automation** — control the IDE like a human developer
-- **Native IntelliJ APIs** — PSI, inspections, refactorings, and more
+- **Native IntelliJ Platform APIs** — PSI, inspections, refactorings, and more
 - **Kotlin scripting** — full platform access at runtime via `steroid_execute_code`
 - **Standard MCP protocol** — connects to MCP-compatible AI agents
 
@@ -123,7 +123,7 @@ devrig install plugin
 - A standard desktop IDE runs with a real display: the normal GUI on macOS/Windows, or under **Xvfb** (a virtual X display) on Linux/CI. Plain non-backend headless mode is unsupported (best-effort, see [#177](https://github.com/jonnyzzz/mcp-steroid/issues/177)); a frontendless Remote Development backend is supported. Backend product mode, not the presence of a client window or the raw AWT-headless flag alone, determines that distinction — see [Running devrig in CI](https://devrig.dev/docs/running-on-ci/).
 - An MCP-compatible AI agent (Claude Code, Codex, or Gemini).
 
-For a clean machine with no IDE running, an agent can discover the download catalog with `devrig backend download --json`, install IDEA Ultimate 2026.2, and call `steroid_open_project`. The managed IU-262 backend starts on demand as a frontendless Remote Development backend with MCP Steroid included; no separate start command or client window is required. Readiness is the project path plus Maven/Gradle import, not a screenshot. See the [devrig CLI guide](https://devrig.dev/docs/devrig/#frontendless-intellij-idea-ultimate-20262).
+For a clean machine with no IDE running, an agent can discover the download catalog with `devrig backend download --json`, install IntelliJ IDEA Ultimate 2026.2, and call `steroid_open_project`. The managed IU-262 backend starts on demand as a frontendless Remote Development backend with MCP Steroid included; no separate start command or client window is required. Readiness is the project path plus Maven/Gradle import, not a screenshot. See the [devrig CLI guide](https://devrig.dev/docs/devrig/#frontendless-intellij-idea-ultimate-20262).
 
 **Faster plugin updates (optional):** add `https://devrig.dev/updatePlugins.xml` in **Settings > Plugins > Gear icon > Manage Plugin Repositories...**. Or install a ZIP from [GitHub Releases](https://github.com/jonnyzzz/mcp-steroid/releases) via **Install Plugin from Disk**.
 
@@ -137,7 +137,7 @@ codex exec "List all open projects using steroid_list_projects"
 gemini "List all open projects using steroid_list_projects"
 ```
 
-If you see your open IntelliJ projects, the connection works. The plugin also serves the raw server URL at `http://127.0.0.1:6315/mcp` (Streamable HTTP transport) for clients that prefer to talk to the IDE directly.
+If you see the projects open in your IDE, the connection works. The plugin also serves the raw server URL at `http://127.0.0.1:6315/mcp` (Streamable HTTP transport) for clients that prefer to talk to the IDE directly.
 
 ### Local development loop (deploy both halves from a checkout)
 
@@ -183,7 +183,7 @@ MCP Steroid speaks the standard Model Context Protocol, so other MCP-capable cli
 ### Design philosophy in one breath
 
 The MCP tool surface is **intentionally small** — power lives in
-`mcp-steroid://` prompt resources that teach agents to call IntelliJ's
+`mcp-steroid://` prompt resources that teach agents to call IntelliJ Platform
 APIs directly inside `steroid_execute_code`. New tools and new
 `McpScriptContext` methods are not the lever for "agents deliver more";
 better recipes are. The full canonical statement lives in
@@ -199,7 +199,7 @@ as `mcp-steroid://skill/design-philosophy`.
 | **Fetch Resource** (`steroid_fetch_resource`) | Fetch any `mcp-steroid://` skill guide / recipe by URI |
 | **Vision Screenshot** (`steroid_take_screenshot`) | Capture IDE screenshots with component metadata |
 | **Vision Input** (`steroid_input`) | Send keyboard/mouse events to the IDE via a sequence-string DSL |
-| **List Projects** (`steroid_list_projects`) | Discover all open IntelliJ projects |
+| **List Projects** (`steroid_list_projects`) | Discover all projects open in the IDE |
 | **List Windows** (`steroid_list_windows`) | Enumerate IDE windows and components |
 | **Open Project** (`steroid_open_project`) | Open projects programmatically |
 
@@ -213,7 +213,7 @@ Comprehensive guides and examples covering:
 - **Test Runner** (10) — Run tests, inspect results, navigate test trees
 - **VCS Operations** (3) — Git annotations, file history
 - **Project Workflows** (4) — Open projects with trust levels
-- **Skill Guides** (3) — IntelliJ API, debugger, and test runner guides
+- **Skill Guides** (3) — IntelliJ Platform API, debugger, and test runner guides
 
 ---
 
@@ -234,7 +234,7 @@ Watch all demos: [MCP Steroid Playlist](https://www.youtube.com/playlist?list=PL
 
 ## Configuration
 
-MCP Steroid can be configured via IntelliJ's Registry (`Help > Find Action > Registry`) or JVM system properties.
+MCP Steroid can be configured via the IDE's Registry (`Help > Find Action > Registry`) or JVM system properties.
 
 | Registry Key | Default | Description |
 |--------------|---------|-------------|
@@ -270,7 +270,7 @@ Read more:
 - [IntelliJ as a Skill Factory](https://jonnyzzz.com/blog/2026/04/08/mcp-steroid-skill-factory/) — build custom agent skills without plugin development
 - [Project Assessment: 75 Days, 1300+ Commits](https://jonnyzzz.com/blog/2026/02/23/mcp-steroid-project-assessment/) — architecture and quality deep dive
 
-*IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, and JetBrains are trademarks of JetBrains s.r.o.*
+*JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider, CLion, and other JetBrains product names are trademarks or registered trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)*
 
 ---
 

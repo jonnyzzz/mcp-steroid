@@ -114,7 +114,7 @@ class McpSteroidConfigurable : BoundConfigurable(DISPLAY_NAME) {
                 // by the time a user got to something clickable they had read a dozen lines of prose.
                 row {
                     text(
-                        "One bridge between your agent and <b>every</b> IntelliJ IDE you have open. It survives " +
+                        "One bridge between your agent and <b>every</b> JetBrains IDE you have open. It survives " +
                             "IDE restarts and port changes, and can even start an IDE on demand for headless runs."
                     )
                 }

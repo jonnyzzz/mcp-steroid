@@ -1434,10 +1434,10 @@ private fun resolveBundleDir(backendDir: Path): Path {
             .toList()
     }
     require(candidates.isNotEmpty()) {
-        "No IntelliJ bundle with product-info.json found in $backendDir"
+        "No IDE bundle with product-info.json found in $backendDir"
     }
     require(candidates.size == 1) {
-        "Expected exactly one IntelliJ bundle in $backendDir, found: ${candidates.joinToString { it.fileName.toString() }}"
+        "Expected exactly one IDE bundle in $backendDir, found: ${candidates.joinToString { it.fileName.toString() }}"
     }
     return candidates.single()
 }

@@ -10,7 +10,7 @@ operator-facing single point of reference.
 | Component | License location |
 |---|---|
 | 7-Zip (NSIS-capable Unix builds)     | `seven-zip/License.txt`        |
-| MCP Steroid (devrig + IntelliJ plugin) | `mcp-steroid/EULA`, `mcp-steroid/NOTICE`, `mcp-steroid/LICENSE` |
+| MCP Steroid (devrig + IDE plugin) | `mcp-steroid/EULA`, `mcp-steroid/NOTICE`, `mcp-steroid/LICENSE` |
 
 ## License summaries
 

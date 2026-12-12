@@ -1,17 +1,18 @@
 ---
 title: "devrig CLI"
-description: "A standalone CLI that registers MCP Steroid with your AI Agent, bridges it to a running IDE, and can download and start a managed IntelliJ backend"
+description: "A standalone CLI that registers MCP Steroid with your AI Agent, bridges it to a running IDE, and can download and start a managed JetBrains IDE backend"
 weight: 15
 group: "Getting Started"
 ---
 
 > **Independent open-source project.** MCP Steroid and devrig are independent
-> open-source projects. They are **not made by, endorsed by, or affiliated
-> with JetBrains s.r.o.** They are based on the
+> open-source projects, **not affiliated with, sponsored by, or endorsed by
+> JetBrains s.r.o.** They are based on the
 > [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository,
 > licensed under the Apache License 2.0 (see [NOTICE](/NOTICE)).
-> *IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider,
-> CLion, and JetBrains are trademarks of JetBrains s.r.o.*
+> *JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider,
+> CLion, and other JetBrains product names are trademarks or registered
+> trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)*
 
 ## What is devrig?
 
@@ -29,18 +30,18 @@ It does three jobs:
    bridge, every IDE.
 3. **Provisions an IDE.** `devrig backend download`, `devrig backend start`, and
    `devrig backend stop` download and run
-   a managed IntelliJ backend under devrig's home directory, so an agent can spin
+   a managed JetBrains IDE backend under devrig's home directory, so an agent can spin
    up an IDE with no manual setup.
 
 ### One bridge, every IDE
 
-A single `devrig mcp` process connects your AI Agent to **all** the IntelliJ-family
+A single `devrig mcp` process connects your AI Agent to **all** the JetBrains
 IDEs running on your machine at once — each open on a different project — and can
 download and start more on demand:
 
 <figure style="margin:1.5rem 0;text-align:center;">
 <img src="/devrig-bridge.svg" alt="One devrig bridge connects your AI Agent to all running IDEs at once — and can start more" style="width:100%;max-width:720px;height:auto;border-radius:12px;">
-<figcaption style="color:#909090;font-size:0.85rem;margin-top:0.4rem;">One <code>devrig</code> process bridges your agent to every IntelliJ-family IDE running on the machine — and can start more.</figcaption>
+<figcaption style="color:#909090;font-size:0.85rem;margin-top:0.4rem;">One <code>devrig</code> process bridges your agent to every JetBrains IDE running on the machine — and can start more.</figcaption>
 </figure>
 
 devrig is a Java application. The one-command installer downloads devrig
@@ -311,7 +312,7 @@ requirement: wait until the requested path appears in `steroid_list_projects`, k
 `project_name`, then trigger and await Maven/Gradle import before indexed semantic work. If an attended
 frontend exists, `steroid_list_windows` remains useful for dialogs and indexing progress.
 
-The native frontendless launcher is intentionally limited to IDEA Ultimate baseline 262. Other managed
+The native frontendless launcher is intentionally limited to IntelliJ IDEA Ultimate baseline 262. Other managed
 products/build lines currently use their standard launcher and may still need a display/Xvfb.
 
 ## Next Steps
