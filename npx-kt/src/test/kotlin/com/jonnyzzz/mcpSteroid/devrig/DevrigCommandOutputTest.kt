@@ -165,17 +165,36 @@ class DevrigCommandOutputTest {
         assertEquals(0, exit)
         assertEquals("", stderr(), "stderr must stay clean for --version; got: ${stderr()}")
         val expectedVersion = DevrigVersionMetadata.getDevrigVersion()
-        assertEquals("$expectedVersion\n", stdout(),
-            "stdout must be exactly the version + newline for `--version`")
+        val expected = (listOf(expectedVersion) + DEVRIG_UPSTREAM_NOTICE).joinToString("\n", postfix = "\n")
+        assertEquals(expected, stdout(),
+            "stdout must be the version line followed by the upstream notice for `--version`")
     }
 
     @Test
-    fun `Version output is a single line`() {
-        // Some monitoring scripts grep `--version | head -1`. Pinning single-line
-        // output prevents an accidental multi-line banner sneaking in.
+    fun `Version is alone on the first line`() {
+        // Some monitoring scripts grep `--version | head -1`. The first line must stay
+        // exactly the version; the attribution notice follows on later lines.
         runCliForTest("--version")
         val lines = stdout().trimEnd().lines()
-        assertEquals(1, lines.size, "version must be a single line; got: ${stdout()}")
+        assertEquals(DevrigVersionMetadata.getDevrigVersion(), lines.first(),
+            "the first line must be exactly the version; got: ${stdout()}")
+    }
+
+    @Test
+    fun `Version names the upstream repository and the non-affiliation`() {
+        runCliForTest("--version")
+        val out = stdout()
+        assertTrue(out.contains("https://github.com/JetBrains/mcp-steroid"), "got: $out")
+        assertTrue(out.contains("Not affiliated with, sponsored by, or endorsed by JetBrains."), "got: $out")
+    }
+
+    @Test
+    fun `Version JSON carries the notice next to the version`() {
+        val exit = runCliForTest("--version", "--json")
+        assertEquals(0, exit)
+        val obj = Json.parseToJsonElement(stdout()).jsonObject
+        assertEquals(DevrigVersionMetadata.getDevrigVersion(), obj["version"]?.jsonPrimitive?.content)
+        assertEquals(DEVRIG_UPSTREAM_NOTICE.joinToString(" "), obj["notice"]?.jsonPrimitive?.content)
     }
 
     // ------------------------------ Unknown --------------------------------

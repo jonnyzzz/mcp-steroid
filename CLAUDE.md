@@ -21,6 +21,29 @@ combination — `steroid_execute_code` reaches every IDE API, and the
 `mcp-steroid://` prompt corpus teaches the agent how. New tools and new
 context methods are not the lever.
 
+## Naming JetBrains products and the upstream repository
+
+This repository is based on https://github.com/JetBrains/mcp-steroid (Apache 2.0); the repo-root
+`NOTICE` says so and ships in every binary — keep it (guarded by both `verifyBundledLibraries` tasks).
+In user-facing text (README, website, plugin description, devrig help/output, release notes):
+
+- Spell names exactly: **JetBrains**, **IntelliJ IDEA**, **IntelliJ Platform**, **PyCharm**, **WebStorm**,
+  **GoLand**, **Rider**, **CLion**, **PhpStorm**, **RubyMine**, **DataGrip**, **RustRover**.
+- The IDE family is "JetBrains IDEs" (or "IntelliJ-based IDEs") — not "IntelliJ-family IDEs" or "IntelliJ IDEs".
+- The product is "IntelliJ IDEA" — never bare "IntelliJ" or "IDEA" (also "IntelliJ IDEA Ultimate").
+- APIs, PSI, plugins: "IntelliJ Platform API(s)", "IntelliJ Platform plugin".
+- The running IDE in generic steps: "the IDE" ("Restart the IDE", "the IDE's Registry").
+- No possessives or plurals of the marks ("the IntelliJ IDEA debugger", not "IntelliJ IDEA's debugger");
+  never put a JetBrains mark in our own product or plugin names.
+- The company is always plain **"JetBrains"** — never a legal-entity form ("JetBrains s.r.o.", "JetBrains
+  GmbH", …). Only exceptions, all legal text that must stay verbatim: retained upstream copyright notices
+  (the IntelliJ IDEA section of `NOTICE`, headers of files ported from IntelliJ IDEA) and the EULA's
+  definition of "JetBrains".
+- Non-affiliation wording: "not affiliated with, sponsored by, or endorsed by JetBrains."
+- Trademark line: "JetBrains, IntelliJ IDEA, IntelliJ Platform, … and other JetBrains product names are
+  trademarks or registered trademarks of JetBrains." (link jetbrains.com where HTML/Markdown allows).
+- Titles of external works (blog posts, videos) are quoted verbatim; historical release notes stay as published.
+
 ## Recursive context lookup (do this before sub-folder work)
 
 Before acting on any task that touches files in a sub-folder, **walk the directory tree from the changed

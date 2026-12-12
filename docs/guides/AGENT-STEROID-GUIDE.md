@@ -1,15 +1,15 @@
-# AGENT-STEROID.md - IntelliJ API Usage Guide for LLM Agents
+# AGENT-STEROID.md - IntelliJ Platform API Usage Guide for LLM Agents
 
-This document provides instructions for LLM agents (like Claude) on how to effectively use the MCP Steroid server to interact with the IntelliJ Platform API. The goal is to make you a **power user of IntelliJ APIs** - always prefer using IntelliJ's capabilities over manual file operations.
+This document provides instructions for LLM agents (like Claude) on how to effectively use the MCP Steroid server to interact with the IntelliJ Platform API. The goal is to make you a **power user of IntelliJ Platform APIs** - always prefer using IntelliJ's capabilities over manual file operations.
 
 ## Core Philosophy
 
 **BE AGGRESSIVE WITH INTELLIJ API USAGE.**
 
 Instead of:
-- Reading files manually with file tools → Use IntelliJ's VFS and PSI
-- Searching with grep → Use IntelliJ's Find Usages, Structural Search
-- Manual refactoring → Use IntelliJ's automated refactorings
+- Reading files manually with file tools → Use the IDE's VFS and PSI
+- Searching with grep → Use the IDE's Find Usages, Structural Search
+- Manual refactoring → Use the IDE's automated refactorings
 - Guessing code structure → Query the project model directly
 
 The IDE has indexed everything. It knows the code better than any file search. **USE IT.**
@@ -22,7 +22,7 @@ The IDE has indexed everything. It knows the code better than any file search. *
 > [`docs/devrig-naming.md`](../devrig-naming.md) spec — they include a
 > hash suffix (`<slug(name)>-<hash8>`) and are routed through an
 > on-demand snapshot per call. The in-IDE MCP Steroid endpoint exposes
-> the raw IntelliJ `Project.name` instead; pick one transport and
+> the raw IntelliJ Platform `Project.name` instead; pick one transport and
 > stick to its naming.
 
 ### `steroid_list_projects`
@@ -112,7 +112,7 @@ Notes:
 - Input focuses the screenshot window before dispatching events.
 
 ### `steroid_execute_code`
-Execute Kotlin code directly in IntelliJ's runtime. This is your primary tool.
+Execute Kotlin code directly in the IDE's runtime. This is your primary tool.
 
 Parameters:
 - `project_name` (required): Target project from `steroid_list_projects`
@@ -124,14 +124,14 @@ Parameters:
 
 **Best Practice: Delegate to Sub-Agent**
 
-When working with IntelliJ APIs, consider spawning a **sub-agent** to handle `steroid_execute_code` calls:
+When working with IntelliJ Platform APIs, consider spawning a **sub-agent** to handle `steroid_execute_code` calls:
 
-1. **Retry capability**: IntelliJ API is vast - sub-agent can try multiple approaches without polluting main context
+1. **Retry capability**: IntelliJ Platform API is vast - sub-agent can try multiple approaches without polluting main context
 2. **Context isolation**: Errors and debugging stay within sub-agent, keeping main agent focused
 3. **Clear intent**: Provide detailed `reason` so sub-agent understands what you're trying to achieve
 4. **Iteration friendly**: Sub-agent can fix errors and retry without main agent tracking each attempt
 
-The sub-agent pattern prevents context rot from failed code attempts and allows specialized focus on making the IntelliJ code work.
+The sub-agent pattern prevents context rot from failed code attempts and allows specialized focus on making the IntelliJ Platform code work.
 
 ### `steroid_execute_feedback`
 Provide feedback on execution results. Use after `steroid_execute_code` to rate success.
@@ -183,7 +183,7 @@ response carries a `backend_name` that identifies which IDE owns it.
 Each response also carries a `backends[]` lookup table (#155) resolving
 every referenced `backend_name` to the owning IDE's identity —
 `{ "backend_name": …, "intellij": { "name", "version", "build" } }`
-(`intellij` = the IntelliJ-Platform IDE; a GoLand backend still nests
+(`intellij` = the IntelliJ-based IDE; a GoLand backend still nests
 under `intellij`). The table is identity-only and referenced-only — a
 direct in-IDE connection always lists exactly one element (itself, even
 with zero open projects). Backend *inventory and discovery* still live
@@ -228,7 +228,7 @@ explicitly run backends, call the `devrig` CLI directly:
 Run `devrig` — the stable launcher the devrig binary keeps current on
 your `PATH` (under `~/.mcp-steroid/bin`) — e.g. `devrig backend ...`.
 
-For unattended Java semantic work, IDEA Ultimate `2026.2.x` (baseline 262) uses the supported native
+For unattended Java semantic work, IntelliJ IDEA Ultimate `2026.2.x` (baseline 262) uses the supported native
 Remote Development backend with the managed MCP Steroid plugin included. It is frontendless; the validated
 native IU-262 run logged `headless=false`. More generally, Remote Development product mode takes precedence
 over the raw AWT-headless flag, while only plain non-backend headless mode is unsupported. Do not wait for a
@@ -261,7 +261,7 @@ val psiFile = readAction {
 
 ### 3. Read/Write Actions for PSI/VFS
 
-IntelliJ requires proper threading:
+The IntelliJ Platform requires proper threading:
 - **`readAction { }`** - for reading PSI, VFS, indices
 - **`writeAction { }`** - for modifying PSI, VFS, documents
 
@@ -285,7 +285,7 @@ println(result)
 
 ```kotlin
 // Available properties:
-project      // The IntelliJ Project instance
+project      // The IntelliJ Platform Project instance
 params       // Original tool parameters (JsonElement)
 disposable   // For resource cleanup
 isDisposed   // Check if context is disposed
@@ -646,7 +646,7 @@ if (file != null) {
 ### ReSharper Integration
 
 Rider integrates ReSharper for C# language features. Key points:
-- Standard IntelliJ PSI APIs work for basic operations
+- Standard IntelliJ Platform PSI APIs work for basic operations
 - Some advanced features may require ReSharper-specific APIs
 - Refactoring and inspections use ReSharper backend services
 
@@ -732,7 +732,7 @@ try {
 
 9. **Use reflection cautiously** - APIs may change between IDE versions
 
-10. **Prefer IntelliJ APIs over file operations** - the IDE has already indexed everything
+10. **Prefer IntelliJ Platform APIs over file operations** - the IDE has already indexed everything
 
 ## Debugging Tips
 
@@ -754,10 +754,10 @@ try {
 
 ## Remember
 
-The MCP Steroid server gives you **direct access to IntelliJ's runtime**. This is incredibly powerful:
+The MCP Steroid server gives you **direct access to the IDE's runtime**. This is incredibly powerful:
 
 - You can query the project model
-- You can invoke any IntelliJ API
+- You can invoke any IntelliJ Platform API
 - You can run refactorings
 - You can execute actions
 - You can inspect plugins
@@ -771,7 +771,7 @@ Be bold. Explore the API. Use reflection to discover. The IDE is your tool - wie
 
 ## Available MCP Resources
 
-The MCP server provides comprehensive guides and examples as resources. Load these to learn IntelliJ API patterns:
+The MCP server provides comprehensive guides and examples as resources. Load these to learn IntelliJ Platform API patterns:
 
 ### Skills (High-Level Guides)
 

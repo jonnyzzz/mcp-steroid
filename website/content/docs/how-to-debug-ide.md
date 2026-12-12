@@ -9,7 +9,7 @@ group: "Examples"
 >
 > **Note:** Specific plugin names, paths, and internal details have been redacted. Replace placeholders like `YOUR_PLUGIN_ID`, `YourAction`, and example paths with your actual values.
 
-**Guide for AI Agents:** Debugging IntelliJ-based IDEs (CLion, IDEA, Rider, etc.) using IntelliJ's debugger
+**Guide for AI Agents:** Debugging IntelliJ-based IDEs (CLion, IntelliJ IDEA, Rider, etc.) using the IntelliJ IDEA debugger
 
 **Date:** 2026-01-31
 **Audience:** AI agents working with IntelliJ Platform development
@@ -91,7 +91,7 @@ allConfigs.forEach { config ->
 ```
 Available run configurations:
   - CLion (dev build)
-  - IDEA Ultimate
+  - IntelliJ IDEA Ultimate
   - Android Studio
   - Rider (dev build)
 ```
@@ -137,7 +137,7 @@ if (targetConfig != null) {
 
 **Expected Result:**
 - Target IDE starts with debugger attached
-- Debug panel in IntelliJ shows connection
+- Debug panel in IntelliJ IDEA shows connection
 - Debug port displayed (e.g., 127.0.0.1:60228)
 - Can see debugger output in Console tab
 
@@ -196,7 +196,7 @@ steroid_take_screenshot(
 When target IDE is paused at a breakpoint, you can execute code in its context:
 
 ```kotlin
-// This code runs IN the target IDE's JVM, not IntelliJ's
+// This code runs IN the target IDE's JVM, not in IntelliJ IDEA
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.openapi.extensions.PluginId
@@ -220,7 +220,7 @@ println("  Version: ${plugin?.version}")
 **How to Execute:**
 1. Set a breakpoint in target IDE code (e.g., in your plugin)
 2. Trigger the breakpoint (perform an action, open a file, etc.)
-3. When paused, open "Evaluate Expression" in IntelliJ (Alt+F8)
+3. When paused, open "Evaluate Expression" in IntelliJ IDEA (Alt+F8)
 4. Paste code above
 5. Execute in target IDE's context
 
@@ -385,13 +385,13 @@ if (targetProject != null) {
 }
 ```
 
-**Limitation:** This runs in IntelliJ's context, not the target IDE's
+**Limitation:** This runs in the IntelliJ IDEA context, not in the target IDE
 
 ### Approach 2: Debugger Code Injection
 
 **When Target IDE is Running:**
 
-1. Open IntelliJ's debug console
+1. Open the IntelliJ IDEA debug console
 2. Switch to target IDE's process
 3. Execute code IN target IDE:
 
@@ -471,23 +471,23 @@ tail -f ~/Library/Logs/JetBrains/TARGET_IDE/idea.log | grep "Loaded bundled plug
 
 **Step 3: Set Breakpoint in Plugin Code**
 
-In IntelliJ, navigate to your plugin's action class and click the gutter to set a breakpoint.
+In IntelliJ IDEA, navigate to your plugin's action class and click the gutter to set a breakpoint.
 
 **Step 4: Trigger Action in Target IDE**
 
 Perform the action in the target IDE that triggers your plugin code.
 
-**Step 5: Breakpoint Hits in IntelliJ**
+**Step 5: Breakpoint Hits in IntelliJ IDEA**
 
 When target IDE executes the code:
-1. IntelliJ debugger pauses execution
-2. You see target IDE's code in IntelliJ's editor
+1. IntelliJ IDEA debugger pauses execution
+2. You see target IDE's code in the IntelliJ IDEA editor
 3. Variables panel shows target IDE's runtime state
 4. You can step through code, inspect variables, etc.
 
 **Step 6: Inspect State via Debugger**
 
-In IntelliJ's "Evaluate Expression" (Alt+F8):
+In the IntelliJ IDEA "Evaluate Expression" dialog (Alt+F8):
 
 ```kotlin
 // Show current project
@@ -525,7 +525,7 @@ grep "ERROR\|Exception" ~/Library/Logs/JetBrains/TARGET_IDE/idea.log | tail -5
 
 ### Take Screenshot of Target IDE
 
-**Using MCP Steroid (from IntelliJ):**
+**Using MCP Steroid (from IntelliJ IDEA):**
 
 ```kotlin
 // This is a tool call, not Kotlin code
@@ -537,7 +537,7 @@ steroid_take_screenshot(
 ```
 
 **Result:**
-- Screenshot of IntelliJ (not target IDE directly)
+- Screenshot of IntelliJ IDEA (not target IDE directly)
 - Shows debugger state, console output
 - Component tree shows UI elements
 
@@ -806,7 +806,7 @@ tail -100 ~/Library/Logs/JetBrains/TARGET_IDE/idea.log | \
 
 ```
 Process running (ps aux)
-Debug connection active (IntelliJ shows it)
+Debug connection active (IntelliJ IDEA shows it)
 Logs show plugin loaded
 No errors in logs
 State files updated

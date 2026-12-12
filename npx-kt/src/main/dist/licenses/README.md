@@ -10,13 +10,17 @@ operator-facing single point of reference.
 | Component | License location |
 |---|---|
 | 7-Zip (NSIS-capable Unix builds)     | `seven-zip/License.txt`        |
-| MCP Steroid (devrig + IntelliJ plugin) | `mcp-steroid/EULA`       |
+| MCP Steroid (devrig + IDE plugin) | `mcp-steroid/EULA`, `mcp-steroid/NOTICE`, `mcp-steroid/LICENSE` |
 
 ## License summaries
 
 * **7-Zip** — LGPL v2.1 or later, with unRAR restriction (we don't
   ship the RAR codec). Upstream: https://www.7-zip.org/license.txt.
-* **MCP Steroid** — see `mcp-steroid/EULA`.
+* **MCP Steroid** — binaries: see `mcp-steroid/EULA`. MCP Steroid is
+  based on the JetBrains/mcp-steroid repository
+  (https://github.com/JetBrains/mcp-steroid), licensed under the Apache
+  License 2.0 (`mcp-steroid/LICENSE`); the attribution notices are in
+  `mcp-steroid/NOTICE`.
 
 ## Externally fetched components
 

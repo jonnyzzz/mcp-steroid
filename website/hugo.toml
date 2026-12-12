@@ -19,7 +19,7 @@ disableKinds = ['taxonomy', 'term']
 
 # Two static roots, merged by Hugo: checked-in assets (static/) + the generator output
 # (build/generated-static/, written by `:website-gen:generateWebsite` — version.json, updatePlugins.xml,
-# install.sh, install.ps1, EULA, LICENSE). The build/ dir is gitignored, so generated files never land in
+# install.sh, install.ps1, EULA, LICENSE, NOTICE). The build/ dir is gitignored, so generated files never land in
 # the tracked source tree and adding a new one needs no .gitignore edit.
 staticDir = ['static', 'build/generated-static']
 
@@ -77,7 +77,7 @@ staticDir = ['static', 'build/generated-static']
 
 [[params.whatsnew]]
   date = "2026-06-02"
-  text = "v0.100 released — introducing the devrig CLI (connect to, download, and manage IDEs for your agent), IntelliJ 2025.3 dropped for 2026.1, typed modal mode for execute_code, narrower 8-tool surface"
+  text = "v0.100 released — introducing the devrig CLI (connect to, download, and manage IDEs for your agent), IntelliJ IDEA 2025.3 dropped for 2026.1, typed modal mode for execute_code, narrower 8-tool surface"
 
 [[params.whatsnew]]
   date = "2026-05-11"
@@ -113,7 +113,7 @@ staticDir = ['static', 'build/generated-static']
 
 [[params.whatsnew]]
   date = "2026-02-15"
-  text = "v0.88.0 released — 2026.1 EAP support, Kotlin 2.3.10, integration tests for IDEA/PyCharm/GoLand/WebStorm"
+  text = "v0.88.0 released — 2026.1 EAP support, Kotlin 2.3.10, integration tests for IntelliJ IDEA/PyCharm/GoLand/WebStorm"
 
 [[params.whatsnew]]
   date = "2026-02-08"
@@ -129,25 +129,25 @@ staticDir = ['static', 'build/generated-static']
 
 [[params.featuredVideos]]
   id = "6ByedA15n8Q"
-  title = "Watch an agent refactor in IntelliJ"
+  title = "Watch an agent refactor in IntelliJ IDEA"
   meta = "Most popular · 1 min"
   duration = "1:00"
 
 [[params.featuredVideos]]
   id = "QIl57FrAJtk"
-  title = "Cursor drives IntelliJ live"
+  title = "Cursor drives IntelliJ IDEA live"
   meta = "Cursor integration"
   duration = "0:44"
 
 [[params.featuredVideos]]
   id = "JGcRk7Y3-Z8"
-  title = "An agent runs IntelliJ tasks"
+  title = "An agent runs IntelliJ IDEA tasks"
   meta = "Task execution"
   duration = "2:21"
 
 [[params.featuredVideos]]
   id = "8MjogrpfXLU"
-  title = "Debugging in IntelliJ from the agent"
+  title = "Debugging in IntelliJ IDEA from the agent"
   meta = "Debugger integration"
   duration = "8:25"
 

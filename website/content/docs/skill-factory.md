@@ -1,13 +1,13 @@
 ---
-title: "IntelliJ as a Skill Factory"
-description: "Build reusable agent skills from IntelliJ APIs without plugin development"
+title: "The IntelliJ Platform as a Skill Factory"
+description: "Build reusable agent skills from IntelliJ Platform APIs without plugin development"
 weight: 41
 group: "Vision"
 aliases:
   - /skill-factory/
 ---
 
-Every time an agent needs an IntelliJ API it hasn't seen before, it burns tokens figuring out PSI trees and threading rules. It tries something, gets a compilation error, tries again, eventually gets it right. Then the next session starts the cycle over.
+Every time an agent needs an IntelliJ Platform API it hasn't seen before, it burns tokens figuring out PSI trees and threading rules. It tries something, gets a compilation error, tries again, eventually gets it right. Then the next session starts the cycle over.
 
 Skills break this cycle. Each solved problem becomes a reusable Kotlin snippet that any agent can call without re-discovering the API surface.
 
@@ -15,9 +15,9 @@ Skills break this cycle. Each solved problem becomes a reusable Kotlin snippet t
 
 ### Phase 1: Research
 
-The agent experiments with IntelliJ APIs via `steroid_execute_code`. It reads the 60+ built-in MCP resources, tries things, fails, iterates -- maybe 4-8 retries. This phase is messy and token-heavy. That's fine. The agent is learning.
+The agent experiments with IntelliJ Platform APIs via `steroid_execute_code`. It reads the 60+ built-in MCP resources, tries things, fails, iterates -- maybe 4-8 retries. This phase is messy and token-heavy. That's fine. The agent is learning.
 
-For complex tasks, point the agent at IntelliJ Community sources or your third-party plugin sources for deeper research.
+For complex tasks, point the agent at the IntelliJ IDEA Community Edition sources or your third-party plugin sources for deeper research.
 
 ### Phase 2: Encapsulation
 
@@ -53,9 +53,9 @@ This is a complete, working skill. An agent sends it through `steroid_execute_co
 
 ## Enterprise: Your Own Skills
 
-Even behind an enterprise firewall with proprietary IntelliJ plugins and internal APIs, you can create skills that wrap your own extensions. Your agent doesn't need to know the internals of your company's custom inspection plugin -- it just calls the skill.
+Even behind an enterprise firewall with proprietary IntelliJ Platform plugins and internal APIs, you can create skills that wrap your own extensions. Your agent doesn't need to know the internals of your company's custom inspection plugin -- it just calls the skill.
 
-Open-source skills for public IntelliJ APIs, private skills for internal tooling. A team builds up a skill library for their specific codebase and workflows, and every agent on the team benefits.
+Open-source skills for public IntelliJ Platform APIs, private skills for internal tooling. A team builds up a skill library for their specific codebase and workflows, and every agent on the team benefits.
 
 ## Creating a Skill
 
@@ -64,13 +64,13 @@ Open-source skills for public IntelliJ APIs, private skills for internal tooling
 3. When it works, save the Kotlin snippet as a markdown file
 4. Open a pull request or keep it in your private skill library
 
-You don't need to be an IntelliJ platform expert. The agent does the API exploration. You need to know what IDE capability you want to expose -- the rest is iteration.
+You don't need to be an IntelliJ Platform expert. The agent does the API exploration. You need to know what IDE capability you want to expose -- the rest is iteration.
 
 ## What's Next
 
 The immediate focus is skill coverage -- more documented API patterns, more worked examples, more pre-built skills. The goal is to shrink the research phase for common tasks until it's nearly zero.
 
-Running in Docker and CI already works today: use the normal GUI on macOS/Windows, Xvfb for an attended Linux IDE, or the supported frontendless IDEA Ultimate 2026.2 Remote Development backend (see [Running devrig in CI](/docs/running-on-ci/)). Remote Development product mode takes precedence over the raw AWT-headless flag; only plain non-backend headless mode is unsupported ([#177](https://github.com/jonnyzzz/mcp-steroid/issues/177)). Longer term: event-driven skills (reacting to commits, test failures, inspection results).
+Running in Docker and CI already works today: use the normal GUI on macOS/Windows, Xvfb for an attended Linux IDE, or the supported frontendless IntelliJ IDEA Ultimate 2026.2 Remote Development backend (see [Running devrig in CI](/docs/running-on-ci/)). Remote Development product mode takes precedence over the raw AWT-headless flag; only plain non-backend headless mode is unsupported ([#177](https://github.com/jonnyzzz/mcp-steroid/issues/177)). Longer term: event-driven skills (reacting to commits, test failures, inspection results).
 
 ---
 
