@@ -263,14 +263,14 @@ The server runs **inside the IDE's JVM process** — no inter-process communicat
 
 **MCP Steroid** is an open-source project by Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)), licensed under [Apache 2.0](LICENSE).
 
-This repository is based on the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains s.r.o.
+This repository is based on the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains.
 
 Read more:
 - [MCP Steroid Is Now Open Source](https://jonnyzzz.com/blog/2026/04/07/mcp-steroid-open-source/) — announcement and project history
 - [IntelliJ as a Skill Factory](https://jonnyzzz.com/blog/2026/04/08/mcp-steroid-skill-factory/) — build custom agent skills without plugin development
 - [Project Assessment: 75 Days, 1300+ Commits](https://jonnyzzz.com/blog/2026/02/23/mcp-steroid-project-assessment/) — architecture and quality deep dive
 
-*JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider, CLion, and other JetBrains product names are trademarks or registered trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)*
+*JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider, CLion, and other JetBrains product names are trademarks or registered trademarks of [JetBrains](https://www.jetbrains.com).*
 
 ---
 

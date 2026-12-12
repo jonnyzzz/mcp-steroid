@@ -7,12 +7,12 @@ group: "Getting Started"
 
 > **Independent open-source project.** MCP Steroid and devrig are independent
 > open-source projects, **not affiliated with, sponsored by, or endorsed by
-> JetBrains s.r.o.** They are based on the
+> JetBrains.** They are based on the
 > [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository,
 > licensed under the Apache License 2.0 (see [NOTICE](/NOTICE)).
 > *JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider,
 > CLion, and other JetBrains product names are trademarks or registered
-> trademarks of [JetBrains s.r.o.](https://www.jetbrains.com)*
+> trademarks of [JetBrains](https://www.jetbrains.com).*
 
 ## What is devrig?
 

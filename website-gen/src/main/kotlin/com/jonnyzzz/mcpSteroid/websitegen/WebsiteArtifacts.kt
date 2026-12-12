@@ -136,11 +136,11 @@ private const val DESCRIPTION_HTML =
         "Documentation and examples: <a href=\"https://devrig.dev\">devrig.dev</a>.</p>\n" +
         "<p>MCP Steroid is an independent research project by Eugene Petrenko " +
         "(<a href=\"https://jonnyzzz.com\">@jonnyzzz</a>). Not affiliated with, sponsored by, or endorsed by " +
-        "JetBrains s.r.o.</p>\n" +
+        "JetBrains.</p>\n" +
         "<p>Based on the <a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a> repository, " +
         "licensed under the Apache License 2.0. See the NOTICE file in the plugin folder.</p>\n" +
         "<p><small>JetBrains, IntelliJ IDEA, IntelliJ Platform, and other JetBrains product names are trademarks " +
-        "or registered trademarks of JetBrains s.r.o.</small></p>"
+        "or registered trademarks of JetBrains.</small></p>"
 
 /** Convert release-notes markdown (`release/notes/<version>.md`) to the change-notes HTML fragment. */
 fun markdownToHtml(notes: String?, version: String): String {

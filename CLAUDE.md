@@ -35,9 +35,13 @@ In user-facing text (README, website, plugin description, devrig help/output, re
 - The running IDE in generic steps: "the IDE" ("Restart the IDE", "the IDE's Registry").
 - No possessives or plurals of the marks ("the IntelliJ IDEA debugger", not "IntelliJ IDEA's debugger");
   never put a JetBrains mark in our own product or plugin names.
-- Non-affiliation wording: "not affiliated with, sponsored by, or endorsed by JetBrains s.r.o."
+- The company is always plain **"JetBrains"** — never a legal-entity form ("JetBrains s.r.o.", "JetBrains
+  GmbH", …). Only exceptions, all legal text that must stay verbatim: retained upstream copyright notices
+  (the IntelliJ IDEA section of `NOTICE`, headers of files ported from IntelliJ IDEA) and the EULA's
+  definition of "JetBrains".
+- Non-affiliation wording: "not affiliated with, sponsored by, or endorsed by JetBrains."
 - Trademark line: "JetBrains, IntelliJ IDEA, IntelliJ Platform, … and other JetBrains product names are
-  trademarks or registered trademarks of JetBrains s.r.o." (link jetbrains.com where HTML/Markdown allows).
+  trademarks or registered trademarks of JetBrains." (link jetbrains.com where HTML/Markdown allows).
 - Titles of external works (blog posts, videos) are quoted verbatim; historical release notes stay as published.
 
 ## Recursive context lookup (do this before sub-folder work)
