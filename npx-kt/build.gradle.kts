@@ -48,7 +48,7 @@ dependencies {
     implementation("com.github.ajalt.clikt:clikt:4.4.0")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.30.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation(project(":closeable-stack"))
     implementation(project(":ai-agents"))
@@ -608,10 +608,10 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/ktor-websockets-jvm-3.3.2.jar",
 
             // Analytics + HTTP transitives.
-            "lib/posthog-6.4.0.jar",
-            "lib/posthog-server-2.3.0.jar",
-            "lib/okhttp-4.11.0.jar",
-            "lib/okio-jvm-3.2.0.jar",
+            "lib/posthog-7.4.1.jar",
+            "lib/posthog-server-2.30.0.jar",
+            "lib/okhttp-4.12.1.jar",
+            "lib/okio-jvm-3.11.0.jar",
             "lib/gson-2.10.1.jar",
 
             // SLF4J + Logback (production logging binding).
