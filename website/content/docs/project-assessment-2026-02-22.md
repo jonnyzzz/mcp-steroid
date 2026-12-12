@@ -11,7 +11,7 @@ group: "Vision"
 |-------|-------|
 | **Product** | MCP Steroid — IntelliJ Platform plugin |
 | **Current Version** | 0.88.0 |
-| **What It Does** | Exposes full IntelliJ IDE APIs to AI agents (Claude, Codex, Gemini) via Model Context Protocol (MCP), enabling agents to write, compile, debug, refactor, and test code through the IDE rather than raw file editing |
+| **What It Does** | Exposes full IntelliJ Platform APIs to AI agents (Claude, Codex, Gemini) via Model Context Protocol (MCP), enabling agents to write, compile, debug, refactor, and test code through the IDE rather than raw file editing |
 | **Creator** | Eugene Petrenko (jonnyzzz) |
 | **Website** | [devrig.dev](https://devrig.dev/) |
 | **Target Platform** | IntelliJ IDEA 2025.3+ (GoLand, WebStorm expansion underway) |
@@ -42,7 +42,7 @@ Development pattern: solo developer operating at extremely high velocity with su
 
 | Module | Purpose | Source Size |
 |--------|---------|-------------|
-| **ij-plugin** | Core IntelliJ plugin (MCP server, execution engine, vision, review) | 1.9 MB |
+| **ij-plugin** | Core IntelliJ Platform plugin (MCP server, execution engine, vision, review) | 1.9 MB |
 | **test-integration** | Docker-based AI agent integration tests | 3.1 MB |
 | **test-helper** | Shared test infrastructure (Docker, processes, agents) | 288 KB |
 | **npx** | NPX proxy for multi-IDE server aggregation | 112 KB |
@@ -134,12 +134,12 @@ ToolCallResult -> Agent
 |-------|----------|
 | **Unit tests** | MCP protocol, script execution, output parsing, prompt parsing |
 | **Integration tests** | Full MCP handshake, tool call workflows, session management |
-| **Docker AI agent tests** | Real Claude/Codex/Gemini agents in isolated containers with IntelliJ IDE |
+| **Docker AI agent tests** | Real Claude/Codex/Gemini agents in isolated containers with IntelliJ IDEA |
 | **Arena tests** | Multi-project benchmarks (Spring Boot, Petclinic, microservices) with A/B comparison |
 | **AI scenario tests** | 10 manual prompt-based validation scenarios |
 | **Generated tests** | Auto-generated content validation for compiled prompts |
 
-The Docker-based AI agent integration tests launch a full IntelliJ IDE in a Docker container with VNC display, connect real AI agents, and verify end-to-end MCP workflows. The arena tests run curated project benchmarks comparing agent performance with and without MCP Steroid.
+The Docker-based AI agent integration tests launch a full IntelliJ IDEA in a Docker container with VNC display, connect real AI agents, and verify end-to-end MCP workflows. The arena tests run curated project benchmarks comparing agent performance with and without MCP Steroid.
 
 ---
 
@@ -174,7 +174,7 @@ The Docker-based AI agent integration tests launch a full IntelliJ IDE in a Dock
 | **Error Handling** | 9/10 | Multi-layer with smart recovery |
 | **Test Coverage** | 8.5/10 | Unit + Docker integration strong |
 | **Architectural Sophistication** | 9/10 | Two-phase execution, external compiler, modal racing, append-only storage |
-| **Coroutine Patterns** | 9.5/10 | Textbook IntelliJ + kotlinx.coroutines |
+| **Coroutine Patterns** | 9.5/10 | Textbook IntelliJ Platform + kotlinx.coroutines |
 | **Documentation** | 8/10 | CLAUDE.md excellent, TODO tracking detailed |
 | **IntelliJ Platform Integration** | 9/10 | Service model, read/write actions, disposable lifecycle all correct |
 | **Extensibility** | 9/10 | McpRegistrar extension point makes adding tools trivial |
@@ -202,11 +202,11 @@ MCP Steroid occupies a category-defining position: it is the bridge between AI c
 | Factor | Assessment |
 |--------|-----------|
 | **Developer effort** | ~52 full days of intensive solo development |
-| **Equivalent team-months** | 2-3 months of a senior Kotlin/IntelliJ platform developer |
+| **Equivalent team-months** | 2-3 months of a senior Kotlin/IntelliJ Platform developer |
 | **Domain expertise required** | Deep IntelliJ Platform SDK + MCP protocol + coroutines + Docker + multi-agent testing |
 | **Hand-written code** | ~28K production + ~110K test (138K total) |
 | **Infrastructure** | Multi-module Gradle build, Docker test harness, Hugo website, NPX proxy, build-time codegen |
-| **Replacement cost** | At senior IntelliJ plugin developer rates, 3-6 months FTE |
+| **Replacement cost** | At senior IntelliJ Platform plugin developer rates, 3-6 months FTE |
 
 ---
 

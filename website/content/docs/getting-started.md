@@ -65,8 +65,8 @@ codex exec "List all open projects using steroid_list_projects"
 gemini "List all open projects using steroid_list_projects"
 ```
 
-If you see your open IntelliJ projects, the connection works and your agent can now use all
-MCP Steroid capabilities. We recommend asking your agent to use IntelliJ APIs and the IDE
+If you see the projects open in your IDE, the connection works and your agent can now use all
+MCP Steroid capabilities. We recommend asking your agent to use IntelliJ Platform APIs and the IDE
 while it works.
 
 An empty project list is valid when no IDE/project is open yet. The agent can discover downloadable
@@ -76,7 +76,7 @@ backends, download one, and call `steroid_open_project`; managed backends start 
 
 **MCP server not starting**
 
-- Check that IntelliJ is running
+- Check that the IDE is running
 - Verify `.idea/mcp-steroid.md` exists in your project
 - Check the registry key: `Help > Find Action > Registry...` → `mcp.steroid.server.port`
 
@@ -87,7 +87,7 @@ If port 6315 is in use, change it:
 1. Go to `Help > Find Action > Registry...`
 2. Search for `mcp.steroid.server.port`
 3. Set a different port (e.g., 6316)
-4. Restart IntelliJ
+4. Restart the IDE
 5. Update your MCP client with the new URL from `.idea/mcp-steroid.md`
 
 **Plain headless IDE (unsupported)**

@@ -1,6 +1,6 @@
 ---
 title: "Running devrig in CI"
-description: "Run devrig with an attended IDE under Xvfb/GUI, or with the supported frontendless IDEA Ultimate Remote Development backend"
+description: "Run devrig with an attended IDE under Xvfb/GUI, or with the supported frontendless IntelliJ IDEA Ultimate Remote Development backend"
 weight: 55
 group: "Reference"
 ---
@@ -11,7 +11,7 @@ devrig drives a **real** JetBrains IDE. There are two supported CI shapes:
 - **Frontendless Remote Development backend** — devrig-managed IntelliJ IDEA Ultimate 2026.2
   (baseline 262) can run without an attached Remote Development client window.
 
-Support follows IntelliJ product mode, not the presence of a client window or the raw AWT-headless flag
+Support follows the IDE's product mode, not the presence of a client window or the raw AWT-headless flag
 alone. Remote Development backends are supported even when a backend command sets that flag. Plain
 non-backend headless mode remains unsupported (best-effort only; long blocking waits and deadlocks in
 platform code have been observed — see [#177](https://github.com/jonnyzzz/mcp-steroid/issues/177)).
@@ -27,7 +27,7 @@ For an attended IDE, provide a display:
 
 ## Frontendless Remote Development backend
 
-For an unattended Java semantic task, download the verified IDEA Ultimate build:
+For an unattended Java semantic task, download the verified IntelliJ IDEA Ultimate build:
 
 ```bash
 devrig backend download idea-ultimate --version 2026.2.0.1
@@ -100,5 +100,5 @@ Install devrig and provision or connect to an IDE exactly as on a developer mach
 ## Further reading
 
 - [IntelliJ in Docker integration tests](https://jonnyzzz.com/blog/2026/07/05/intellij-in-docker-integration-tests/)
-  — how the project runs a real IntelliJ inside a Docker container on Linux under Xvfb (with a
+  — how the project runs a real IntelliJ IDEA inside a Docker container on Linux under Xvfb (with a
   window manager and a live screen feed) for its integration tests.

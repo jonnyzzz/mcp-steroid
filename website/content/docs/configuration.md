@@ -5,7 +5,7 @@ weight: 60
 group: "Reference"
 ---
 
-MCP Steroid can be configured via IntelliJ's Registry (`Help > Find Action > Registry`) or via JVM system properties (`-D` flags). All settings use the `mcp.steroid.*` prefix.
+MCP Steroid can be configured via the IDE's Registry (`Help > Find Action > Registry`) or via JVM system properties (`-D` flags). All settings use the `mcp.steroid.*` prefix.
 
 ## Server Settings
 

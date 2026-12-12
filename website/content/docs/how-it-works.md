@@ -1,6 +1,6 @@
 ---
 title: "How it works"
-description: "How MCP Steroid exposes IntelliJ as an MCP server that AI Agents can call over HTTP"
+description: "How MCP Steroid exposes a JetBrains IDE as an MCP server that AI Agents can call over HTTP"
 weight: 25
 group: "Vision"
 ---
@@ -16,13 +16,13 @@ This pattern is used across the industry today:
 - **[Playwright MCP](https://github.com/microsoft/playwright-mcp)** — runs an HTTP server that gives agents control of a real browser: navigate to a URL, click a button, read the accessibility tree, take a screenshot
 - **[Cloudflare MCP servers](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/)** — run remote HTTP servers that give agents control of cloud infrastructure: deploy a Worker, query DNS analytics, inspect observability logs
 
-MCP Steroid follows the same pattern — but for the **IDE**. It runs an HTTP server inside IntelliJ's JVM process and exposes tools that give agents full access to the IDE's understanding of your project.
+MCP Steroid follows the same pattern — but for the **IDE**. It runs an HTTP server inside the IDE's JVM process and exposes tools that give agents full access to the IDE's understanding of your project.
 
 ---
 
 ## The server
 
-When IntelliJ starts, MCP Steroid starts an HTTP server inside the running IDE process.
+When the IDE starts, MCP Steroid starts an HTTP server inside the running IDE process.
 
 ```
 http://127.0.0.1:6315/mcp
@@ -30,7 +30,7 @@ http://127.0.0.1:6315/mcp
 
 The server runs on port `6315` by default and uses the **Streamable HTTP transport** — HTTP POST for agent requests, SSE for streaming responses. The URL is written to `.idea/mcp-steroid.md` in every open project so agents can discover it automatically.
 
-Because the server runs **inside the IDE's JVM**, it has direct access to IntelliJ's runtime — the project model, the semantic index, the PSI tree, the test runner, the debugger, the VCS layer. There is no inter-process communication layer to cross.
+Because the server runs **inside the IDE's JVM**, it has direct access to the IntelliJ Platform runtime — the project model, the semantic index, the PSI tree, the test runner, the debugger, the VCS layer. There is no inter-process communication layer to cross.
 
 ---
 
@@ -83,7 +83,7 @@ The insight behind MCP Steroid is the same one Cloudflare applies to their
 instead of exposing thousands of individual APIs as separate tools,
 expose **one tool that runs code**, and let the code do anything.
 
-The agent submits a Kotlin function body. MCP Steroid compiles it with the Kotlin scripting engine and runs it inside IntelliJ's JVM — the same JVM that is running your IDE right now. The code has access to the full IntelliJ Platform API through a built-in context object:
+The agent submits a Kotlin function body. MCP Steroid compiles it with the Kotlin scripting engine and runs it inside the IDE's JVM — the same JVM that is running your IDE right now. The code has access to the full IntelliJ Platform API through a built-in context object:
 
 ```kotlin
 // Find all files that reference a symbol
@@ -125,7 +125,7 @@ Kotlin script engine compiles the code
 (fast failure on syntax errors — no timeout wait)
     │
     ▼
-Code runs inside the IDE's JVM with access to all IntelliJ APIs
+Code runs inside the IDE's JVM with access to all IntelliJ Platform APIs
     │
     ▼
 Output collected (println / printJson / progress updates)
@@ -145,7 +145,7 @@ Because the agent is running code inside the IDE's runtime — not reading files
 | Operation | Without MCP Steroid | With MCP Steroid |
 |-----------|--------------------|-----------------------|
 | Find all usages of a symbol | Text search (false positives) | Semantic index query (exact, type-aware) |
-| Check for errors | Heuristic parsing | Run actual IntelliJ inspections |
+| Check for errors | Heuristic parsing | Run the IDE's actual inspections |
 | Rename a class | Regex replace | IDE refactoring (handles all references) |
 | Understand a class hierarchy | Read individual files | Traverse the full type hierarchy |
 | Run a test | Launch subprocess | Execute in IDE, get live results |
@@ -157,6 +157,6 @@ Because the agent is running code inside the IDE's runtime — not reading files
 
 The code execution model does more than reduce tool count — it dramatically cuts token usage. A single `steroid_execute_code` call can express an operation that would otherwise require dozens of back-and-forth tool calls, keeping the agent's context window focused on the actual task.
 
-More importantly, the approach scales to the full IntelliJ plugin ecosystem. `steroid_execute_code` can call any Java or Kotlin API available inside the running IDE — including APIs from **enterprise plugins** that MCP Steroid has never heard of. If your team ships an internal IntelliJ plugin with a custom project model, a proprietary build system, or domain-specific inspections, an AI Agent can use those APIs directly. No custom MCP server required, no wrappers to maintain.
+More importantly, the approach scales to the full IntelliJ Platform plugin ecosystem. `steroid_execute_code` can call any Java or Kotlin API available inside the running IDE — including APIs from **enterprise plugins** that MCP Steroid has never heard of. If your team ships an internal IntelliJ Platform plugin with a custom project model, a proprietary build system, or domain-specific inspections, an AI Agent can use those APIs directly. No custom MCP server required, no wrappers to maintain.
 
 We are actively looking for success stories — teams using MCP Steroid to automate real workflows, reduce toil, or unlock AI-driven developer experience at scale. If your team has a story to share, [join the conversation on Discord](https://discord.gg/e9qgQ7NeTC) or [open an issue on GitHub](https://github.com/jonnyzzz/mcp-steroid/issues).
