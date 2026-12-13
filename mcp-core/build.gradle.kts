@@ -26,6 +26,12 @@ dependencies {
 
     // PostHog analytics
     implementation("com.posthog:posthog-server:2.3.1")
+    constraints {
+        implementation("com.squareup.okhttp3:okhttp:5.5.1")
+        implementation("com.squareup.okio:okio-jvm:3.18.2") {
+            because("Keep PostHog's HTTP stack clear of GHSA-w33c-445m-f8w7")
+        }
+    }
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

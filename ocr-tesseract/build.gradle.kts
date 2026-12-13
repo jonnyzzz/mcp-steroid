@@ -29,6 +29,11 @@ dependencies {
     implementation("org.bytedeco:tesseract-platform:$tesseractPlatformVersion")
     implementation("org.bytedeco:leptonica-platform:$leptonicaPlatformVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    constraints {
+        implementation("org.bouncycastle:bcpkix-jdk18on:1.87") {
+            because("Update the Bouncy Castle libraries brought in by Tess4J's PDFBox tools")
+        }
+    }
 
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

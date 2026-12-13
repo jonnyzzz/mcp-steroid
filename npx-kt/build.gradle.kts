@@ -610,8 +610,8 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             // Analytics + HTTP transitives.
             "lib/posthog-6.6.2.jar",
             "lib/posthog-server-2.3.1.jar",
-            "lib/okhttp-4.11.0.jar",
-            "lib/okio-jvm-3.2.0.jar",
+            "lib/okhttp-jvm-5.5.1.jar",
+            "lib/okio-jvm-3.18.2.jar",
             "lib/gson-2.10.1.jar",
 
             // SLF4J + Logback (production logging binding).
