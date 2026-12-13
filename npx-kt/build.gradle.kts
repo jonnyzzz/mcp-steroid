@@ -18,7 +18,7 @@ repositories {
     mavenCentral()
 }
 
-val ktorVersion = "3.3.2"
+val ktorVersion = "3.4.3"
 
 // Resolvable: pulls :ij-plugin's `buildPlugin` archive through the "plugin-zip"
 // Usage attribute (same hook :test-integration uses). The distribution bundles
@@ -625,7 +625,7 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/commons-compress-1.28.0.jar",
             "lib/commons-io-2.20.0.jar",
             "lib/commons-lang3-3.18.0.jar",
-            "lib/xz-1.10.jar",
+            "lib/xz-1.13.jar",
         ).toSortedSet()
 
         if (allFiles != expectedFiles) {
