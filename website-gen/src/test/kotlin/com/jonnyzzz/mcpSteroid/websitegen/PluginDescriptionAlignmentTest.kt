@@ -37,6 +37,19 @@ class PluginDescriptionAlignmentTest {
     }
 
     @Test
+    fun `rendered updatePlugins xml carries the fork statement in its description`() {
+        // Offline render: the same function generateWebsite uses, with fixed coordinates instead of a release.
+        val xml = renderUpdatePluginsXml(
+            PluginCoordinates("com.jonnyzzz.mcp-steroid", "0.128.0-abc1234", "261"),
+            "https://github.com/jonnyzzz/mcp-steroid/releases/download/v0.128/mcp-steroid-0.128.zip",
+            "<h3>Notes</h3>",
+        )
+        val description = xml.substringAfter("<description><![CDATA[").substringBefore("]]></description>")
+        assertEquals(DESCRIPTION_HTML, description)
+        assertContains(normalize(description), forkStatement)
+    }
+
+    @Test
     fun `both descriptions say the same`() {
         assertEquals(normalize(pluginXmlDescription), normalize(DESCRIPTION_HTML))
     }
