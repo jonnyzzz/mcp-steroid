@@ -88,8 +88,13 @@ class BinLauncherWindowsTest {
         // NB [NullString]::Value: PowerShell coerces $null to "" for String parameters, and
         // CreateFromFile rejects an empty map name.
         val holder = startHolder(
-            "\$fs=[System.IO.File]::Open('$path',[System.IO.FileMode]::Open,[System.IO.FileAccess]::Read,[System.IO.FileShare]'ReadWrite, Delete'); " +
-                "\$mmf=[System.IO.MemoryMappedFiles.MemoryMappedFile]::CreateFromFile(\$fs,[NullString]::Value,0,[System.IO.MemoryMappedFiles.MemoryMappedFileAccess]::Read,\$null,[System.IO.HandleInheritability]::None,\$true); " +
+            "\$ErrorActionPreference='Stop'; " +
+                "\$fs=[System.IO.File]::Open('$path',[System.IO.FileMode]::Open,[System.IO.FileAccess]::Read,[System.IO.FileShare]'ReadWrite, Delete'); " +
+                "\$access=[System.IO.MemoryMappedFiles.MemoryMappedFileAccess]::Read; " +
+                "\$inherit=[System.IO.HandleInheritability]::None; " +
+                "\$mmf=if (\$PSVersionTable.PSEdition -eq 'Desktop') { " +
+                "[System.IO.MemoryMappedFiles.MemoryMappedFile]::CreateFromFile(\$fs,[NullString]::Value,0,\$access,\$null,\$inherit,\$true) " +
+                "} else { [System.IO.MemoryMappedFiles.MemoryMappedFile]::CreateFromFile(\$fs,[NullString]::Value,0,\$access,\$inherit,\$true) }; " +
                 "[Console]::Out.WriteLine('LOCKED'); Start-Sleep -Seconds 150",
         )
         val aside = dir.resolve("devrig.cmd.old${ProcessHandle.current().pid()}")
