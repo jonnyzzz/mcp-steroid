@@ -1,12 +1,14 @@
-MCP Steroid Plugin - End User License Agreement (EULA)
+MCP Steroid and devrig - End User License Agreement (EULA)
 
-Last modified: February 6, 2026
+Last modified: December 13, 2026
 
 This EULA is concluded between You and the Developer with respect to the Plugin.
 If You are accepting this EULA on behalf of an entity, You represent that You
 have authority to bind that entity, and "You" refers to that entity.
 This agreement governs the use of the Plugin Binaries only and does not license
-any Source Code. JetBrains is not a party to this agreement.
+any Source Code. JetBrains is not a party to this agreement. Nothing in this
+EULA limits the rights You have under an open-source licence that applies to
+any part of the Plugin (see Section 2.4).
 
 BY DOWNLOADING, INSTALLING, OR USING THE PLUGIN, YOU ACKNOWLEDGE THAT YOU HAVE
 READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THE TERMS AND CONDITIONS OF THIS EULA.
@@ -17,11 +19,14 @@ Original template: https://plugins.jetbrains.com/docs/marketplace/eula.html#stan
 
 1. Definitions
 
-"Developer" means Eugene Petrenko (@jonnyzzz, jonnyzzz.com).
+"Developer" means Eugene Petrenko (@jonnyzzz, jonnyzzz.com), who maintains the
+jonnyzzz/mcp-steroid fork (https://github.com/jonnyzzz/mcp-steroid) of the
+JetBrains/mcp-steroid repository (https://github.com/JetBrains/mcp-steroid) and
+distributes the Plugin Binaries.
 
 "Documentation" means the latest versions of all online technical documentation
-available for the Plugin at https://mcp-steroid.jonnyzzz.com and any other
-relevant Plugin documentation provided by the Developer.
+available for the Plugin at https://devrig.dev and any other relevant Plugin
+documentation provided by the Developer.
 
 "JetBrains" means JetBrains s.r.o., which has its registered office at
 Na Hrebenech II 1718/8, Prague, 14000, Czech Republic, registered with the
@@ -30,19 +35,27 @@ ID.Nr.: 265 02 275.
 
 "JetBrains Product" means any software program or service made available by JetBrains.
 
-"Plugin" means the MCP Steroid plugin software designed
-to work with JetBrains Products, distributed by the Developer under this EULA.
+"Open-Source Components" means the parts of the Plugin that are licensed to You
+under an open-source licence, including the code of the JetBrains/mcp-steroid
+repository and of this fork (Apache License, Version 2.0), code ported from the
+IntelliJ Platform (Apache License, Version 2.0), and the third-party components
+listed in the NOTICE file and in the licenses folder of the devrig distribution.
+
+"Plugin" means the MCP Steroid software distributed by the Developer under this
+EULA: the MCP Steroid plugin designed to work with JetBrains Products, and the
+devrig command-line tool.
 
 "Plugin Binaries" means the compiled, distributable form of the Plugin, including
-ZIP archives and JAR files.
+the MCP Steroid plugin ZIP archive, the devrig ZIP archive and the JAR files they
+contain.
 
 "Plugin Build" means a specific distribution of the Plugin Binaries.
 
 "Source Code" means the human-readable source code, scripts, or build files for
 the Plugin.
 
-"Update Server" means the Developer's server at https://mcp-steroid.jonnyzzz.com
-used for version checking and update notifications.
+"Update Server" means the Developer's server at https://devrig.dev used for
+version checking and update notifications.
 
 "You" means an individual or an entity concluding this EULA.
 
@@ -72,24 +85,33 @@ All rights not expressly granted to You in this EULA are reserved by the Develop
 - use the Plugin to execute code, scripts, or actions that You do not have the
   legal right or authorization to run.
 
-2.3. Source Code. This EULA does not grant any rights to Source Code. If the
-Developer makes any Source Code available, it is licensed under a separate
-license, if any.
+2.3. Source Code. This EULA does not grant any rights to Source Code. The Source
+Code is available at https://github.com/jonnyzzz/mcp-steroid under the Apache
+License, Version 2.0, which governs it.
+
+2.4. Open-Source Components. Each Open-Source Component is licensed to You under
+its own open-source licence, and the licensors of those components keep their
+rights. This EULA does not limit or restrict any right granted to You directly
+by such a licence, and the restrictions in Section 2.2 do not apply to an
+Open-Source Component to the extent its licence permits what they restrict. If
+this EULA conflicts with such a licence for a component, that licence prevails
+for that component.
 
 3. Update Checks and Network Communication
 
 3.1. Automatic Update Checks. The Plugin periodically communicates with the
-Update Server at https://mcp-steroid.jonnyzzz.com to:
+Update Server at https://devrig.dev to:
 - Check for available Plugin updates;
 - Retrieve version information;
-- Notify You of newer Plugin Builds;
-- Modify or remove certain features or functionality.
+- Notify You of newer Plugin Builds.
+devrig can also download and install a newer devrig build. Set the
+DEVRIG_NO_AUTO_UPDATE environment variable to "yes" to turn that off; the update
+notice remains.
 
-3.2. Data Transmitted. During update checks, the following information may be
+3.2. Data Transmitted. During update checks, the following information is
 transmitted to the Update Server:
-- Current Plugin version;
-- JetBrains Product version and type;
-- Operating system information.
+- Current Plugin or devrig version;
+- JetBrains Product build number (by the MCP Steroid plugin only).
 
 3.3. Consent. By installing and using the Plugin, You consent to these automatic
 update checks and the transmission of the information described above. The
@@ -124,11 +146,15 @@ ENVIRONMENTAL DAMAGE.
 
 5. Intellectual Property
 
-5.1. Ownership. The Plugin is protected by copyright and other intellectual property laws and
-treaties. The Developer owns all title, copyright, and other intellectual
-property rights to the Plugin. All rights not expressly granted are reserved by
-the Developer. No license or right is granted to use the Developer's or
-JetBrains' trademarks, service marks, or logos.
+5.1. Ownership. The Plugin is protected by copyright and other intellectual
+property laws and treaties. The Plugin contains works of several copyright
+holders, including JetBrains (the JetBrains/mcp-steroid repository and the
+IntelliJ Platform), the Developer, and the authors of third-party components, as
+credited in the NOTICE file. Each of them keeps its rights in its work, and the
+Developer owns the rights in the Developer's own contributions. All rights not
+expressly granted are reserved by their respective owners. No license or right
+is granted to use the Developer's or JetBrains' trademarks, service marks, or
+logos.
 
 5.2. Feedback. If You provide any feedback, suggestions, or comments to the
 Developer regarding the Plugin ("Feedback"), You hereby grant the Developer a
@@ -213,12 +239,14 @@ WRITTEN CONSENT.
 
 9. Third-Party Components
 
-The Plugin may include or depend on third-party software components. Such
-components are subject to their respective licenses, and You agree to comply
-with those licenses. If there is a conflict between this EULA and a third-party
-license with respect to a component, the third-party license will control for
-that component. The Developer makes no warranties regarding third-party
-components.
+The Plugin includes Open-Source Components and depends on third-party software,
+such as the JetBrains Product it runs in and any IDE that devrig downloads. Such
+components are subject to their respective licenses or terms, and You agree to
+comply with them. An IDE that devrig downloads is not part of the Plugin and is
+subject to the terms accompanying the selected build. If there is a conflict
+between this EULA and a third-party license with respect to a component, the
+third-party license will control for that component. The Developer makes no
+warranties regarding third-party components.
 
 9.1. Third-Party Analytics Services
 
@@ -226,23 +254,30 @@ The Plugin and its website use third-party analytics services to improve the
 product and prioritize development. The analytics are minimalistic and
 privacy-conscious.
 
-(a) PostHog (https://posthog.com). The Plugin uses PostHog as a server-side
-analytics service. The Plugin may collect and send the following technical
+(a) PostHog (https://posthog.com). The MCP Steroid plugin uses PostHog as a
+server-side analytics service. It may collect and send the following technical
 event data:
 - JetBrains IDE build, version, and product code;
 - Plugin version;
-- Anonymous project identifier (random UUID, not the project name); and
-- exec_code call events (success/error).
-
-No personally identifiable information is collected by this analytics feature.
-You may opt out of Plugin analytics by disabling the
+- A random analytics identifier stored in the IDE settings;
+- An anonymous project identifier (random UUID, not the project name);
+- Plugin usage events: plugin startup, MCP session start (the MCP client and
+  server names and versions), exec_code calls (success/error), feedback ratings
+  and scores, and devrig setup steps.
+You may opt out of the plugin analytics by disabling the
 `mcp.steroid.analytics.enabled` registry key in the IDE.
 
-(b) Cloudflare Web Analytics (https://www.cloudflare.com/web-analytics/).
-The Plugin website at https://mcp-steroid.jonnyzzz.com uses Cloudflare Web
-Analytics for privacy-first website traffic measurement. Cloudflare Web
-Analytics does not use client-side state (such as cookies) and does not
-track individuals across sites.
+(b) devrig uses PostHog in the same way. It may send its version, a random
+identifier stored in the devrig home folder (~/.mcp-steroid), and usage events:
+start (with the start mode), a periodic heartbeat, and feedback scores.
+
+No personally identifiable information is collected by these analytics features.
+
+(c) Website analytics. The website at https://devrig.dev uses Cloudflare Web
+Analytics (https://www.cloudflare.com/web-analytics/), which does not use
+client-side state such as cookies and does not track individuals across sites,
+and PostHog, which may store a random identifier in a cookie or in the local
+storage of Your browser.
 
 10. Termination
 
@@ -289,4 +324,5 @@ The updated EULA will apply to any new Plugin Build or updated Plugin that You
 download, install, or use after the effective date of the changes.
 
 11.8. Contact. For questions regarding this EULA, contact the Developer through
-the Plugin's official website at https://mcp-steroid.jonnyzzz.com.
+the Plugin's official website at https://devrig.dev or the issue tracker at
+https://github.com/jonnyzzz/mcp-steroid/issues.
