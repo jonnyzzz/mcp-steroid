@@ -22,21 +22,17 @@ operator-facing single point of reference.
   License 2.0 (`mcp-steroid/LICENSE`); the attribution notices are in
   `mcp-steroid/NOTICE`.
 
-## Dependencies that are not bundled
+## IntelliJ Platform and IDEs
 
-* **IntelliJ Platform** — from the JetBrains/intellij-community
-  repository (https://github.com/JetBrains/intellij-community), licensed
-  under the Apache License 2.0 (the same text as `mcp-steroid/LICENSE`).
-  The MCP Steroid plugin is built against the IntelliJ Platform APIs and
-  runs inside a JetBrains IDE; a few files ported from IntelliJ IDEA keep
-  their original copyright headers. See `mcp-steroid/NOTICE`.
-* **IDEs downloaded by devrig** — devrig can download IDEs to run the
-  MCP Steroid plugin in: IntelliJ IDEA, PyCharm and other JetBrains IDEs,
-  and Android Studio. IntelliJ IDEA and PyCharm builds published as
-  releases of JetBrains/intellij-community are covered by its Apache 2.0
-  license; the other IDEs come from their vendors and are covered by
-  their vendors' licenses. They are downloaded at run time and are not
-  part of this package.
+* **IntelliJ Platform** — https://github.com/JetBrains/intellij-community.
+  The MCP Steroid plugin uses IntelliJ Platform APIs. The plugin and
+  devrig include a modified Kotlin port of `VersionComparatorUtil` from
+  that repository; it keeps its original copyright header and is
+  credited in `mcp-steroid/NOTICE`. The IDE itself is supplied separately
+  and is subject to the terms accompanying the selected build.
+* **IDEs downloaded by devrig** — devrig can download an IDE for the
+  plugin to run in. A downloaded IDE is not part of this package and is
+  subject to the terms accompanying the selected build.
 
 ## Java runtime
 

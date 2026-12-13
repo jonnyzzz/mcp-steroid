@@ -20,22 +20,19 @@ of JetBrains.
 
 ----------------------------------------------------------------------
 
-This software depends on the IntelliJ Platform from the
-JetBrains/intellij-community repository:
+IntelliJ Platform
 https://github.com/JetBrains/intellij-community
 
-The JetBrains/intellij-community repository is licensed under the
-Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The MCP Steroid plugin uses IntelliJ Platform APIs. The plugin and devrig
+include a modified Kotlin port of VersionComparatorUtil, and the test
+sources include a modified Kotlin port of VersionComparatorTest, both
+from that repository and credited in the next section. The IDE itself is
+supplied separately and is subject to the terms accompanying the selected
+build.
 
-- The MCP Steroid plugin is built against the IntelliJ Platform APIs and
-  runs inside a JetBrains IDE. It does not bundle IntelliJ Platform code.
-- devrig can download IDEs to run the MCP Steroid plugin in: IntelliJ
-  IDEA, PyCharm and other JetBrains IDEs, and Android Studio. IntelliJ IDEA
-  and PyCharm builds published as releases of the
-  JetBrains/intellij-community repository are covered by its license; the
-  other IDEs come from their vendors and are covered by their vendors'
-  licenses. The IDEs are downloaded at run time and are not part of this
-  distribution.
+devrig can download an IDE for the plugin to run in. A downloaded IDE is
+not part of this distribution and is subject to the terms accompanying
+the selected build.
 
 ----------------------------------------------------------------------
 
