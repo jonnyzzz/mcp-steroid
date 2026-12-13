@@ -18,13 +18,9 @@ import kotlin.test.fail
  */
 class BuildScriptIncrementalInputsTest {
 
-    private val repoRoot: File = run {
-        var dir = File(".").canonicalFile
-        while (dir.parentFile != null && !File(dir, "settings.gradle.kts").exists()) {
-            dir = dir.parentFile
-        }
-        dir
-    }
+    private val repoRoot: File = generateSequence(File(".").canonicalFile) { it.parentFile }
+        .firstOrNull { File(it, "gradle/wrapper/gradle-wrapper.properties").isFile }
+        ?: error("MCP Steroid project root was not found from the test working directory")
 
     @Test
     fun `npmBuild declares package-lock_json as input`() {
