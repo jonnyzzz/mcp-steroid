@@ -279,6 +279,12 @@ tasks.withType<KotlinCompile>().configureEach {
     dependsOn(generateMetadata)
 }
 
+tasks.named<KotlinCompile>("compileKotlin") {
+    // Compile inline Ktor calls against the same libraries the plugin packages.
+    val compileLibraries = project.files(libraries.from.toList())
+    libraries.setFrom(compileLibraries.filter { !it.name.startsWith("intellij.libraries.ktor.") })
+}
+
 intellijPlatform {
     projectName = rootProject.name
     caching {
