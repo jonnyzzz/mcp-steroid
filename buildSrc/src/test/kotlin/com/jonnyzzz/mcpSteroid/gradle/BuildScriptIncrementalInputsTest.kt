@@ -9,42 +9,50 @@ import kotlin.test.fail
 /**
  * Lint-style guards for incremental-build correctness in subproject build scripts.
  *
- * These tests prevent two regressions caught in code review of the
- * "improvements-for-long-tests" branch:
- *  - npmBuild can go UP-TO-DATE while dist/index.js is stale because the
- *    lockfile / TS config aren't declared as inputs.
+ * These tests prevent regressions caught in code review:
  *  - ocr-tesseract reuses old .traineddata files when tessdataVersion is bumped
  *    because the onlyIf predicate keys on file name, not the version URL.
+ *  - the retired `:npx` TypeScript launcher (an npm package devrig never shipped
+ *    through) comes back as a module or as a dependency of the release build.
  */
 class BuildScriptIncrementalInputsTest {
 
+    // buildSrc has its own settings.gradle.kts and the test runs inside buildSrc, so the
+    // nearest settings file is not the root: the repository root is the first directory up
+    // that holds both settings.gradle.kts and buildSrc/.
     private val repoRoot: File = run {
-        var dir = File(".").canonicalFile
-        while (dir.parentFile != null && !File(dir, "settings.gradle.kts").exists()) {
+        var dir: File? = File(".").canonicalFile
+        while (dir != null && !(File(dir, "settings.gradle.kts").isFile && File(dir, "buildSrc").isDirectory)) {
             dir = dir.parentFile
         }
-        dir
+        dir ?: error("No directory with settings.gradle.kts and buildSrc/ above ${File(".").canonicalPath}")
     }
 
     @Test
-    fun `npmBuild declares package-lock_json as input`() {
-        val script = readScript("npx/build.gradle.kts")
-        assertScriptContains(
-            script,
-            Regex("""inputs\.file\(\s*projectDir\.resolve\(\s*"package-lock\.json"\s*\)\s*\)"""),
-            "npmBuild must declare package-lock.json as input — otherwise a lockfile change " +
-                "leaves the task UP-TO-DATE while dist/index.js is stale."
+    fun `the retired npx launcher module is not included`() {
+        val settings = readScript("settings.gradle.kts")
+        assertTrue(
+            !Regex("""include\(\s*":npx"\s*\)""").containsMatchIn(settings),
+            "settings.gradle.kts includes :npx again. The TypeScript launcher was retired: devrig " +
+                "ships as a ZIP, not through npm. The Kotlin CLI is :npx-kt."
+        )
+        assertTrue(
+            !File(repoRoot, "npx/build.gradle.kts").exists(),
+            "npx/build.gradle.kts exists again; the :npx launcher module was retired."
         )
     }
 
     @Test
-    fun `npmBuild declares tsconfig_json as input`() {
-        val script = readScript("npx/build.gradle.kts")
-        assertScriptContains(
-            script,
-            Regex("""inputs\.file\(\s*projectDir\.resolve\(\s*"tsconfig\.json"\s*\)\s*\)"""),
-            "npmBuild must declare tsconfig.json as input — otherwise a TS config change " +
-                "leaves the task UP-TO-DATE while dist/index.js is stale."
+    fun `no build script depends on the retired npm package`() {
+        val retired = listOf("devrigNpmPackageZip", "devrigNpmPackageElements", "devrig-npm-package", "npmBuild")
+        val offenders = repoRoot.walkTopDown()
+            .onEnter { it.name !in setOf("build", ".gradle", ".git", "node_modules", "out") }
+            .filter { it.isFile && it.name.endsWith(".gradle.kts") }
+            .flatMap { script -> retired.filter { it in script.readText() }.map { "${script.relativeTo(repoRoot)}: $it" } }
+            .toList()
+        assertTrue(
+            offenders.isEmpty(),
+            "Build scripts reference the retired :npx npm package:\n" + offenders.joinToString("\n")
         )
     }
 

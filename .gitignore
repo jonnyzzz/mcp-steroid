@@ -43,10 +43,3 @@ runs/run_*/
 # run-agent.sh handoff dirs (codex / claude / gemini per-task transcripts)
 .run-agent-*/
 
-# NPX package artifacts
-npx/node_modules/
-npx/dist/
-npx/dist-test/
-npx/.npm/
-npx/.cache/
-npx/*.log

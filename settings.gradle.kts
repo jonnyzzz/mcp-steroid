@@ -116,7 +116,6 @@ include(":test-integration")
 include(":test-integration-agent-launch")
 include(":test-experiments")
 
-include(":npx")
 include(":npx-kt")
 
 include(":installer-gen")
