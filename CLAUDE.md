@@ -30,7 +30,8 @@ assets: both ZIPs plus the repo-root `EULA` (terms for both ZIPs), `NOTICE` (att
 (Apache 2.0). There is one copy of each legal file, at the root; the ZIPs and the website copy them
 byte-for-byte (`verifyBundledLibraries`, `:website-gen:generateWebsite`). `NOTICE` names both upstream
 repositories (JetBrains/mcp-steroid and https://github.com/JetBrains/intellij-community) and credits the
-ported `VersionComparatorUtil`/`VersionComparatorTest`; `checkBundledNotice` (buildSrc) fails without them.
+ported `VersionComparatorUtil`/`VersionComparatorTest`; `checkPackagedLegalFiles` (buildSrc) fails the bundled-file checks without them, or when
+a packaged copy differs from the root file.
 
 - **Fork statement** — use it wherever the project describes itself (README, plugin description and its
   `updatePlugins.xml` copy, website footer/home/devrig page, support pages, `devrig --version`): "Eugene

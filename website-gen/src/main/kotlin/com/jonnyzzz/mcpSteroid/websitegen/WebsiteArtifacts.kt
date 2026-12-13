@@ -1,5 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
-// Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork.
+// Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; make DESCRIPTION_HTML public for the alignment test.
 package com.jonnyzzz.mcpSteroid.websitegen
 
 import com.jonnyzzz.mcpSteroid.installer.KtorHttpFetcher
@@ -125,8 +125,9 @@ private fun readZipEntry(zipBytes: ByteArray, predicate: (String) -> Boolean): B
     return null
 }
 
-// Keep aligned with the <description> CDATA in ij-plugin/src/main/resources/META-INF/plugin.xml.
-private const val DESCRIPTION_HTML =
+// Keep aligned with the <description> CDATA in ij-plugin/src/main/resources/META-INF/plugin.xml
+// (PluginDescriptionAlignmentTest compares the two).
+const val DESCRIPTION_HTML =
     "<p><strong>MCP Steroid</strong> gives AI agents the whole IDE, not just the files.</p>\n" +
         "<p>It runs a Model Context Protocol (MCP) server inside your IDE. Connected agents — Claude Code, " +
         "Codex, Gemini CLI, or any MCP-compatible agent — execute Kotlin against the live IntelliJ Platform: " +

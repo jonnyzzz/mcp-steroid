@@ -1,4 +1,4 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte.
 @file:Suppress("HasPlatformType")
 
 import com.jonnyzzz.mcpSteroid.gradle.*
@@ -598,9 +598,12 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
 
         check(allFiles.isNotEmpty()) { "no libraries found in ${allFiles.joinToString { "\n  - $it" }}" }
 
-        // The bundled NOTICE must keep the upstream and IntelliJ Platform attributions.
-        val bundledNotice = zipTree(zip).matching { include("$pluginPrefix" + "NOTICE") }.singleFile.readText()
-        checkBundledNotice(bundledNotice, "the plugin zip")
+        // EULA, NOTICE and LICENSE must be the repository-root files of this build, byte-for-byte, and the
+        // root NOTICE must keep the upstream credits.
+        checkPackagedLegalFiles(
+            rootProject.projectDir,
+            mapOf("the plugin ZIP" to legalFilesInZip(zip.readBytes(), pluginPrefix)),
+        )
 
         val ocrFiles = allFiles.filter { it.startsWith("ocr-tesseract/") }.toSortedSet()
         check(ocrFiles.contains("ocr-tesseract/bin/ocr-tesseract:X")) { "ocr-tesseract must be included in " + ocrFiles.joinToString { "\n $it" } }

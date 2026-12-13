@@ -1,4 +1,4 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; give the description alignment test the plugin.xml path.
 plugins {
     kotlin("jvm")
     kotlin("plugin.serialization")
@@ -30,6 +30,11 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+    // PluginDescriptionAlignmentTest compares DESCRIPTION_HTML with the plugin's own description. The source
+    // plugin.xml is a declared input (a source file, not another project's build output).
+    val pluginXml = rootProject.layout.projectDirectory.file("ij-plugin/src/main/resources/META-INF/plugin.xml")
+    inputs.file(pluginXml).withPropertyName("pluginXml")
+    systemProperty("mcp.steroid.pluginXml", pluginXml.asFile.absolutePath)
 }
 
 val websiteGenMain = "com.jonnyzzz.mcpSteroid.websitegen.WebsiteArtifactsKt"

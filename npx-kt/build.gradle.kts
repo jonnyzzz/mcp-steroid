@@ -1,6 +1,9 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte, including the nested plugin ZIP.
 import com.jonnyzzz.mcpSteroid.gradle.GenerateMetadataTask
-import com.jonnyzzz.mcpSteroid.gradle.checkBundledNotice
+import com.jonnyzzz.mcpSteroid.gradle.checkPackagedLegalFiles
+import com.jonnyzzz.mcpSteroid.gradle.legalFilesInZip
+import com.jonnyzzz.mcpSteroid.gradle.topLevelDirOfZip
+import com.jonnyzzz.mcpSteroid.gradle.zipEntryBytes
 import com.jonnyzzz.mcpSteroid.gradle.VerifyClassFileVersionTask
 import com.jonnyzzz.mcpSteroid.gradle.configurePathingJarClasspath
 import org.gradle.api.attributes.Usage
@@ -480,10 +483,21 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         allFiles = allFiles.map { it.removePrefix(pluginPrefix) }.toSortedSet()
         check(allFiles.isNotEmpty()) { "distZip has no entries" }
 
-        // Every bundled NOTICE must keep the upstream and IntelliJ Platform attributions.
-        val bundledNotices = zipTree(zip).matching { include("**/NOTICE") }.files
-        check(bundledNotices.size == 2) { "Expected NOTICE at the root and under licenses/mcp-steroid/, found ${bundledNotices.size}" }
-        bundledNotices.forEach { notice -> checkBundledNotice(notice.readText(), "the devrig zip") }
+        // EULA, NOTICE and LICENSE must be the repository-root files of this build, byte-for-byte, at the devrig
+        // root, under licenses/mcp-steroid/ and inside the nested ij-plugin.zip; the root NOTICE must keep the
+        // upstream credits.
+        val distBytes = zip.readBytes()
+        val nestedPlugin = zipEntryBytes(distBytes, pluginPrefix + "ij-plugin.zip")
+            ?: error("$distName has no ij-plugin.zip")
+        val nestedPluginDir = topLevelDirOfZip(nestedPlugin)
+        checkPackagedLegalFiles(
+            rootProject.projectDir,
+            mapOf(
+                "the devrig ZIP root" to legalFilesInZip(distBytes, pluginPrefix),
+                "the devrig ZIP licenses/mcp-steroid/" to legalFilesInZip(distBytes, pluginPrefix + "licenses/mcp-steroid/"),
+                "the plugin ZIP nested in the devrig ZIP" to legalFilesInZip(nestedPlugin, nestedPluginDir),
+            ),
+        )
 
         val ijPluginZipEntry = "ij-plugin.zip"
         check(ijPluginZipEntry in allFiles) {

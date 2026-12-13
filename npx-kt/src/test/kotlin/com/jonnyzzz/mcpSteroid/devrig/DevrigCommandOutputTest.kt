@@ -1,5 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
-// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains"; say who maintains this fork.
+// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains"; say who maintains this fork; test -v, version and the JSON shape.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.jonnyzzz.mcpSteroid.testHelper.CloseableStackHost
@@ -61,6 +61,10 @@ class DevrigCommandOutputTest {
 
     private fun stdout(): String = outBuf.toString(Charsets.UTF_8).replace("\r\n", "\n")
     private fun stderr(): String = errBuf.toString(Charsets.UTF_8).replace("\r\n", "\n")
+    private fun resetCapturedOutput() {
+        outBuf.reset()
+        errBuf.reset()
+    }
     private fun runCliForTest(vararg rawArgs: String): Int {
         val lifetime = CloseableStackHost()
         return try {
@@ -187,6 +191,32 @@ class DevrigCommandOutputTest {
         val out = stdout()
         assertTrue(out.contains("maintains this fork of https://github.com/JetBrains/mcp-steroid"), "got: $out")
         assertTrue(out.contains("This fork is not affiliated with, sponsored by, or endorsed by JetBrains."), "got: $out")
+    }
+
+    @Test
+    fun `Version short flag and version command print the same as --version`() {
+        runCliForTest("--version")
+        val expected = stdout()
+        for (args in listOf(arrayOf("-v"), arrayOf("version"))) {
+            resetCapturedOutput()
+            assertEquals(0, runCliForTest(*args))
+            assertEquals(expected, stdout(), "`devrig ${args.joinToString(" ")}` must print what --version prints")
+            assertEquals("", stderr(), "stderr must stay clean for `devrig ${args.joinToString(" ")}`")
+        }
+    }
+
+    @Test
+    fun `Version JSON is one object with version and notice for every spelling`() {
+        for (args in listOf(arrayOf("--version", "--json"), arrayOf("-v", "--json"), arrayOf("version", "--json"))) {
+            resetCapturedOutput()
+            assertEquals(0, runCliForTest(*args))
+            val out = stdout()
+            assertEquals(1, out.trimEnd().lines().size, "`devrig ${args.joinToString(" ")}` must print one JSON line; got: $out")
+            val obj = Json.parseToJsonElement(out).jsonObject
+            assertEquals(setOf("version", "notice"), obj.keys, "got: $out")
+            assertEquals(DevrigVersionMetadata.getDevrigVersion(), obj["version"]?.jsonPrimitive?.content)
+            assertTrue(obj["notice"]!!.jsonPrimitive.content.contains("https://github.com/JetBrains/mcp-steroid"), "got: $out")
+        }
     }
 
     @Test
