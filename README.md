@@ -13,6 +13,9 @@
   <a href="https://github.com/jonnyzzz/mcp-steroid/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
   <a href="https://plugins.jetbrains.com/plugin/30019-mcp-steroid"><img src="https://img.shields.io/badge/JetBrains-Marketplace-orange.svg" alt="JetBrains Marketplace"></a>
   <a href="https://discord.gg/e9qgQ7NeTC"><img src="https://img.shields.io/badge/Discord-Community-5865F2.svg" alt="Discord"></a>
+  <a href="https://github.com/JetBrains/mcp-steroid/actions/workflows/compile-check.yml?query=branch%3Amain"><img src="https://github.com/JetBrains/mcp-steroid/actions/workflows/compile-check.yml/badge.svg?branch=main" alt="Compile Check"></a>
+  <a href="https://github.com/JetBrains/mcp-steroid/actions/workflows/build-plugin.yml?query=branch%3Amain"><img src="https://github.com/JetBrains/mcp-steroid/actions/workflows/build-plugin.yml/badge.svg?branch=main" alt="Build Plugin"></a>
+  <a href="https://github.com/JetBrains/mcp-steroid/actions/workflows/installer-ps1-verify.yml?query=branch%3Amain"><img src="https://github.com/JetBrains/mcp-steroid/actions/workflows/installer-ps1-verify.yml/badge.svg?branch=main" alt="Installer PS1 Verify"></a>
 </p>
 
 <p align="center">
