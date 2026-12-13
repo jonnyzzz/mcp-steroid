@@ -1,5 +1,5 @@
 ---
-title: "Support the Project"
+title: "Support This Fork"
 description: "Share reproducible scenarios to help improve MCP Steroid on real repositories"
 weight: 20
 group: "Getting Started"
@@ -12,7 +12,7 @@ aliases:
 MCP Steroid improves by learning from real-world usage. The more diverse the repositories, 
 languages, and workflows we test against, the more reliable the product becomes for every user.
 
-If your repository works in an IntelliJ-based IDE, it is in scope. Support the project and share your scenarios with us.
+If your repository works in an IntelliJ-based IDE, it is in scope. Support this fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) and share your scenarios with us. This fork is not affiliated with, sponsored by, or endorsed by JetBrains.
 
 ## Usage logs sharing
 

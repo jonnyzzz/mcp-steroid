@@ -5,11 +5,12 @@ weight: 15
 group: "Getting Started"
 ---
 
-> **Independent open-source project.** MCP Steroid and devrig are independent
-> open-source projects, **not affiliated with, sponsored by, or endorsed by
-> JetBrains.** They are a fork of the
-> [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository,
-> licensed under the Apache License 2.0 (see [NOTICE](/NOTICE)).
+> Eugene Petrenko maintains this fork of
+> [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). The
+> upstream source is licensed under the Apache License, Version 2.0. This fork
+> is **not affiliated with, sponsored by, or endorsed by JetBrains.** See
+> [LICENSE](/LICENSE) and [NOTICE](/NOTICE) for licensing and attribution; the
+> binaries are distributed under the [EULA](/EULA).
 > *JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider,
 > CLion, and other JetBrains product names are trademarks or registered
 > trademarks of [JetBrains](https://www.jetbrains.com).*

@@ -184,8 +184,8 @@ class DevrigCommandOutputTest {
     fun `Version names the upstream repository and the non-affiliation`() {
         runCliForTest("--version")
         val out = stdout()
-        assertTrue(out.contains("https://github.com/JetBrains/mcp-steroid"), "got: $out")
-        assertTrue(out.contains("Not affiliated with, sponsored by, or endorsed by JetBrains."), "got: $out")
+        assertTrue(out.contains("maintains this fork of https://github.com/JetBrains/mcp-steroid"), "got: $out")
+        assertTrue(out.contains("This fork is not affiliated with, sponsored by, or endorsed by JetBrains."), "got: $out")
     }
 
     @Test

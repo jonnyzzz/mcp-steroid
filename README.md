@@ -261,9 +261,9 @@ The server runs **inside the IDE's JVM process** — no inter-process communicat
 
 ## About the Project
 
-**MCP Steroid** is an open-source project by Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)), licensed under [Apache 2.0](LICENSE).
+Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)) maintains this fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). The upstream source is licensed under the Apache License, Version 2.0. This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and attribution.
 
-This repository is a fork of the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains.
+The fork contains changes that are not part of the upstream repository. Each changed upstream file carries a notice saying so, and the Git history records every change.
 
 Read more:
 - [MCP Steroid Is Now Open Source](https://jonnyzzz.com/blog/2026/04/07/mcp-steroid-open-source/) — announcement and project history
@@ -284,7 +284,15 @@ who have helped make MCP Steroid better.
 
 ## License
 
-MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE). It is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). It depends on the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community) (Apache License 2.0), and the plugin is built against its APIs. devrig can download IDEs at run time: IntelliJ IDEA and PyCharm builds published as releases of JetBrains/intellij-community, and other JetBrains IDEs and Android Studio from their vendors, under their vendors' licenses. Release binaries (the plugin, the devrig zip and the npm package) are distributed under the [EULA](EULA) and carry the same [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
+| Part | Terms |
+|---|---|
+| Source code in this repository | [Apache License 2.0](LICENSE), with the attribution notices in [NOTICE](NOTICE). The upstream [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) source is under the same licence. |
+| MCP Steroid plugin ZIP | [EULA](EULA). The ZIP carries `EULA`, `NOTICE` and `LICENSE`. |
+| devrig CLI ZIP | [EULA](EULA). The ZIP carries `EULA`, `NOTICE` and `LICENSE` at its root and under `licenses/mcp-steroid/`, and `licenses/README.md` lists the other bundled components. |
+| Components embedded in the ZIPs | Their own licences, which the EULA does not limit (EULA §2.4): a modified Kotlin port of `VersionComparatorUtil` from the IntelliJ Platform ([JetBrains/intellij-community](https://github.com/JetBrains/intellij-community), Apache 2.0, credited in [NOTICE](NOTICE)), 7-Zip in devrig (LGPL, under `licenses/seven-zip/`) and the bundled Java libraries. |
+| Software downloaded separately | Not part of either ZIP: the IDE the plugin runs in, any IDE that devrig downloads, and the Java runtime the install scripts install. Each is subject to the terms accompanying the selected build. |
+
+Each GitHub release carries five assets: the plugin ZIP, the devrig ZIP, `EULA`, `NOTICE` and `LICENSE`.
 
 ---
 
@@ -294,7 +302,7 @@ MCP Steroid is open-source software licensed under the [Apache License 2.0](LICE
 - **JetBrains Marketplace:** [plugins.jetbrains.com](https://plugins.jetbrains.com/plugin/30019-mcp-steroid)
 - **Discord:** [discord.gg/e9qgQ7NeTC](https://discord.gg/e9qgQ7NeTC)
 - **GitHub Issues:** [github.com/jonnyzzz/mcp-steroid/issues](https://github.com/jonnyzzz/mcp-steroid/issues)
-- **GitHub Sponsors:** [github.com/sponsors/jonnyzzz](https://github.com/sponsors/jonnyzzz)
+- **GitHub Sponsors (supports this fork):** [github.com/sponsors/jonnyzzz](https://github.com/sponsors/jonnyzzz)
 - **Blog:** [jonnyzzz.com](https://jonnyzzz.com)
 - **YouTube:** [@jonnyzzz](https://youtube.com/@jonnyzzz)
 - **LinkedIn:** [jonnyzzz](https://linkedin.com/in/jonnyzzz)

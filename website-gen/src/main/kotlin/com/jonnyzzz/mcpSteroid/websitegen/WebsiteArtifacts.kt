@@ -134,11 +134,10 @@ private const val DESCRIPTION_HTML =
         "<p>The recommended way to connect an agent is the <a href=\"https://devrig.dev/docs/devrig/\">devrig CLI</a>: " +
         "one bridge that reaches every IDE you have open and keeps working across restarts and port changes. " +
         "Documentation and examples: <a href=\"https://devrig.dev\">devrig.dev</a>.</p>\n" +
-        "<p>MCP Steroid is an independent research project by Eugene Petrenko " +
-        "(<a href=\"https://jonnyzzz.com\">@jonnyzzz</a>). Not affiliated with, sponsored by, or endorsed by " +
-        "JetBrains.</p>\n" +
-        "<p>A fork of the <a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a> repository, " +
-        "licensed under the Apache License 2.0. See the NOTICE file in the plugin folder.</p>\n" +
+        "<p>Eugene Petrenko maintains this fork of " +
+        "<a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a>. " +
+        "The upstream source is licensed under the Apache License, Version 2.0. This fork is not affiliated with, " +
+        "sponsored by, or endorsed by JetBrains. See LICENSE and NOTICE for licensing and attribution.</p>\n" +
         "<p><small>JetBrains, IntelliJ IDEA, IntelliJ Platform, and other JetBrains product names are trademarks " +
         "or registered trademarks of JetBrains.</small></p>"
 
