@@ -11,13 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified by the fork maintainers in 2026: run the buildSrc change-notice, legal-file and provenance tests with full history.
 
 name: Compile Check
 
 # Merge gate: confirm the whole repo still COMPILES (every module, every source set —
-# main / test / integrationTest / …) before a PR can be merged. Compilation only — no tests
-# run and no artifacts are packaged; full test coverage stays on TeamCity (see build-plugin.yml).
-# Mark the `compile` job as a required status check in branch protection to enforce it.
+# main / test / integrationTest / …) before a PR can be merged. The `compile` job only compiles;
+# full test coverage stays on TeamCity (see build-plugin.yml). The `buildsrc-tests` job runs the
+# build-logic tests that guard the upstream change notices, NOTICE and the packaged legal files,
+# which compilation cannot validate. Mark both jobs as required status checks in branch protection.
 on:
   pull_request:
     branches: [main]
@@ -76,3 +78,88 @@ jobs:
             ./gradlew compileAllClasses \
               --no-daemon \
               --stacktrace
+
+  buildsrc-tests:
+    name: buildsrc-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Full history: the history-aware upstream check needs the pinned upstream commit.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require the pinned upstream baseline in history
+        run: |
+          set -euo pipefail
+          base=$(sed -n 's/^const val UPSTREAM_SNAPSHOT_COMMIT = "\([0-9a-f]\{40\}\)"$/\1/p' \
+            buildSrc/src/main/kotlin/com/jonnyzzz/mcpSteroid/gradle/UpstreamChangeNotices.kt)
+          if [ -z "$base" ]; then
+            echo "::error::UPSTREAM_SNAPSHOT_COMMIT not found in UpstreamChangeNotices.kt"; exit 1
+          fi
+          if [ "$(git cat-file -t "$base" 2>/dev/null || true)" != "commit" ]; then
+            echo "::error::The pinned upstream commit $base is missing from this checkout (shallow: $(git rev-parse --is-shallow-repository)). The history-aware change-notice check needs full history (fetch-depth: 0)."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$base" HEAD; then
+            echo "::error::HEAD does not descend from the pinned upstream commit $base."; exit 1
+          fi
+
+      # buildSrc pins jvmToolchain(25). It runs as its own build (-p buildSrc), so the root build,
+      # with its IntelliJ Platform SDK resolution, is not configured.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # All buildSrc tests use injected fetchers and local fixtures; none reaches a vendor service.
+      # `test` holds the offline checks (UpstreamChangeNoticeTest, PackagedLegalFilesTest,
+      # BuildScriptIncrementalInputsTest, UpstreamProvenanceTest, ...); `upstreamHistoryTest` the
+      # history-aware ones. Both tasks never track state, so their results cannot come from a cache.
+      - name: Run buildSrc tests
+        run: ./gradlew -p buildSrc test upstreamHistoryTest --continue --no-daemon --stacktrace
+
+      # Fail if a test class did not run: every *Test.kt under buildSrc/src/test and
+      # buildSrc/src/upstreamHistoryTest needs a JUnit XML report with at least one test and no
+      # failure, error or skip, and the guard classes named below must be among them.
+      - name: Verify every buildSrc test class ran
+        if: always()
+        shell: python3 -I {0}
+        run: |
+          import pathlib, re, sys, xml.etree.ElementTree as ET
+          required = {"UpstreamChangeNoticeTest", "PackagedLegalFilesTest", "BuildScriptIncrementalInputsTest",
+                      "UpstreamProvenanceTest", "UpstreamHistoryCheckTest", "UpstreamHistoryTest"}
+          root = pathlib.Path("buildSrc")
+          problems, seen, total = [], set(), 0
+          for source_set in ("test", "upstreamHistoryTest"):
+              for source in sorted((root / "src" / source_set / "kotlin").rglob("*Test.kt")):
+                  package = re.search(r"^package\s+([\w.]+)", source.read_text(encoding="utf-8"), re.M)
+                  name = (package.group(1) + "." if package else "") + source.stem
+                  seen.add(source.stem)
+                  report = root / "build" / "test-results" / source_set / f"TEST-{name}.xml"
+                  if not report.is_file():
+                      problems.append(f"{name}: no JUnit report at {report} (the class did not run)")
+                      continue
+                  suite = ET.parse(report).getroot()
+                  counts = {k: int(suite.get(k, "0")) for k in ("tests", "failures", "errors", "skipped")}
+                  total += counts["tests"]
+                  print(f"{source_set:20} {name}: {counts}")
+                  if counts["tests"] == 0 or counts["failures"] or counts["errors"] or counts["skipped"]:
+                      problems.append(f"{name}: {counts}")
+          problems += [f"{name}: required test class has no source file" for name in sorted(required - seen)]
+          print(f"{total} buildSrc tests executed")
+          if problems:
+              print("\n".join(f"::error::{p}" for p in problems))
+              sys.exit(1)
+
+      - name: Upload buildSrc test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildsrc-test-reports
+          path: |
+            buildSrc/build/reports/tests/
+            buildSrc/build/test-results/
+          if-no-files-found: warn

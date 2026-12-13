@@ -49,7 +49,7 @@ tasks.test {
 // History-aware upstream checks (renames, copies, mode changes, symbolic links, the manifest against the
 // pinned upstream tree). They need the pinned upstream commit in the clone and fail clearly without it, so
 // they live in their own source set and task: a shallow build still runs the offline checks in :test, and
-// CI, which checks out the full history, runs this task too (see .github/workflows/build-logic-checks.yml).
+// CI, which checks out the full history, runs this task too (the buildsrc-tests job of .github/workflows/compile-check.yml).
 val upstreamHistoryTestSourceSet: SourceSet = sourceSets.create("upstreamHistoryTest") {
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output

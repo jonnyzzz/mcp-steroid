@@ -134,7 +134,7 @@ with no renames or copies under `git diff -M -C --find-copies-harder`.
   it. `UpstreamHistoryTest` compares the manifest with the Git tree, the mode counts, the five rows above
   (bytes, blob SHA-1, SHA-256) and the commit metadata with Git, and runs the history-aware change-notice check.
 - GitHub Actions runs both on every pull request with full history
-  (`.github/workflows/build-logic-checks.yml`).
+  (the `buildsrc-tests` job of `.github/workflows/compile-check.yml`).
 
 ## Reproduce the checks
 
