@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
-    implementation("org.slf4j:slf4j-api:2.0.13")
+    implementation("org.slf4j:slf4j-api:2.0.20")
 
     val kotlinxSerialization = providers.gradleProperty("mcp.kotlinx.serialization.version").get()
     val kotlinxCoroutines = providers.gradleProperty("mcp.kotlinx.coroutines.version").get()
@@ -24,7 +24,7 @@ dependencies {
     // MCP protocol types, JSON-RPC helpers
     api(project(":mcp-core"))
 
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(kotlin("test-junit5"))

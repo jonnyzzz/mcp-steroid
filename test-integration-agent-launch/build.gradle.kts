@@ -18,11 +18,11 @@ dependencies {
     // replacement, which is fine for a Parser::ParseFile check but not for an end-to-end run).
     testImplementation(project(":installer-gen"))
 
-    implementation(platform("org.junit:junit-bom:5.11.4"))
+    implementation(platform("org.junit:junit-bom:6.1.3"))
     implementation("org.junit.jupiter:junit-jupiter-api")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testImplementation("org.slf4j:slf4j-simple:2.0.17")
+    testImplementation("org.slf4j:slf4j-simple:2.0.20")
 }
 
 kotlin {

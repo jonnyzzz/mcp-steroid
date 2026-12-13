@@ -39,10 +39,10 @@ dependencies {
     // implementation directly and compat is dead weight.
     val kotlinxCoroutines = providers.gradleProperty("mcp.kotlinx.coroutines.version").get()
 
-    api("org.jetbrains.kotlin:kotlin-build-tools-api:2.4.20-RC-197")
+    api("org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21")
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinxCoroutines")
 
-    btaImplDecl.name("org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.20-RC-197") {
+    btaImplDecl.name("org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.21") {
         // The daemon execution flow is gone — in-process is the only path (the daemon
         // clears the compiler cache after each compilation, upstream KT-88183; re-check
         // when updating the kotlinc/BTA logic). These two jars exist solely for the

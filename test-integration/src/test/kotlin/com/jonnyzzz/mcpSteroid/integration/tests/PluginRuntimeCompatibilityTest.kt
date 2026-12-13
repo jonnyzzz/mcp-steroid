@@ -7,9 +7,10 @@ import com.jonnyzzz.mcpSteroid.integration.infra.IntelliJContainer
 import com.jonnyzzz.mcpSteroid.integration.infra.IntelliJContainerOpts
 import com.jonnyzzz.mcpSteroid.integration.infra.create
 import com.jonnyzzz.mcpSteroid.testHelper.process.assertExitCode
-import com.jonnyzzz.mcpSteroid.testHelper.process.assertOutputContains
 import com.jonnyzzz.mcpSteroid.testHelper.runWithCloseableStack
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import java.util.concurrent.TimeUnit
@@ -39,6 +40,16 @@ class PluginRuntimeCompatibilityTest {
 
     @Test
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on IntelliJ IDEA 2026.1")
+    fun `runtime compat idea 261`() =
+        verifyRuntimeCompat(
+            distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "2026.1"),
+            dockerFileBase = "ide-agent",
+        )
+
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on stable IntelliJ IDEA")
     fun `runtime compat idea stable`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE),
@@ -47,6 +58,7 @@ class PluginRuntimeCompatibilityTest {
 
     @Test
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on IntelliJ IDEA EAP")
     fun `runtime compat idea eap`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.EAP),
@@ -61,6 +73,7 @@ class PluginRuntimeCompatibilityTest {
      */
     @Test
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on stable PyCharm")
     fun `runtime compat pycharm stable`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.PyCharm, IdeChannel.STABLE),
@@ -69,6 +82,7 @@ class PluginRuntimeCompatibilityTest {
 
     @Test
     @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on PyCharm EAP")
     fun `runtime compat pycharm eap`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.PyCharm, IdeChannel.EAP),
@@ -97,14 +111,20 @@ class PluginRuntimeCompatibilityTest {
         Assertions.assertFalse(projectWindow!!.modalDialogShowing, "Should not have modal dialog")
 
         // 3. execute_code — compilation + execution works
-        session.mcpSteroid.mcpExecuteCode(
+        val result = session.mcpSteroid.mcpExecuteCode(
             code = """
-                val version = com.intellij.openapi.application.ApplicationInfo.getInstance().fullVersion
-                printJson(mapOf("RUNTIME_COMPAT_OK" to version))
+                printJson(mapOf(
+                    "message" to "Привет 😊",
+                    "nested" to mapOf("items" to listOf(42, true, null)),
+                ))
             """.trimIndent(),
             taskId = "runtime-compat",
             reason = "Runtime compatibility check",
         ).assertExitCode(0, "execute_code should succeed")
-            .assertOutputContains("\"RUNTIME_COMPAT_OK\"", message = "should print IDE version as JSON")
+
+        Assertions.assertTrue(result.stdout.startsWith("execution_id: "), "Missing execution ID")
+        val expected = Json.parseToJsonElement("""{"message":"Привет 😊","nested":{"items":[42,true,null]}}""")
+        val actual = Json.parseToJsonElement(result.stdout.substringAfter('\n').trim())
+        Assertions.assertEquals(expected, actual, "Packaged plugin should preserve JSON values and types")
     }
 }

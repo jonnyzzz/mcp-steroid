@@ -190,7 +190,7 @@ dependencies {
     }
 
     // Package Jackson 2 for printJson instead of depending on an IDE-internal module.
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.9")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
 
     implementation(project(":mcp-core"))
     // Ktor server + McpHttpTransport, transitively brings :mcp-core in
@@ -221,7 +221,7 @@ dependencies {
     implementation(project(":devrig-common"))
 
     // PostHog analytics
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.3.1")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
@@ -229,11 +229,11 @@ dependencies {
     testImplementation(project(":test-helper"))
 
     // https://mvnrepository.com/artifact/org.testcontainers/testcontainers-bom
-    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.2"))
+    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.5"))
     testImplementation("org.testcontainers:testcontainers")
 
     // Ktor client for MCP SSE transport tests
-    val ktorVersion = "3.3.2"
+    val ktorVersion = "3.4.3"
     testImplementation("io.ktor:ktor-client-core:$ktorVersion")
     testImplementation("io.ktor:ktor-client-cio:$ktorVersion")
     testImplementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
@@ -430,7 +430,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
     val sourceSets = project.extensions.getByType<SourceSetContainer>()
     mainRuntimeClasspath.from(sourceSets.getByName("main").runtimeClasspath)
     mainRuntimeClasspath.from(configurations.getByName("intellijPlatformDependency"))
-    bundledKotlinVersion.set("2.4.20-RC-197")
+    bundledKotlinVersion.set("2.4.21")
     kotlinPluginVersion.set(providers.provider {
         plugins.getPlugin(org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper::class.java).pluginVersion
     })
@@ -615,18 +615,18 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val kotlincFiles = allFiles.filter { it.startsWith("kotlinc/") }.toSortedSet()
         val expectedKotlincFiles = sortedSetOf(
             "kotlinc/annotations-13.0.jar",
-            "kotlinc/kotlin-build-tools-api-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-build-tools-cri-impl-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-build-tools-impl-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-compiler-embeddable-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-build-tools-api-2.4.21.jar",
+            "kotlinc/kotlin-build-tools-cri-impl-2.4.21.jar",
+            "kotlinc/kotlin-build-tools-impl-2.4.21.jar",
+            "kotlinc/kotlin-compiler-embeddable-2.4.21.jar",
             // kotlin-daemon-embeddable stays even though the daemon flow is gone: BTA 2.4.20 RC
             // eagerly links daemon-common (CompileService.TargetPlatform) on every compile,
             // and it is a declared runtime dep of kotlin-compiler-embeddable. See :kotlin-cli.
-            "kotlinc/kotlin-daemon-embeddable-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-daemon-embeddable-2.4.21.jar",
             "kotlinc/kotlin-reflect-1.6.10.jar",
-            "kotlinc/kotlin-script-runtime-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-stdlib-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-tooling-core-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-script-runtime-2.4.21.jar",
+            "kotlinc/kotlin-stdlib-2.4.21.jar",
+            "kotlinc/kotlin-tooling-core-2.4.21.jar",
             "kotlinc/kotlinx-coroutines-core-jvm-1.8.0.jar",
         )
         if (kotlincFiles != expectedKotlincFiles) {
@@ -670,30 +670,30 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             //libraries
             "lib/config-1.4.5.jar",
             "lib/gson-2.10.1.jar",
-            "lib/jackson-annotations-2.21.jar",
-            "lib/jackson-core-2.21.9.jar",
-            "lib/jackson-databind-2.21.9.jar",
+            "lib/jackson-annotations-2.23.jar",
+            "lib/jackson-core-2.23.1.jar",
+            "lib/jackson-databind-2.23.1.jar",
             "lib/jansi-2.4.2.jar",
 
-            "lib/ktor-events-jvm-3.3.2.jar",
-            "lib/ktor-http-cio-jvm-3.3.2.jar",
-            "lib/ktor-http-jvm-3.3.2.jar",
-            "lib/ktor-io-jvm-3.3.2.jar",
-            "lib/ktor-network-jvm-3.3.2.jar",
-            "lib/ktor-serialization-jvm-3.3.2.jar",
-            "lib/ktor-server-cio-jvm-3.3.2.jar",
-            "lib/ktor-server-core-jvm-3.3.2.jar",
-            "lib/ktor-server-sse-jvm-3.3.2.jar",
-            "lib/ktor-sse-jvm-3.3.2.jar",
-            "lib/ktor-utils-jvm-3.3.2.jar",
-            "lib/ktor-websockets-jvm-3.3.2.jar",
+            "lib/ktor-events-jvm-3.4.3.jar",
+            "lib/ktor-http-cio-jvm-3.4.3.jar",
+            "lib/ktor-http-jvm-3.4.3.jar",
+            "lib/ktor-io-jvm-3.4.3.jar",
+            "lib/ktor-network-jvm-3.4.3.jar",
+            "lib/ktor-serialization-jvm-3.4.3.jar",
+            "lib/ktor-server-cio-jvm-3.4.3.jar",
+            "lib/ktor-server-core-jvm-3.4.3.jar",
+            "lib/ktor-server-sse-jvm-3.4.3.jar",
+            "lib/ktor-sse-jvm-3.4.3.jar",
+            "lib/ktor-utils-jvm-3.4.3.jar",
+            "lib/ktor-websockets-jvm-3.4.3.jar",
 
             "lib/okhttp-4.11.0.jar",
             "lib/okio-jvm-3.2.0.jar",
-            "lib/posthog-6.4.0.jar",
-            "lib/posthog-server-2.3.0.jar",
+            "lib/posthog-6.6.2.jar",
+            "lib/posthog-server-2.3.1.jar",
 
-            "lib/kotlin-build-tools-api-2.4.20-RC-197.jar",
+            "lib/kotlin-build-tools-api-2.4.21.jar",
 
         ).toSortedSet()
 

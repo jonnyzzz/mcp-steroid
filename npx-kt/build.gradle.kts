@@ -44,11 +44,11 @@ val sevenZipBinaries = configurations.create("sevenZipBinaries") {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("com.github.ajalt.clikt:clikt:4.4.0")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.3.1")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation(project(":closeable-stack"))
     implementation(project(":ai-agents"))
@@ -90,17 +90,17 @@ dependencies {
     // surface. The bundled `logback.xml` (in src/main/resources) routes
     // everything to stderr only — never stdout, which is reserved for MCP
     // NDJSON frames.
-    implementation("ch.qos.logback:logback-classic:1.5.32")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
 
     testImplementation(kotlin("test"))
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     // Spin up an in-process Ktor server in monitor round-trip tests so the
     // monitor's HTTP client talks to a real socket. testImplementation only —
     // the production `devrig` binary stays a pure ktor-client.
     testImplementation("io.ktor:ktor-server-core:$ktorVersion")
     testImplementation("io.ktor:ktor-server-cio:$ktorVersion")
 
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -373,7 +373,7 @@ configurations["integrationTestImplementation"].extendsFrom(configurations["test
 configurations["integrationTestRuntimeOnly"].extendsFrom(configurations["testRuntimeOnly"])
 
 dependencies {
-    "integrationTestImplementation"(platform("org.junit:junit-bom:5.11.4"))
+    "integrationTestImplementation"(platform("org.junit:junit-bom:6.1.3"))
     "integrationTestImplementation"("org.junit.jupiter:junit-jupiter")
     "integrationTestRuntimeOnly"("org.junit.platform:junit-platform-launcher")
     "integrationTestImplementation"(kotlin("test-junit5"))
@@ -579,8 +579,8 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/kotlin-stdlib-jdk8-2.3.20.jar",
             "lib/kotlinx-coroutines-core-jvm-1.10.2.jar",
             "lib/kotlinx-coroutines-slf4j-1.10.2.jar",
-            "lib/kotlinx-io-bytestring-jvm-0.8.0.jar",
-            "lib/kotlinx-io-core-jvm-0.8.0.jar",
+            "lib/kotlinx-io-bytestring-jvm-0.8.2.jar",
+            "lib/kotlinx-io-core-jvm-0.8.2.jar",
             "lib/kotlinx-serialization-core-jvm-1.9.0.jar",
             "lib/kotlinx-serialization-json-jvm-1.9.0.jar",
 
@@ -593,31 +593,31 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/mordant-jvm.jar",
 
             // Ktor client transitives (CIO engine).
-            "lib/ktor-client-cio-jvm-3.3.2.jar",
-            "lib/ktor-client-core-jvm-3.3.2.jar",
-            "lib/ktor-events-jvm-3.3.2.jar",
-            "lib/ktor-http-cio-jvm-3.3.2.jar",
-            "lib/ktor-http-jvm-3.3.2.jar",
-            "lib/ktor-io-jvm-3.3.2.jar",
-            "lib/ktor-network-jvm-3.3.2.jar",
-            "lib/ktor-network-tls-jvm-3.3.2.jar",
-            "lib/ktor-serialization-jvm-3.3.2.jar",
-            "lib/ktor-sse-jvm-3.3.2.jar",
-            "lib/ktor-utils-jvm-3.3.2.jar",
-            "lib/ktor-websocket-serialization-jvm-3.3.2.jar",
-            "lib/ktor-websockets-jvm-3.3.2.jar",
+            "lib/ktor-client-cio-jvm-3.4.3.jar",
+            "lib/ktor-client-core-jvm-3.4.3.jar",
+            "lib/ktor-events-jvm-3.4.3.jar",
+            "lib/ktor-http-cio-jvm-3.4.3.jar",
+            "lib/ktor-http-jvm-3.4.3.jar",
+            "lib/ktor-io-jvm-3.4.3.jar",
+            "lib/ktor-network-jvm-3.4.3.jar",
+            "lib/ktor-network-tls-jvm-3.4.3.jar",
+            "lib/ktor-serialization-jvm-3.4.3.jar",
+            "lib/ktor-sse-jvm-3.4.3.jar",
+            "lib/ktor-utils-jvm-3.4.3.jar",
+            "lib/ktor-websocket-serialization-jvm-3.4.3.jar",
+            "lib/ktor-websockets-jvm-3.4.3.jar",
 
             // Analytics + HTTP transitives.
-            "lib/posthog-6.4.0.jar",
-            "lib/posthog-server-2.3.0.jar",
+            "lib/posthog-6.6.2.jar",
+            "lib/posthog-server-2.3.1.jar",
             "lib/okhttp-4.11.0.jar",
             "lib/okio-jvm-3.2.0.jar",
             "lib/gson-2.10.1.jar",
 
             // SLF4J + Logback (production logging binding).
-            "lib/logback-classic-1.5.32.jar",
-            "lib/logback-core-1.5.32.jar",
-            "lib/slf4j-api-2.0.17.jar",
+            "lib/logback-classic-1.6.8.jar",
+            "lib/logback-core-1.6.8.jar",
+            "lib/slf4j-api-2.0.20.jar",
 
             // Other transitives.
             "lib/annotations-23.0.0.jar",
