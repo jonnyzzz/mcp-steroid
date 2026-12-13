@@ -22,28 +22,74 @@ const val INTELLIJ_COMMUNITY_REPOSITORY_URL = "https://github.com/JetBrains/inte
 /** The legal files at the repository root that every release ZIP ships unchanged. */
 val LEGAL_FILE_NAMES: List<String> = listOf("EULA", "NOTICE", "LICENSE")
 
-/**
- * Text the root NOTICE must keep: both upstream repositories, and the retained IntelliJ IDEA notice that
- * credits the ported VersionComparatorUtil (shipped) and VersionComparatorTest (test sources).
- */
-val REQUIRED_NOTICE_CREDITS: List<String> = listOf(
-    UPSTREAM_REPOSITORY_URL,
-    INTELLIJ_COMMUNITY_REPOSITORY_URL,
-    "This software includes code from IntelliJ IDEA",
-    "Copyright (C) JetBrains s.r.o.",
-    "platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java",
-    "platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java",
+/** A file ported from IntelliJ IDEA Community Edition that NOTICE credits, and its source there. */
+data class ComparatorPort(val forkPath: String, val intellijCommunityPath: String)
+
+/** The two ports NOTICE credits: VersionComparatorUtil ships in the plugin and devrig, VersionComparatorTest is a test source. */
+val COMPARATOR_PORTS: List<ComparatorPort> = listOf(
+    ComparatorPort(
+        "mcp-core/src/main/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorUtil.kt",
+        "platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java",
+    ),
+    ComparatorPort(
+        "mcp-core/src/test/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorTest.kt",
+        "platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java",
+    ),
 )
+
+/** Git blob SHA-1 of NOTICE at [UPSTREAM_SNAPSHOT_COMMIT]; [UPSTREAM_NOTICE_BLOCKS] rebuild exactly these bytes. */
+const val UPSTREAM_NOTICE_BLOB = "4f78a0483cffc85691b3684b8c283367f967a5c1"
+
+/**
+ * The upstream NOTICE at [UPSTREAM_SNAPSHOT_COMMIT], split at its first blank line: the project title block and
+ * the IntelliJ IDEA attribution block. Joined with one LF they are the upstream file byte-for-byte (a test
+ * checks the blob SHA-1). Apache 2.0 §4(d): the fork's NOTICE must keep both blocks verbatim.
+ */
+val UPSTREAM_NOTICE_BLOCKS: List<String> = listOf(
+    "MCP Steroid (devrig)\nhttps://github.com/jonnyzzz/mcp-steroid\n",
+    """This software includes code from IntelliJ IDEA
+Copyright (C) JetBrains s.r.o.
+https://www.jetbrains.com/idea/
+
+IntelliJ IDEA Community Edition is licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The files
+derived from it retain their original copyright headers and carry
+notices describing the modifications made:
+
+- mcp-core/src/main/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorUtil.kt
+  (from platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java)
+- mcp-core/src/test/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorTest.kt
+  (from platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java)
+""",
+)
+
+/** The upstream NOTICE bytes rebuilt from [UPSTREAM_NOTICE_BLOCKS]. */
+fun upstreamNoticeText(): String = UPSTREAM_NOTICE_BLOCKS.joinToString("\n")
 
 /** Reads [LEGAL_FILE_NAMES] from [rootDir]; a missing file is left out of the map. */
 fun readRootLegalFiles(rootDir: File): Map<String, ByteArray> =
     LEGAL_FILE_NAMES.mapNotNull { name -> File(rootDir, name).takeIf { it.isFile }?.let { name to it.readBytes() } }.toMap()
 
-/** Problems with the root legal files themselves: all three present, and NOTICE keeps [REQUIRED_NOTICE_CREDITS]. */
+/**
+ * Problems with the root legal files themselves: all three present, and NOTICE keeps
+ *  - each upstream repository URL on a line of its own ([UPSTREAM_REPOSITORY_URL], [INTELLIJ_COMMUNITY_REPOSITORY_URL]);
+ *  - both [COMPARATOR_PORTS] credits, fork path and IntelliJ IDEA Community Edition source;
+ *  - every block of the original upstream NOTICE ([UPSTREAM_NOTICE_BLOCKS]) byte-for-byte. A CRLF checkout is
+ *    compared in its Git form (LF), the bytes Git stores.
+ */
 fun rootLegalFileProblems(root: Map<String, ByteArray>): List<String> {
     val problems = LEGAL_FILE_NAMES.filter { it !in root }.map { "the repository root has no $it" }.toMutableList()
-    val notice = root["NOTICE"]?.toString(Charsets.UTF_8) ?: return problems
-    REQUIRED_NOTICE_CREDITS.filter { it !in notice }.forEach { problems += "the root NOTICE no longer contains \"$it\"" }
+    val notice = root["NOTICE"]?.let { crlfToLf(it).toString(Charsets.UTF_8) } ?: return problems
+    val lines = notice.lines().map { it.trim() }.toSet()
+    listOf(UPSTREAM_REPOSITORY_URL, INTELLIJ_COMMUNITY_REPOSITORY_URL).filter { it !in lines }.forEach {
+        problems += "the root NOTICE no longer names $it on a line of its own"
+    }
+    COMPARATOR_PORTS.flatMap { listOf("- ${it.forkPath}", "(from ${it.intellijCommunityPath})") }.filter { it !in lines }.forEach {
+        problems += "the root NOTICE no longer credits the VersionComparator port line \"$it\""
+    }
+    UPSTREAM_NOTICE_BLOCKS.filter { it !in notice }.forEach {
+        problems += "the root NOTICE no longer contains the original upstream NOTICE block starting \"${it.lineSequence().first()}\" byte-for-byte"
+    }
     return problems
 }
 

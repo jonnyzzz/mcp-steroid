@@ -18,16 +18,13 @@ import kotlin.test.assertTrue
  */
 class PackagedLegalFilesTest {
 
-    private val goodNotice = """
-        This software is a fork of the JetBrains/mcp-steroid repository:
-        $UPSTREAM_REPOSITORY_URL
-        IntelliJ Platform
-        $INTELLIJ_COMMUNITY_REPOSITORY_URL
-        This software includes code from IntelliJ IDEA
-        Copyright (C) JetBrains s.r.o.
-        - (from platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java)
-        - (from platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java)
-    """.trimIndent()
+    private val titleBlock = UPSTREAM_NOTICE_BLOCKS[0]
+    private val attributionBlock = UPSTREAM_NOTICE_BLOCKS[1]
+
+    private val goodNotice = titleBlock + "\n" +
+        "This software is a fork of the JetBrains/mcp-steroid repository:\n$UPSTREAM_REPOSITORY_URL\n\n" +
+        "IntelliJ Platform\n$INTELLIJ_COMMUNITY_REPOSITORY_URL\n\n" +
+        attributionBlock + "\n$CHANGE_NOTICE_MARKER in 2026: add the fork attribution.\n"
 
     private fun root(notice: String = goodNotice) = mapOf(
         "EULA" to "eula\n".toByteArray(),
@@ -58,8 +55,31 @@ class PackagedLegalFilesTest {
         val notice = goodNotice.lines().filterNot { "VersionComparator" in it }.joinToString("\n")
         assertTrue(UPSTREAM_REPOSITORY_URL in notice && INTELLIJ_COMMUNITY_REPOSITORY_URL in notice)
         val problems = rootLegalFileProblems(root(notice))
-        assertEquals(2, problems.size, problems.toString())
-        assertTrue(problems.all { "VersionComparator" in it }, problems.toString())
+        assertEquals(4, problems.count { "credits the VersionComparator port line" in it }, problems.toString())
+        assertEquals(1, problems.count { "block starting \"This software includes code from IntelliJ IDEA\"" in it }, problems.toString())
+        assertEquals(5, problems.size, problems.toString())
+    }
+
+    @Test
+    fun `a reworded upstream attribution block fails even when every credit line survives`() {
+        val notice = goodNotice.replace("retain their original copyright headers", "keep their headers")
+        assertEquals(
+            listOf("the root NOTICE no longer contains the original upstream NOTICE block starting \"This software includes code from IntelliJ IDEA\" byte-for-byte"),
+            rootLegalFileProblems(root(notice)),
+        )
+        val withoutTitle = goodNotice.replace(titleBlock, "MCP Steroid\n")
+        assertEquals(1, rootLegalFileProblems(root(withoutTitle)).size)
+    }
+
+    @Test
+    fun `an upstream URL only mentioned in prose does not count`() {
+        val notice = goodNotice.replace("$UPSTREAM_REPOSITORY_URL\n", "") + "See $UPSTREAM_REPOSITORY_URL for history.\n"
+        assertEquals(listOf("the root NOTICE no longer names $UPSTREAM_REPOSITORY_URL on a line of its own"), rootLegalFileProblems(root(notice)))
+    }
+
+    @Test
+    fun `a CRLF checkout of the NOTICE passes`() {
+        assertEquals(emptyList(), rootLegalFileProblems(root(goodNotice.replace("\n", "\r\n"))))
     }
 
     @Test
@@ -106,9 +126,6 @@ class PackagedLegalFilesTest {
 
     @Test
     fun `the repository root legal files pass`() {
-        var dir: File? = File(".").canonicalFile
-        while (dir != null && !(File(dir, "settings.gradle.kts").isFile && File(dir, "buildSrc").isDirectory)) dir = dir.parentFile
-        val repoRoot = dir ?: error("repository root not found")
-        assertEquals(emptyList(), rootLegalFileProblems(readRootLegalFiles(repoRoot)))
+        assertEquals(emptyList(), rootLegalFileProblems(readRootLegalFiles(findRepositoryRoot())))
     }
 }
