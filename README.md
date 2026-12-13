@@ -284,7 +284,7 @@ who have helped make MCP Steroid better.
 
 ## License
 
-MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE), based on [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). Release binaries are distributed under the [EULA](EULA) and carry the [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
+MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE), based on [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). It depends on the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community) (Apache License 2.0): the plugin is built against its APIs, and devrig can download IntelliJ IDEA and PyCharm builds from its releases. Release binaries (the plugin, the devrig zip and the npm package) are distributed under the [EULA](EULA) and carry the same [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
 
 ---
 

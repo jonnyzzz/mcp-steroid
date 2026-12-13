@@ -1,5 +1,5 @@
 import com.jonnyzzz.mcpSteroid.gradle.GenerateMetadataTask
-import com.jonnyzzz.mcpSteroid.gradle.UPSTREAM_REPOSITORY_URL
+import com.jonnyzzz.mcpSteroid.gradle.checkBundledNotice
 import com.jonnyzzz.mcpSteroid.gradle.VerifyClassFileVersionTask
 import com.jonnyzzz.mcpSteroid.gradle.configurePathingJarClasspath
 import org.gradle.api.attributes.Usage
@@ -268,7 +268,8 @@ distributions {
                 from(rootProject.layout.projectDirectory.file("LICENSE"))
             }
 
-            // JDK bundling intentionally disabled — devrig expects Java on PATH (see TODO-NPX-BOOTSTRAPPER.md).
+            // No JDK inside the zip: install.sh / install.ps1 install a Java 25 runtime next to devrig
+            // (see :installer-gen and licenses/README.md).
         }
     }
 }
@@ -478,14 +479,10 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         allFiles = allFiles.map { it.removePrefix(pluginPrefix) }.toSortedSet()
         check(allFiles.isNotEmpty()) { "distZip has no entries" }
 
-        // Every bundled NOTICE must keep the attribution to the upstream repository.
+        // Every bundled NOTICE must keep the upstream and IntelliJ Platform attributions.
         val bundledNotices = zipTree(zip).matching { include("**/NOTICE") }.files
         check(bundledNotices.size == 2) { "Expected NOTICE at the root and under licenses/mcp-steroid/, found ${bundledNotices.size}" }
-        bundledNotices.forEach { notice ->
-            check(UPSTREAM_REPOSITORY_URL in notice.readText()) {
-                "Bundled NOTICE must say the project is based on $UPSTREAM_REPOSITORY_URL"
-            }
-        }
+        bundledNotices.forEach { notice -> checkBundledNotice(notice.readText(), "the devrig zip") }
 
         val ijPluginZipEntry = "ij-plugin.zip"
         check(ijPluginZipEntry in allFiles) {

@@ -597,11 +597,9 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
 
         check(allFiles.isNotEmpty()) { "no libraries found in ${allFiles.joinToString { "\n  - $it" }}" }
 
-        // The bundled NOTICE must keep the attribution to the upstream repository.
+        // The bundled NOTICE must keep the upstream and IntelliJ Platform attributions.
         val bundledNotice = zipTree(zip).matching { include("$pluginPrefix" + "NOTICE") }.singleFile.readText()
-        check(UPSTREAM_REPOSITORY_URL in bundledNotice) {
-            "Bundled NOTICE must say the project is based on $UPSTREAM_REPOSITORY_URL"
-        }
+        checkBundledNotice(bundledNotice, "the plugin zip")
 
         val ocrFiles = allFiles.filter { it.startsWith("ocr-tesseract/") }.toSortedSet()
         check(ocrFiles.contains("ocr-tesseract/bin/ocr-tesseract:X")) { "ocr-tesseract must be included in " + ocrFiles.joinToString { "\n $it" } }

@@ -24,7 +24,9 @@ context methods are not the lever.
 ## Naming JetBrains products and the upstream repository
 
 This repository is based on https://github.com/JetBrains/mcp-steroid (Apache 2.0); the repo-root
-`NOTICE` says so and ships in every binary — keep it (guarded by both `verifyBundledLibraries` tasks).
+`NOTICE` says so, names the IntelliJ Platform dependency (https://github.com/JetBrains/intellij-community),
+and ships unchanged in every binary (plugin zip, devrig zip, npm package) — there is one NOTICE, never a
+per-package copy. Keep both URLs: `checkBundledNotice` (buildSrc) fails the bundled-file checks without them.
 In user-facing text (README, website, plugin description, devrig help/output, release notes):
 
 - Spell names exactly: **JetBrains**, **IntelliJ IDEA**, **IntelliJ Platform**, **PyCharm**, **WebStorm**,
