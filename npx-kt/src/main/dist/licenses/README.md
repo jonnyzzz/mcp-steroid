@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; describe the IntelliJ Platform use. -->
 # Bundled licenses
 
 This directory aggregates the licensing material of every third-party

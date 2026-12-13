@@ -4,6 +4,7 @@ description: "How MCP Steroid exposes a JetBrains IDE as an MCP server that AI A
 weight: 25
 group: "Vision"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## The pattern
 

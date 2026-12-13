@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; call the project a fork of JetBrains/mcp-steroid; align the docs with the fork rules. -->
 # MCP Steroid Release Instructions
 
 ## Repository Layout

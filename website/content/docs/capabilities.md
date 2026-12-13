@@ -4,6 +4,7 @@ description: "The IDE actions devrig and MCP Steroid give your coding agent, who
 weight: 12
 group: "Getting Started"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 Once [devrig](/docs/devrig/) connects your agent to a JetBrains IDE through MCP Steroid,
 the agent stops guessing through file edits and calls the IDE's real semantic actions.

@@ -20,6 +20,16 @@ of JetBrains.
 
 ----------------------------------------------------------------------
 
+Files changed without an inline notice
+
+Each file this fork changed from JetBrains/mcp-steroid commit
+1c71281651238ddff5b19e11c00ebf0dafe05f93 carries a "Modified by the fork
+maintainers" notice, except these files, which cannot hold a comment:
+
+- VERSION (the release version, changed for this fork's releases)
+
+----------------------------------------------------------------------
+
 IntelliJ Platform
 https://github.com/JetBrains/intellij-community
 
@@ -49,3 +59,5 @@ notices describing the modifications made:
   (from platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java)
 - mcp-core/src/test/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorTest.kt
   (from platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java)
+
+Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; describe the IntelliJ Platform use; list the files changed without an inline notice.

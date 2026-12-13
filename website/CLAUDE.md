@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; align the docs with the fork rules. -->
 # MCP Steroid Website
 
 This directory contains the Hugo source for the MCP Steroid website at https://devrig.dev (the site's

@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: align the docs with the fork rules. -->
 # devrig CLI contract
 
 Status: current since [PR #450](https://github.com/jonnyzzz/mcp-steroid/pull/450), which completed

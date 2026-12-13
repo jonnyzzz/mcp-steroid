@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; align the docs with the fork rules. -->
 ## Release Automation Workspace
 
 This directory contains release orchestration assets for `mcp-steroid`:

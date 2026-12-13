@@ -1,3 +1,4 @@
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid.
 plugins {
     kotlin("jvm")
     kotlin("plugin.serialization")

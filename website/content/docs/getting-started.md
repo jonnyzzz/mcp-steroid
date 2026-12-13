@@ -4,6 +4,7 @@ description: "Install devrig, register your AI agent, and add the MCP Steroid pl
 weight: 10
 group: "Getting Started"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## What is devrig?
 

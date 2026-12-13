@@ -4,6 +4,7 @@ description: "Comprehensive development assessment covering codebase architectur
 weight: 35
 group: "Vision"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## Project Identity
 

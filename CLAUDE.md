@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; retire the :npx launcher; align the docs with the fork rules. -->
 # CLAUDE.md, AGENTS.md
 
 Guidance for Claude Code when working with this repository. **Instructions here override default behavior.**

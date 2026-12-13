@@ -4,6 +4,7 @@ description: "Run devrig with an attended IDE under Xvfb/GUI, or with the suppor
 weight: 55
 group: "Reference"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 devrig drives a **real** JetBrains IDE. There are two supported CI shapes:
 

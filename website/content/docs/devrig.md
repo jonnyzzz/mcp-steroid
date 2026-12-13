@@ -4,6 +4,7 @@ description: "A standalone CLI that registers MCP Steroid with your AI Agent, br
 weight: 15
 group: "Getting Started"
 ---
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork. -->
 
 > Eugene Petrenko maintains this fork of
 > [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). The

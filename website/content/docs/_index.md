@@ -2,6 +2,7 @@
 title: "Documentation"
 description: "Learn how to install, configure, and use MCP Steroid"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 MCP Steroid enables AI Agents to interact programmatically with JetBrains IDEs, turning natural language into working code. Instead of clicking through menus, your AI Agents can run tests, analyze code, and orchestrate complex development workflows.
 

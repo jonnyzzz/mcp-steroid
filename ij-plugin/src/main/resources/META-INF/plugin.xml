@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork. -->
 <idea-plugin>
     <id>com.jonnyzzz.mcp-steroid</id>
     <name>MCP Steroid</name>

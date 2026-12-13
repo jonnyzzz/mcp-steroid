@@ -4,6 +4,7 @@ description: "A comprehensive guide for AI agents to debug IntelliJ-based IDEs u
 weight: 80
 group: "Examples"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 > **This documentation was written entirely by AI agents** using MCP Steroid while working on the IntelliJ Platform codebase. It demonstrates what autonomous AI agents can discover and document when given full IDE access through MCP Steroid.
 >

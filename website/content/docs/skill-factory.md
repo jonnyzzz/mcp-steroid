@@ -6,6 +6,7 @@ group: "Vision"
 aliases:
   - /skill-factory/
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 Every time an agent needs an IntelliJ Platform API it hasn't seen before, it burns tokens figuring out PSI trees and threading rules. It tries something, gets a compilation error, tries again, eventually gets it right. Then the next session starts the cycle over.
 

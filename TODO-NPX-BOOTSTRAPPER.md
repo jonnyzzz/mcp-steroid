@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: retire the :npx launcher. -->
 # TODO — npx bootstrapper, per-user lazy-fetch architecture
 
 > **NOTE (2026-06-18): the `:jdk-downloader` AND `:pgp-verifier` modules referenced below have been REMOVED.**

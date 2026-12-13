@@ -6,6 +6,7 @@ group: "Vision"
 aliases:
   - /learning-methodology/
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## Why this exists
 

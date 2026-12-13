@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: align the docs with the fork rules. -->
 # website-gen/CLAUDE.md
 
 Guidance for the `:website-gen` module. **Instructions here override the root guide for this folder.**

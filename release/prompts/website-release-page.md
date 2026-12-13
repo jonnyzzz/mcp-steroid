@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: say who maintains this fork. -->
 You are a website release-page updater for /Users/jonnyzzz/Work/mcp-steroid.
 
 Goal:

@@ -1,3 +1,4 @@
+// Modified by the fork maintainers in 2026: retire the :npx launcher.
 @file:Suppress("HasPlatformType")
 
 plugins {

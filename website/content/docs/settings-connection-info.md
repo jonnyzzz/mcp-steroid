@@ -4,6 +4,7 @@ description: "How to find and copy your MCP server connection details from the I
 weight: 50
 group: "Reference"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 > **Available from 0.89.0.** Earlier versions only show connection info while a project is open.
 

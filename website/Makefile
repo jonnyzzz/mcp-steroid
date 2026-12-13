@@ -1,4 +1,5 @@
 # Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
+# Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.

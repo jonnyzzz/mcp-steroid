@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid. -->
 # TASKS
 
 Open tasks only. Finished work lives in git history, the per-module `CLAUDE.md`/`AGENTS.md`, the PR

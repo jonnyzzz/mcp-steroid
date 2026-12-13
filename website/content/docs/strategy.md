@@ -6,6 +6,7 @@ group: "Vision"
 aliases:
   - /strategy/
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## Reliable code changes for AI agents
 

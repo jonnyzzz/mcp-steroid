@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork. -->
 # MCP Steroid
 
 <p align="center">

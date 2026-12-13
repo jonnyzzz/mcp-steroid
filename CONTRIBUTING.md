@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; say who maintains this fork; align the docs with the fork rules. -->
 # Contributing to MCP Steroid
 
 We welcome contributions to MCP Steroid! Whether you are fixing a bug, adding a feature,

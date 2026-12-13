@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 # AGENT-STEROID.md - IntelliJ Platform API Usage Guide for LLM Agents
 
 This document provides instructions for LLM agents (like Claude) on how to effectively use the MCP Steroid server to interact with the IntelliJ Platform API. The goal is to make you a **power user of IntelliJ Platform APIs** - always prefer using IntelliJ's capabilities over manual file operations.
