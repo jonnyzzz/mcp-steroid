@@ -22,13 +22,35 @@ operator-facing single point of reference.
   License 2.0 (`mcp-steroid/LICENSE`); the attribution notices are in
   `mcp-steroid/NOTICE`.
 
-## Externally fetched components
+## Dependencies that are not bundled
 
-`devrig` does not bundle a JVM. It expects `java` on the
-system PATH (or `JAVA_HOME` set). This package intentionally does not
-patch its launcher with a Gradle-wrapper-level JVM downloader. When a
-future release adds a bootstrap that auto-fetches a per-OS Amazon
-Corretto 21 JDK, the Corretto legal text will travel with that
-download into `~/.mcp-steroid/jdk/<version>/legal/` rather than living
-in this package. See `TODO-NPX-BOOTSTRAPPER.md` in the repo root for
-the plan.
+* **IntelliJ Platform** — from the JetBrains/intellij-community
+  repository (https://github.com/JetBrains/intellij-community), licensed
+  under the Apache License 2.0 (the same text as `mcp-steroid/LICENSE`).
+  The MCP Steroid plugin is built against the IntelliJ Platform APIs and
+  runs inside a JetBrains IDE; a few files ported from IntelliJ IDEA keep
+  their original copyright headers. devrig can download IntelliJ IDEA and
+  PyCharm builds published as releases of that repository; they are
+  downloaded at run time and are not part of this package. See
+  `mcp-steroid/NOTICE`.
+
+## Java runtime
+
+The devrig zip itself does not contain a Java runtime. The install
+scripts (`install.sh`, `install.ps1`) download a Java 25 runtime
+together with devrig, check its SHA-256, and run devrig on it:
+
+* **Amazon Corretto 25** — Linux (x64, arm64), macOS (arm64) and
+  Windows (x64). Upstream: https://aws.amazon.com/corretto/.
+* **Azul Zulu 25** — Windows (arm64). Upstream:
+  https://www.azul.com/downloads/.
+
+Both are licensed under the GNU General Public License, version 2, with
+the Classpath Exception. The runtime is unpacked unchanged under
+`~/.mcp-steroid/binaries/jdk-<os>-<cpu>-<version>-<hash>/`, so its own
+license files (`LICENSE`, the `legal/` folder and the third-party
+notices) stay with it.
+
+When devrig is run straight from this zip instead, it uses the Java 25
+runtime in `DEVRIG_JAVA_HOME`, then `JAVA_HOME`, then `java` on the
+`PATH`.

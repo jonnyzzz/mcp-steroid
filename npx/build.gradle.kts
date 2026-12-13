@@ -1,4 +1,5 @@
 import com.github.gradle.node.npm.task.NpmTask
+import com.jonnyzzz.mcpSteroid.gradle.checkBundledNotice
 import org.gradle.api.attributes.Usage
 import org.gradle.api.tasks.bundling.Zip
 import java.util.SortedSet
@@ -86,8 +87,9 @@ val devrigNpmPackageZip = tasks.register<Zip>("devrigNpmPackageZip") {
     from(projectDir.resolve("dist")) {
         into("dist")
     }
-    from(projectDir) {
-        include("LICENSE")
+    // Same repo-root licensing files the IDE plugin and the devrig zip ship.
+    from(rootProject.layout.projectDirectory) {
+        include("EULA", "NOTICE", "LICENSE")
     }
 }
 
@@ -129,7 +131,11 @@ val verifyPackageFiles = tasks.register("verifyPackageFiles") {
             collected
         }.toSortedSet()
 
+        checkBundledNotice(zipTree(zip).matching { include("NOTICE") }.singleFile.readText(), "the npm package")
+
         val expectedFiles = sortedSetOf(
+            "EULA",
+            "NOTICE",
             "LICENSE",
             "package.json",
             "package-lock.json",

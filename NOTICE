@@ -21,6 +21,21 @@ of JetBrains.
 
 ----------------------------------------------------------------------
 
+This software depends on the IntelliJ Platform from the
+JetBrains/intellij-community repository:
+https://github.com/JetBrains/intellij-community
+
+The JetBrains/intellij-community repository is licensed under the
+Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+- The MCP Steroid plugin is built against the IntelliJ Platform APIs and
+  runs inside a JetBrains IDE. It does not bundle IntelliJ Platform code.
+- devrig can download IntelliJ IDEA and PyCharm builds that are published
+  as releases of the JetBrains/intellij-community repository. They are
+  downloaded at run time and are not part of this distribution.
+
+----------------------------------------------------------------------
+
 This software includes code from IntelliJ IDEA
 Copyright (C) JetBrains s.r.o.
 https://www.jetbrains.com/idea/
