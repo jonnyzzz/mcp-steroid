@@ -135,6 +135,23 @@ When `--out=<path>` is supported, the file is written only after parsing and inp
 The normal result still reports what was written. Unsupported flags must fail before either backend calls
 or output-file side effects.
 
+### Version output
+
+`devrig --version`, `devrig -v` and `devrig version` print the version alone on the first line of
+stdout, then the attribution notice (`DEVRIG_UPSTREAM_NOTICE` in `Cli.kt`), one line each:
+
+```text
+0.128.0
+Eugene Petrenko maintains this fork of https://github.com/JetBrains/mcp-steroid (Apache License 2.0).
+This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See the LICENSE and NOTICE files.
+```
+
+With `--json` the output is one JSON object, `{"version": "...", "notice": "..."}`, where `notice`
+is the notice lines joined by a space. Scripts read the version with `head -1` or the `version` JSON
+field. A consumer that compares all of stdout against a bare version string must switch to one of
+those; the notice was added in December 2026. `devrig mcp` prints neither the version nor the notice:
+its stdout stays the JSON-RPC channel.
+
 ## `open_project --wait`
 
 `--wait` is a routing wait, not a claim that the IDE is fully configured. It polls until the requested

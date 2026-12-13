@@ -43,7 +43,7 @@ For a quick release without the full Docker build matrix, use Claude Code agents
    Glob caveat: `devrig*-*.zip` also matches stale local dev builds
    (`devrig-<version>.19999-SNAPSHOT-<hash>.zip`). Ensure a clean `build/distributions`
    (the `clean` in step 3 handles this) or name the release zip explicitly.
-   **EULA / NOTICE / LICENSE handling**: The `gh` CLI uses the source filename as the asset name. The root `EULA`, `NOTICE` and `LICENSE` files are uploaded directly. `NOTICE` carries the attribution to the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository this project is based on (Apache 2.0 §4(d)).
+   **EULA / NOTICE / LICENSE handling**: The `gh` CLI uses the source filename as the asset name. The root `EULA`, `NOTICE` and `LICENSE` files are uploaded directly. A release has exactly five assets: the plugin ZIP, the devrig ZIP, `EULA` (terms for both ZIPs), `NOTICE` (attribution: this project is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) and uses the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community), Apache 2.0 §4(d)) and `LICENSE` (Apache 2.0). Both ZIPs carry the same three files byte-for-byte, enforced by `verifyBundledLibraries`. There is no npm package.
 5. **Upload to JetBrains Marketplace**:
    ```bash
    release/scripts/publish-marketplace.sh ij-plugin/build/distributions/mcp-steroid-*.zip

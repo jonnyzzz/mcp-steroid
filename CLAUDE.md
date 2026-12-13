@@ -23,10 +23,27 @@ context methods are not the lever.
 
 ## Naming JetBrains products and the upstream repository
 
-This repository is a fork of https://github.com/JetBrains/mcp-steroid (Apache 2.0); the repo-root
-`NOTICE` says so, names the IntelliJ Platform dependency (https://github.com/JetBrains/intellij-community),
-and ships unchanged in both release ZIPs (the plugin and devrig) — there is one NOTICE, never a
-per-package copy. Keep both URLs: `checkBundledNotice` (buildSrc) fails the bundled-file checks without them.
+This repository is a fork of https://github.com/JetBrains/mcp-steroid (Apache 2.0). The product ships as
+two ZIPs, the MCP Steroid plugin and the devrig CLI (no npm package), and every GitHub release has five
+assets: both ZIPs plus the repo-root `EULA` (terms for both ZIPs), `NOTICE` (attribution) and `LICENSE`
+(Apache 2.0). There is one copy of each legal file, at the root; the ZIPs and the website copy them
+byte-for-byte (`verifyBundledLibraries`, `:website-gen:generateWebsite`). `NOTICE` names both upstream
+repositories (JetBrains/mcp-steroid and https://github.com/JetBrains/intellij-community) and credits the
+ported `VersionComparatorUtil`/`VersionComparatorTest`; `checkBundledNotice` (buildSrc) fails without them.
+
+- **Fork statement** — use it wherever the project describes itself (README, plugin description and its
+  `updatePlugins.xml` copy, website footer/home/devrig page, support pages, `devrig --version`): "Eugene
+  Petrenko maintains this fork of JetBrains/mcp-steroid. The upstream source is licensed under the Apache
+  License, Version 2.0. This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See
+  LICENSE and NOTICE for licensing and attribution." Keep the upstream link next to the disclaimer.
+  Support and sponsorship are support for this fork.
+- **Change notices (Apache 2.0 §4(b))** — a file changed from upstream commit `1c7128165` carries a
+  `Modified by the fork maintainers in <year>: <what changed>` comment (format table and worked example in
+  `CONTRIBUTING.md`). `:buildSrc:test` (`UpstreamChangeNoticeTest`) fails on a changed file without one.
+  Never edit inherited copyright headers.
+- **`devrig --version`** — version alone on line 1, then the notice lines; `--json` is one object with
+  `version` and `notice`; `devrig mcp` prints neither. Contract: `docs/devrig-cli-contract.md`.
+
 In user-facing text (README, website, plugin description, devrig help/output, release notes):
 
 - Spell names exactly: **JetBrains**, **IntelliJ IDEA**, **IntelliJ Platform**, **PyCharm**, **WebStorm**,

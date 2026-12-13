@@ -389,9 +389,11 @@ carries `mcp-steroid-<version>.0-r-<gitHash>.zip` (plugin), `devrig-<version>.0-
 
 **EULA / NOTICE / LICENSE**: The root `EULA`, `NOTICE` and `LICENSE` files are uploaded
 directly. The `gh` CLI uses the source filename as the asset name — they appear as `EULA`,
-`NOTICE` and `LICENSE` on the release page. `NOTICE` carries the attribution to the
-JetBrains/mcp-steroid repository this project is based on (Apache 2.0 §4(d)); the plugin and
-devrig ZIPs carry the same `NOTICE` and `LICENSE`, enforced by `verifyBundledLibraries`.
+`NOTICE` and `LICENSE` on the release page. `EULA` covers both ZIPs; `NOTICE` carries the
+attribution (this project is a fork of JetBrains/mcp-steroid and uses the IntelliJ Platform from
+JetBrains/intellij-community, Apache 2.0 §4(d)); `LICENSE` is the Apache License 2.0. The plugin
+and devrig ZIPs carry the same three files byte-for-byte, enforced by `verifyBundledLibraries`.
+There is no npm package: the five assets above are the whole release.
 
 **Immutable assets, editable body**: Once created, releases cannot have assets added —
 if an artifact is wrong, delete and recreate the release. The release **notes body**,
