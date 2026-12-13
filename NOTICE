@@ -1,8 +1,7 @@
 MCP Steroid (devrig)
 https://github.com/jonnyzzz/mcp-steroid
 
-This software is based on MCP Steroid from the JetBrains/mcp-steroid
-repository:
+This software is a fork of the JetBrains/mcp-steroid repository:
 https://github.com/JetBrains/mcp-steroid
 
 Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
@@ -30,9 +29,13 @@ Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 - The MCP Steroid plugin is built against the IntelliJ Platform APIs and
   runs inside a JetBrains IDE. It does not bundle IntelliJ Platform code.
-- devrig can download IntelliJ IDEA and PyCharm builds that are published
-  as releases of the JetBrains/intellij-community repository. They are
-  downloaded at run time and are not part of this distribution.
+- devrig can download IDEs to run the MCP Steroid plugin in: IntelliJ
+  IDEA, PyCharm and other JetBrains IDEs, and Android Studio. IntelliJ IDEA
+  and PyCharm builds published as releases of the
+  JetBrains/intellij-community repository are covered by its license; the
+  other IDEs come from their vendors and are covered by their vendors'
+  licenses. The IDEs are downloaded at run time and are not part of this
+  distribution.
 
 ----------------------------------------------------------------------
 

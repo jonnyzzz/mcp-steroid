@@ -137,7 +137,7 @@ private const val DESCRIPTION_HTML =
         "<p>MCP Steroid is an independent research project by Eugene Petrenko " +
         "(<a href=\"https://jonnyzzz.com\">@jonnyzzz</a>). Not affiliated with, sponsored by, or endorsed by " +
         "JetBrains.</p>\n" +
-        "<p>Based on the <a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a> repository, " +
+        "<p>A fork of the <a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a> repository, " +
         "licensed under the Apache License 2.0. See the NOTICE file in the plugin folder.</p>\n" +
         "<p><small>JetBrains, IntelliJ IDEA, IntelliJ Platform, and other JetBrains product names are trademarks " +
         "or registered trademarks of JetBrains.</small></p>"

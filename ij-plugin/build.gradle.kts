@@ -516,7 +516,7 @@ listOf(tasks.prepareSandbox, tasks.prepareTestSandbox, prepareSandbox_integratio
         from(rootProject.layout.projectDirectory.file("EULA")) {
             into(intellijPlatform.projectName)
         }
-        // Include NOTICE (Apache 2.0 §4(d) attribution: based on JetBrains/mcp-steroid,
+        // Include NOTICE (Apache 2.0 §4(d) attribution: a fork of JetBrains/mcp-steroid,
         // plus third-party code) in plugin root
         from(rootProject.layout.projectDirectory.file("NOTICE")) {
             into(intellijPlatform.projectName)
@@ -657,7 +657,7 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val expectedFiles = sortedSetOf(
             // EULA file
             "EULA",
-            // Apache 2.0 §4(d) attribution notices (based on JetBrains/mcp-steroid + third-party code)
+            // Apache 2.0 §4(d) attribution notices (fork of JetBrains/mcp-steroid + third-party code)
             "NOTICE",
             // Apache 2.0 §4(a) copy of the License
             "LICENSE",

@@ -263,7 +263,7 @@ The server runs **inside the IDE's JVM process** — no inter-process communicat
 
 **MCP Steroid** is an open-source project by Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)), licensed under [Apache 2.0](LICENSE).
 
-This repository is based on the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains.
+This repository is a fork of the [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) repository and contains changes that are not part of it. See [NOTICE](NOTICE) for the attribution notices. This project is not affiliated with, sponsored by, or endorsed by JetBrains.
 
 Read more:
 - [MCP Steroid Is Now Open Source](https://jonnyzzz.com/blog/2026/04/07/mcp-steroid-open-source/) — announcement and project history
@@ -284,7 +284,7 @@ who have helped make MCP Steroid better.
 
 ## License
 
-MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE), based on [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). It depends on the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community) (Apache License 2.0): the plugin is built against its APIs, and devrig can download IntelliJ IDEA and PyCharm builds from its releases. Release binaries (the plugin, the devrig zip and the npm package) are distributed under the [EULA](EULA) and carry the same [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
+MCP Steroid is open-source software licensed under the [Apache License 2.0](LICENSE). It is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). It depends on the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community) (Apache License 2.0), and the plugin is built against its APIs. devrig can download IDEs at run time: IntelliJ IDEA and PyCharm builds published as releases of JetBrains/intellij-community, and other JetBrains IDEs and Android Studio from their vendors, under their vendors' licenses. Release binaries (the plugin, the devrig zip and the npm package) are distributed under the [EULA](EULA) and carry the same [NOTICE](NOTICE) and [LICENSE](LICENSE) files.
 
 ---
 

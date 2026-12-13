@@ -820,7 +820,7 @@ private class BackendProvisionCommand(
  * which ships in the devrig distribution.
  */
 val DEVRIG_UPSTREAM_NOTICE: List<String> = listOf(
-    "Based on MCP Steroid from https://github.com/JetBrains/mcp-steroid (Apache License 2.0); see the NOTICE file.",
+    "A fork of https://github.com/JetBrains/mcp-steroid (Apache License 2.0); see the NOTICE file.",
     "Not affiliated with, sponsored by, or endorsed by JetBrains.",
 )
 

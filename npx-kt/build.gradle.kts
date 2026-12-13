@@ -268,7 +268,7 @@ distributions {
                 from(rootProject.layout.projectDirectory.file("LICENSE"))
             }
 
-            // No JDK inside the zip: install.sh / install.ps1 install a Java 25 runtime next to devrig
+            // No JDK inside the zip: install.sh / install.ps1 install a Java runtime next to devrig
             // (see :installer-gen and licenses/README.md).
         }
     }

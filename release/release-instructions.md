@@ -543,7 +543,7 @@ The website template automatically renders an obsolete banner on older release p
 | `CONTRIBUTORS.md` | Contributor acknowledgements (update each release) |
 | `VERSION` | Current plugin version (`X.Y.Z`) |
 | `EULA` | End User License Agreement (uploaded to GitHub releases) |
-| `NOTICE` | Apache 2.0 attribution: based on JetBrains/mcp-steroid + third-party code (in plugin/devrig ZIPs, on GitHub releases and the website) |
+| `NOTICE` | Apache 2.0 attribution: fork of JetBrains/mcp-steroid + third-party code (in plugin/devrig ZIPs, on GitHub releases and the website) |
 | `LICENSE` | Apache 2.0 license text (in plugin/devrig ZIPs, on GitHub releases and the website) |
 | `npx-kt/build/distributions/devrig-<version>.0-r-<gitHash>.zip` | devrig CLI archive (`:npx-kt:distZip`); uploaded to GitHub releases |
 | `release/notes/<version>.md` | Release notes (used as GitHub release body) |

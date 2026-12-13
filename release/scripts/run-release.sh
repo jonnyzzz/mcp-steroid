@@ -414,7 +414,7 @@ if [[ "$RUN_PUBLISH" == "1" ]]; then
 
   # gh uses the source filename as the asset name — EULA, NOTICE and LICENSE are
   # uploaded as "EULA", "NOTICE" and "LICENSE" (NOTICE carries the attribution to the
-  # JetBrains/mcp-steroid repository this project is based on),
+  # JetBrains/mcp-steroid repository this project is a fork of),
   # the plugin zip as mcp-steroid-<version>-<hash>.zip, and the devrig CLI zip as
   # devrig-<version>-<hash>.zip.
   # Normalize again right before publish so a hand-edited or pre-existing
