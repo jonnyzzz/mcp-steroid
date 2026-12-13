@@ -38,6 +38,10 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
+# Both jobs only read the repository; keep the token minimal.
+permissions:
+  contents: read
+
 jobs:
   compile:
     name: compile
