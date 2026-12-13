@@ -100,11 +100,11 @@ class PluginRuntimeCompatibilityTest {
         session.mcpSteroid.mcpExecuteCode(
             code = """
                 val version = com.intellij.openapi.application.ApplicationInfo.getInstance().fullVersion
-                println("RUNTIME_COMPAT_OK: ${'$'}version")
+                printJson(mapOf("RUNTIME_COMPAT_OK" to version))
             """.trimIndent(),
             taskId = "runtime-compat",
             reason = "Runtime compatibility check",
         ).assertExitCode(0, "execute_code should succeed")
-            .assertOutputContains("RUNTIME_COMPAT_OK", message = "should print IDE version")
+            .assertOutputContains("\"RUNTIME_COMPAT_OK\"", message = "should print IDE version as JSON")
     }
 }

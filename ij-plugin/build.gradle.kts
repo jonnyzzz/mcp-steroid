@@ -189,6 +189,9 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 
+    // Package Jackson 2 for printJson instead of depending on an IDE-internal module.
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.9")
+
     implementation(project(":mcp-core"))
     // Ktor server + McpHttpTransport, transitively brings :mcp-core in
     implementation(project(":mcp-http"))
@@ -667,6 +670,9 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             //libraries
             "lib/config-1.4.5.jar",
             "lib/gson-2.10.1.jar",
+            "lib/jackson-annotations-2.21.jar",
+            "lib/jackson-core-2.21.9.jar",
+            "lib/jackson-databind-2.21.9.jar",
             "lib/jansi-2.4.2.jar",
 
             "lib/ktor-events-jvm-3.3.2.jar",

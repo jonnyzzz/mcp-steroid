@@ -14,3 +14,8 @@ notices describing the modifications made:
   (from platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java)
 - mcp-core/src/test/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorTest.kt
   (from platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java)
+
+The IntelliJ plugin bundles Jackson annotations, core, and databind,
+published by FasterXML under the Apache License, Version 2.0.
+https://github.com/FasterXML/jackson
+License and attribution files are retained in the dependency JARs.
