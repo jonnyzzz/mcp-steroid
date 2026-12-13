@@ -1,0 +1,50 @@
+name: Dependency Scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Generate the plugin and DevRig runtime SBOMs
+        run: |
+          ./gradlew --no-daemon :ij-plugin:cyclonedxDirectBom :npx-kt:cyclonedxDirectBom \
+            :ocr-tesseract:cyclonedxDirectBom :kotlin-cli:cyclonedxDirectBom
+      - name: Scan resolved JVM and locked npm dependencies
+        uses: google/osv-scanner-action/osv-scanner-action@0e457b42d0120153c352875e9b758b1e5c58c7e5 # v2.7.1
+        with:
+          scan-args: |
+            --lockfile=ij-plugin/build/reports/cyclonedx-direct/bom.json
+            --lockfile=npx-kt/build/reports/cyclonedx-direct/bom.json
+            --lockfile=ocr-tesseract/build/reports/cyclonedx-direct/bom.json
+            --lockfile=kotlin-cli/build/reports/cyclonedx-direct/bom.json
+            --lockfile=npx/package-lock.json
+            --format=json
+            --output-file=dependency-scan.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: dependency-scan
+          path: |
+            ij-plugin/build/reports/cyclonedx-direct/bom.json
+            npx-kt/build/reports/cyclonedx-direct/bom.json
+            ocr-tesseract/build/reports/cyclonedx-direct/bom.json
+            kotlin-cli/build/reports/cyclonedx-direct/bom.json
+            dependency-scan.json
+          if-no-files-found: error

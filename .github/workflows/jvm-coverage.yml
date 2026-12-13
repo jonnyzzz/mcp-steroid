@@ -1,0 +1,53 @@
+name: JVM Coverage
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Run JVM tests and generate JaCoCo reports
+        run: |
+          ./gradlew --no-daemon :ij-plugin:jacocoTestReport :mcp-core:jacocoTestReport :mcp-http:jacocoTestReport
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          for module in ('ij-plugin', 'mcp-core', 'mcp-http'):
+              report = ET.parse(f'{module}/build/reports/jacoco/test/jacocoTestReport.xml')
+              lines = report.find("./counter[@type='LINE']")
+              if lines is None or int(lines.get('covered', '0')) == 0:
+                  raise SystemExit(f'No measured line coverage for {module}')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jvm-coverage
+          path: |
+            ij-plugin/build/reports/jacoco/test/
+            mcp-core/build/reports/jacoco/test/
+            mcp-http/build/reports/jacoco/test/
+          if-no-files-found: error
+      - name: Publish coverage from upstream main
+        if: ${{ github.repository == 'JetBrains/mcp-steroid' && github.event_name == 'push' && env.CODECOV_TOKEN != '' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          flags: jvm
+          disable_search: true
+          fail_ci_if_error: true
+          files: ij-plugin/build/reports/jacoco/test/jacocoTestReport.xml,mcp-core/build/reports/jacoco/test/jacocoTestReport.xml,mcp-http/build/reports/jacoco/test/jacocoTestReport.xml

@@ -1,11 +1,16 @@
 @file:Suppress("HasPlatformType")
 
+import org.cyclonedx.gradle.CyclonedxDirectTask
+import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
     id("de.undercouch.download") version "5.7.0" apply false
     id("org.jetbrains.intellij.platform") version "2.20.1" apply false
     id("com.github.node-gradle.node") version "7.1.0" apply false
     kotlin("jvm") version "2.3.20" apply false
     kotlin("plugin.serialization") version "2.3.20" apply false
+    id("org.cyclonedx.bom") version "3.6.1" apply false
 }
 
 group = "com.jonnyzzz.intellij"
@@ -159,6 +164,23 @@ allprojects {
         // simply not inherited there.
         systemProperty("java.awt.headless", "true")
         maxHeapSize = "4g"
+    }
+}
+
+configure(listOf(project(":ij-plugin"), project(":mcp-core"), project(":mcp-http"))) {
+    apply(plugin = "jacoco")
+    extensions.configure<JacocoPluginExtension> { toolVersion = "0.8.16" }
+    tasks.withType<JacocoReport>().configureEach {
+        dependsOn(tasks.named("test"))
+        reports.xml.required.set(true)
+    }
+}
+
+configure(listOf(project(":ij-plugin"), project(":npx-kt"), project(":ocr-tesseract"), project(":kotlin-cli"))) {
+    apply(plugin = "org.cyclonedx.bom")
+    tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
+        includeConfigs.set(listOf(if (project.name == "kotlin-cli") "kotlinBuildToolsImplClasspath" else "runtimeClasspath"))
+        failOnUnresolvedDependencies.set(true)
     }
 }
 
