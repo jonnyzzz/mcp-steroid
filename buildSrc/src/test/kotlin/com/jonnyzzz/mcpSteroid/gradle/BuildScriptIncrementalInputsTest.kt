@@ -1,5 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
-// Modified by the fork maintainers in 2026: retire the :npx launcher.
+// Modified by the fork maintainers in 2026: retire the :npx launcher; require that the buildSrc tests which read the working tree always run.
 package com.jonnyzzz.mcpSteroid.gradle
 
 import java.io.File
@@ -15,6 +15,9 @@ import kotlin.test.fail
  *    because the onlyIf predicate keys on file name, not the version URL.
  *  - the retired `:npx` TypeScript launcher (an npm package devrig never shipped
  *    through) comes back as a module or as a dependency of the release build.
+ *  - the buildSrc test tasks read the whole working tree and the Git history, which Gradle does
+ *    not track as inputs: without doNotTrackState a second run is UP-TO-DATE or FROM-CACHE and
+ *    misses a removed change notice.
  */
 class BuildScriptIncrementalInputsTest {
 
@@ -55,6 +58,19 @@ class BuildScriptIncrementalInputsTest {
             offenders.isEmpty(),
             "Build scripts reference the retired :npx npm package:\n" + offenders.joinToString("\n")
         )
+    }
+
+    @Test
+    fun `buildSrc test tasks that read the working tree always run and are never cached`() {
+        val script = readScript("buildSrc/build.gradle.kts")
+        listOf("tasks.test", "upstreamHistoryTest").forEach { task ->
+            assertScriptContains(
+                script,
+                Regex("""${Regex.escape(task)}[^\n]*\{[^}]*doNotTrackState\("""),
+                "$task in buildSrc/build.gradle.kts must call doNotTrackState(...): its tests read the repository " +
+                    "working tree (every tracked file, NOTICE, the manifest) and Git history, which are not task inputs."
+            )
+        }
     }
 
     @Test
