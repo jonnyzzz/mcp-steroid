@@ -9,6 +9,8 @@ import com.jonnyzzz.mcpSteroid.integration.infra.create
 import com.jonnyzzz.mcpSteroid.testHelper.process.assertExitCode
 import com.jonnyzzz.mcpSteroid.testHelper.runWithCloseableStack
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -44,6 +46,15 @@ class PluginRuntimeCompatibilityTest {
     fun `runtime compat idea 261`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "2026.1"),
+            dockerFileBase = "ide-agent",
+        )
+
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on IntelliJ IDEA 2026.2.5")
+    fun `runtime compat idea 262`() =
+        verifyRuntimeCompat(
+            distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "262.12573.28"),
             dockerFileBase = "ide-agent",
         )
 
@@ -113,9 +124,13 @@ class PluginRuntimeCompatibilityTest {
         // 3. execute_code — compilation + execution works
         val result = session.mcpSteroid.mcpExecuteCode(
             code = """
+                val ideVersion = com.intellij.openapi.application.ApplicationInfo.getInstance().fullVersion
                 printJson(mapOf(
-                    "message" to "Привет 😊",
-                    "nested" to mapOf("items" to listOf(42, true, null)),
+                    "ideVersion" to ideVersion,
+                    "payload" to mapOf(
+                        "message" to "Привет 😊",
+                        "nested" to mapOf("items" to listOf(42, true, null)),
+                    ),
                 ))
             """.trimIndent(),
             taskId = "runtime-compat",
@@ -124,7 +139,9 @@ class PluginRuntimeCompatibilityTest {
 
         Assertions.assertTrue(result.stdout.startsWith("execution_id: "), "Missing execution ID")
         val expected = Json.parseToJsonElement("""{"message":"Привет 😊","nested":{"items":[42,true,null]}}""")
-        val actual = Json.parseToJsonElement(result.stdout.substringAfter('\n').trim())
-        Assertions.assertEquals(expected, actual, "Packaged plugin should preserve JSON values and types")
+        val actual = Json.parseToJsonElement(result.stdout.substringAfter('\n').trim()).jsonObject
+        val ideVersion = actual["ideVersion"] as? JsonPrimitive
+        Assertions.assertTrue(ideVersion?.isString == true && ideVersion.content.isNotBlank(), "Script should read the host IDE version")
+        Assertions.assertEquals(expected, actual["payload"], "Packaged plugin should preserve JSON values and types")
     }
 }
