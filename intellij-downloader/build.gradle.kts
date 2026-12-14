@@ -19,7 +19,7 @@ buildscript {
         // 7-zip.org tar.xz archives at build time. Gradle's built-in `resources.{gzip,bzip2}`
         // helpers don't include xz, so we do the decoding ourselves.
         classpath("org.apache.commons:commons-compress:1.28.0")
-        classpath("org.tukaani:xz:1.10")
+        classpath("org.tukaani:xz:1.13")
     }
 }
 
@@ -65,12 +65,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinxSerialization")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinxCoroutines")
     implementation("org.apache.commons:commons-compress:1.28.0")
-    implementation("org.slf4j:slf4j-api:2.0.17")
+    implementation("org.slf4j:slf4j-api:2.0.20")
     // Runtime xz support for IdeUnpacker fallback paths that might handle .tar.xz directly.
-    implementation("org.tukaani:xz:1.10")
+    implementation("org.tukaani:xz:1.13")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("ch.qos.logback:logback-classic:1.5.32")
+    testImplementation("ch.qos.logback:logback-classic:1.6.8")
 }
 
 tasks.test {

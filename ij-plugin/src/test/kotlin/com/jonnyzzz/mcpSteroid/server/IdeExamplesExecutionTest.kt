@@ -8,8 +8,11 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VfsUtil
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiJavaFile
+import com.intellij.psi.PsiManager
+import com.intellij.psi.PsiMethod
 import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -257,14 +260,16 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
         val extractSourceText = """
             package sample.extract;
 
-            public class ExtractSource {
+            public class ExtractSource<T> {
                 public String work(String input) {
                     return "Hello " + input;
                 }
+                public T echo(T value) { return value; }
+                public static String helper(String input) { return input; }
             }
         """.trimIndent()
         extractSourcePath = writeSampleFile("src/sample/extract/ExtractSource.java", extractSourceText)
-        extractTargetDirPath = createTargetDir("src/sample/extract")
+        extractTargetDirPath = createTargetDir("src/sample/extract/api")
 
         val moveClassText = """
             package sample.moveclass;
@@ -645,6 +650,7 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
         }
         assertTrue(!oldExists)
         assertTrue(newFileText.contains("package sample.moved"))
+        assertTrue("Move File should preserve the original method body", newFileText.contains("return \"move\";"))
     }
 
     fun testSafeDeleteExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
@@ -664,7 +670,29 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
             val document = FileDocumentManager.getInstance().getDocument(vf) ?: return@readAction ""
             document.text
         }
+        assertTrue("Safe Delete must preserve the neighboring method", updatedText.contains("void keep()"))
         assertTrue(!updatedText.contains("unused("))
+    }
+
+    fun testSafeDeleteDryRunLeavesSourceUnchanged(): Unit = timeoutRunBlocking(60.seconds) {
+        suspend fun sourceText(): String = readAction {
+            val file = checkNotNull(LocalFileSystem.getInstance().findFileByPath(safeDeletePath))
+            checkNotNull(FileDocumentManager.getInstance().getDocument(file)).text
+        }
+
+        val before = sourceText()
+        val raw = index.safeDeleteMd.ktBlock000.readPrompt()
+        val code = configureExample(
+            raw,
+            filePath = safeDeletePath,
+            line = safeDeletePosition.line,
+            column = safeDeletePosition.column,
+            dryRun = true,
+        )
+
+        val result = executeExample("safe-delete-dry-run", code)
+        assertExampleResult(result, "Safe delete prepared for: unused")
+        assertEquals("Dry run must preserve the source text", before, sourceText())
     }
 
     fun testOptimizeImportsExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
@@ -721,14 +749,17 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
             dryRun = false
         )
 
+        val before = documentText(inspectionSamplePath)
+        assertTrue(before, "return (String) null;" in before)
+        val preview = executeExample("inspect-and-fix-preview", configureExample(code, dryRun = true))
+        assertExampleResult(preview, "Quick fix available")
+        assertEquals(before, documentText(inspectionSamplePath))
+
         val result = executeExample("inspect-and-fix", code)
         assertExampleResult(result, "Applied quick fix")
-        val updatedText = readAction {
-            val vf = LocalFileSystem.getInstance().findFileByPath(inspectionSamplePath) ?: return@readAction ""
-            val document = FileDocumentManager.getInstance().getDocument(vf) ?: return@readAction ""
-            document.text
-        }
-        assertTrue(!updatedText.contains("(String)"))
+        val after = documentText(inspectionSamplePath)
+        assertFalse(after, "(String)" in after)
+        assertTrue(after, Regex("""public Object redundantCast\(\)\s*\{\s*return null;\s*}""").containsMatchIn(after))
     }
 
     fun testHierarchySearchExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
@@ -825,46 +856,106 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
         assertTrue(childBText.contains("moveDown"))
     }
 
-    fun testExtractInterfaceExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
-        val raw = index.extractInterfaceMd.ktBlock000.readPrompt()
-        val code = configureExample(
-            raw,
-            sourceClassFqn = "sample.extract.ExtractSource",
-            interfaceName = "ExtractedApi",
-            targetDirPath = extractTargetDirPath,
-            memberName = "work",
-            dryRun = false
-        )
+    private suspend fun documentText(path: String) =
+        readAction {
+            val file = checkNotNull(LocalFileSystem.getInstance().findFileByPath(path)) { path }
+            checkNotNull(FileDocumentManager.getInstance().getDocument(file)).text
+        }
 
-        val result = executeExample("extract-interface", code)
-        assertExampleResult(result, "Extracted interface")
-        val interfacePath = Paths.get(extractTargetDirPath, "ExtractedApi.java").toString()
-        val interfaceText = readAction {
-            val vf = LocalFileSystem.getInstance().refreshAndFindFileByPath(interfacePath)
-            val found = if (vf != null) vf else run {
-                var candidate: VirtualFile? = null
-                val root = project.basePath?.let { LocalFileSystem.getInstance().findFileByPath(it) }
-                if (root != null) {
-                    VfsUtilCore.iterateChildrenRecursively(root, null) { file ->
-                        if (!file.isDirectory && file.name == "ExtractedApi.java") {
-                            candidate = file
-                            return@iterateChildrenRecursively false
-                        }
-                        true
-                    }
-                }
-                candidate
-            }
-            found?.let { VfsUtil.loadText(it) } ?: ""
-        }
-        val sourceText = readAction {
-            val vf = LocalFileSystem.getInstance().findFileByPath(extractSourcePath) ?: return@readAction ""
-            val document = FileDocumentManager.getInstance().getDocument(vf) ?: return@readAction ""
-            document.text
-        }
-        assertTrue(interfaceText.contains("interface ExtractedApi"))
-        assertTrue(sourceText.contains("implements ExtractedApi"))
+    private fun extractCode(
+        method: String,
+        name: String = "ExtractedApi",
+    ) = configureExample(
+        index.extractInterfaceMd.ktBlock000.readPrompt(),
+        sourceClassFqn = "sample.extract.ExtractSource",
+        interfaceName = name,
+        targetDirPath = extractTargetDirPath,
+        memberName = method,
+        dryRun = false,
+    )
+
+    // Read current PSI even if the refactoring has not saved the new interface to disk yet.
+    private fun javaClassAt(path: String): PsiClass {
+        val file = checkNotNull(LocalFileSystem.getInstance().findFileByPath(path)) { path }
+        val javaFile = PsiManager.getInstance(project).findFile(file) as PsiJavaFile
+        return javaFile.classes.single()
     }
+
+    private fun assertSignature(
+        method: PsiMethod,
+        type: String,
+    ) {
+        val parameter = method.parameterList.parameters.single()
+        assertEquals(type, method.returnType?.presentableText)
+        assertEquals(type, parameter.type.presentableText)
+    }
+
+    fun testExtractInterfaceExampleExecutes(): Unit =
+        timeoutRunBlocking(60.seconds) {
+            val code = extractCode("work")
+            val interfacePath = "$extractTargetDirPath/ExtractedApi.java"
+            val before = documentText(extractSourcePath)
+            val preview = executeExample("extract-interface-preview", configureExample(code, dryRun = true))
+            assertExampleResult(preview, "Prepared to extract interface ExtractedApi")
+            readAction { assertNull(LocalFileSystem.getInstance().findFileByPath(interfacePath)) }
+            assertEquals(before, documentText(extractSourcePath))
+
+            val result = executeExample("extract-interface", code)
+            assertExampleResult(result, "Extracted interface: ExtractedApi")
+            readAction {
+                val api = javaClassAt(interfacePath)
+                val source = javaClassAt(extractSourcePath)
+                assertTrue(api.isInterface)
+                assertEquals("sample.extract.api.ExtractedApi", api.qualifiedName)
+                assertEquals("sample.extract.ExtractSource", source.qualifiedName)
+                assertTrue(source.isInheritor(api, false))
+                val work = source.findMethodsByName("work", false).single()
+                assertSignature(work, "String")
+                assertSignature(api.findMethodsByName("work", false).single(), "String")
+                val body = checkNotNull(work.body)
+                assertEquals("return \"Hello \" + input;", body.statements.single().text)
+            }
+        }
+
+    fun testExtractInterfaceRejectsConflictsAndStaticMethodsWithoutWriting(): Unit =
+        timeoutRunBlocking(60.seconds) {
+            val before = documentText(extractSourcePath)
+            val existing = "package sample.extract.api; public interface Existing { void keep(); }"
+            val file = writeSampleFile("src/sample/extract/api/Existing.java", existing)
+            val conflict = executeExample("extract-conflict", extractCode("work", "Existing"))
+            assertExampleResult(conflict, "Target file already exists: Existing.java")
+            assertEquals(existing, documentText(file))
+            assertEquals(before, documentText(extractSourcePath))
+
+            val invalid = executeExample("extract-static", extractCode("helper", "StaticApi"))
+            assertExampleResult(invalid, "Expected a public instance method")
+            val target = "$extractTargetDirPath/StaticApi.java"
+            readAction { assertNull(LocalFileSystem.getInstance().findFileByPath(target)) }
+            assertEquals(before, documentText(extractSourcePath))
+        }
+
+    fun testExtractInterfaceKeepsAbstractDeclarationUntouched(): Unit =
+        timeoutRunBlocking(60.seconds) {
+            val text = "package sample.extract; public abstract class Base { public abstract void run(); }"
+            val file = writeSampleFile("src/sample/extract/Base.java", text)
+            val code = configureExample(extractCode("run", "Runner"), sourceClassFqn = "sample.extract.Base")
+            assertExampleResult(executeExample("extract-abstract", code), "Expected a public instance method")
+            val target = "$extractTargetDirPath/Runner.java"
+            readAction { assertNull(LocalFileSystem.getInstance().findFileByPath(target)) }
+            assertEquals(text, documentText(file))
+        }
+
+    fun testExtractInterfacePreservesTypeParameters(): Unit =
+        timeoutRunBlocking(60.seconds) {
+            val result = executeExample("extract-generic", extractCode("echo", "Echo"))
+            assertExampleResult(result, "Extracted interface: Echo")
+            readAction {
+                val api = javaClassAt("$extractTargetDirPath/Echo.java")
+                assertTrue(api.isInterface)
+                assertEquals("T", api.typeParameters.single().name)
+                assertSignature(api.findMethodsByName("echo", false).single(), "T")
+            }
+        }
 
     fun testMoveClassExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
         val raw = index.moveClassMd.ktBlock000.readPrompt()

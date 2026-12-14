@@ -164,7 +164,7 @@ The wrap is required on EVERY new script — the IDE forgets the previous script
 | Touch `ChangeListManager.allChanges` / VCS model | `readAction { }` |
 | Write to a VFS file (`VfsUtil.saveText`, `vf.setBinaryContent`) | `writeAction { }` |
 | Invoke a refactoring processor's `.run()` (Rename / Move / SafeDelete / Inline / ChangeSignature / Extract*) | `writeIntentReadAction { }` — NOT `writeAction`; the processor manages its own actions internally, and `writeAction` deadlocks |
-| Commit pending document edits to PSI | `writeAction { PsiDocumentManager.getInstance(project).commitAllDocuments() }` (usually as the line *after* the refactor) |
+| Commit pending document edits to PSI | `writeIntentReadAction { PsiDocumentManager.getInstance(project).commitAllDocuments() }` (or commit just after the processor inside the same block) |
 | Use a `CommandProcessor.executeCommand { … }` block (undo-grouping) | put the command inside the appropriate read/write action — `executeCommand` itself is *not* an action |
 
 A correctly-wrapped call produces the right result on the first try. An incorrectly-wrapped call throws `Read access is allowed from inside read-action only` or hangs indefinitely — both waste a retry turn.

@@ -3,6 +3,7 @@ package com.jonnyzzz.mcpSteroid.filter
 
 import kotlinx.serialization.json.*
 import java.io.BufferedWriter
+import java.util.Locale
 
 /**
  * Filter for Claude's stream-json NDJSON output.
@@ -234,13 +235,13 @@ class ClaudeOutputFilter : AbstractOutputFilter() {
         val parts = mutableListOf<String>()
 
         if (cost > 0) {
-            parts.add("cost=${'$'}%.4f".format(cost))
+            parts.add("cost=${'$'}%.4f".format(Locale.US, cost))
         }
         if (totalCost > 0 && totalCost != cost) {
-            parts.add("total=${'$'}%.4f".format(totalCost))
+            parts.add("total=${'$'}%.4f".format(Locale.US, totalCost))
         }
         if (durSeconds > 0) {
-            parts.add("time=%.1fs".format(durSeconds))
+            parts.add("time=%.1fs".format(Locale.US, durSeconds))
         }
         if (turns > 0) {
             parts.add("turns=$turns")

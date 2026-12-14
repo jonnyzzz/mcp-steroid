@@ -50,13 +50,23 @@ object McpSteroidIdeTargets {
      * deterministic Gradle task naming; the matrix-shape test
      * (`McpSteroidIdeTargetsTest`) enforces the per-major contract.
      *
-     * 262 uses the named EAP tag explicitly so a future 263 EAP cut surfaces
-     * as a missing-major test failure, not a silent slide.
+     * Keep 262 on its per-major EAP tag. Pin 263 to the verified IDEA release.
      */
     val verifierTargets: List<IdeTarget> = listOf(
         IdeTarget(major = "261", version = "2026.1"),
         IdeTarget(major = "262", version = "262-EAP-SNAPSHOT"),
+        IdeTarget(major = "263", version = "263.8311.190"),
     )
+
+    // The same 2026.3.1 release has different full build numbers for IDEA and PyCharm.
+    fun verifierTargetsFor(product: IdeProduct): List<IdeTarget> =
+        verifierTargets.map { target ->
+            if (product == IdeProduct.PyCharm && target.major == "263") {
+                target.copy(version = "263.8311.194")
+            } else {
+                target
+            }
+        }
 
     /** All IDE entries the build cares about, deduplicated. */
     val allTargets: List<IdeTarget> get() = (listOf(buildTarget) + verifierTargets).distinct()

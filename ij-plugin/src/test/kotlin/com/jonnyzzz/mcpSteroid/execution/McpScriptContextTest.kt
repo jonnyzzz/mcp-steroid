@@ -1,17 +1,23 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
 package com.jonnyzzz.mcpSteroid.execution
 
+import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.common.timeoutRunBlocking
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jonnyzzz.mcpSteroid.TestResultBuilder
 import com.jonnyzzz.mcpSteroid.storage.ExecutionId
 import java.nio.file.Paths
-import kotlinx.serialization.json.buildJsonObject
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
 
 /**
  * Tests for McpScriptContext implementation.
@@ -85,6 +91,15 @@ class McpScriptContextTest : BasePlatformTestCase() {
         assertTrue(builder.messages[0].contains("42"))
     }
 
+    fun testPrintJsonPreservesNestedValuesEmptyBeansAndEpochMillis() {
+        val (context, builder) = createContext()
+        context.printJson(mapOf("Москва" to listOf(42, true, null, Any(), java.util.Date(123))))
+
+        val output = builder.messages.single()
+        assertTrue("Expected pretty-printed JSON", '\n' in output)
+        assertEquals(Json.parseToJsonElement("""{"Москва":[42,true,null,{},123]}"""), Json.parseToJsonElement(output))
+    }
+
     fun testPrintJsonWithNull() {
         val (context, builder) = createContext()
 
@@ -92,6 +107,33 @@ class McpScriptContextTest : BasePlatformTestCase() {
 
         assertEquals(1, builder.messages.size)
         assertEquals("null", builder.messages[0])
+    }
+
+    fun testPrintJsonWritesPreformattedJsonWithoutQuotingIt() {
+        val (context, builder) = createContext()
+        val document = """{"city":"Москва","flags":[true,null]}"""
+
+        context.printJson(document)
+
+        assertEquals(listOf(document), builder.messages)
+    }
+
+    fun testPrintJsonReportsSerializationFailureAndStillWritesNextValue() {
+        val (context, builder) = createContext()
+
+        context.printJson(UnserializableJsonValue())
+        context.printJson(true)
+
+        assertEquals(2, builder.messages.size)
+        val diagnostic = builder.messages.first()
+        assertTrue(diagnostic, diagnostic.startsWith("Failed to serialize to JSON:"))
+        assertTrue(diagnostic, diagnostic.contains("broken JSON getter"))
+        assertEquals("true", builder.messages.last())
+    }
+
+    private class UnserializableJsonValue {
+        val value: String
+            get() = error("broken JSON getter")
     }
 
     fun testPrintException() {
@@ -144,6 +186,38 @@ class McpScriptContextTest : BasePlatformTestCase() {
 
         assertTrue("Should be disposed after dispose()", context.isDisposed)
     }
+
+    fun testHighlightingWithoutEditorReturnsFalse(): Unit =
+        timeoutRunBlocking(30.seconds) {
+            val (context, _) = createContext()
+            val file = myFixture.addFileToProject("closed.txt", "text").virtualFile
+            assertFalse(context.waitForEditorHighlighting(file))
+        }
+
+    fun testHighlightingCompletesForAnalyzedEditor(): Unit =
+        timeoutRunBlocking(30.seconds) {
+            val (context, _) = createContext()
+            val file = myFixture.configureByText("Ready.java", "class Ready {}").virtualFile
+            myFixture.doHighlighting()
+            assertFalse(context.waitForEditorHighlighting(file, kotlin.time.Duration.ZERO))
+            assertTrue(context.waitForEditorHighlighting(file, 5.seconds))
+        }
+
+    fun testDisposalWhileHighlightingIsIncompleteReturnsFalse(): Unit =
+        timeoutRunBlocking(30.seconds) {
+            val (context, _) = createContext()
+            val file = myFixture.configureByText("Pending.java", "class Pending {}").virtualFile
+            withContext(Dispatchers.EDT) {
+                // Run on the same dispatcher until the first incomplete poll suspends at delay.
+                val pending =
+                    async(start = CoroutineStart.UNDISPATCHED) {
+                        context.waitForEditorHighlighting(file, 5.seconds)
+                    }
+                assertTrue("Highlighting must still be pending", pending.isActive)
+                Disposer.dispose(context.disposable)
+                assertFalse(pending.await())
+            }
+        }
 
     fun testFindProjectFilesByGlob(): Unit = timeoutRunBlocking(30.seconds) {
         val (context, _) = createContext()

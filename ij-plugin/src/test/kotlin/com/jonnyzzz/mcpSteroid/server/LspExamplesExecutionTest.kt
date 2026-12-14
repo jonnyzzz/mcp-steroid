@@ -240,6 +240,7 @@ class LspExamplesExecutionTest : BasePlatformTestCase() {
             document.text
         }
         assertTrue("Rename should update class declaration", updatedText.contains("class GreeterRenamed"))
+        assertTrue("Rename should update the constructor call", updatedText.contains("GreeterRenamed(\"World\")"))
     }
 
     fun testFormattingExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {

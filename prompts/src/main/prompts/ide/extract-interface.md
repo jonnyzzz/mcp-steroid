@@ -1,10 +1,11 @@
 IDE: Extract Interface
 
-This example extracts an interface from a class,
+Extract a public instance method with a body into a new interface while keeping the implementation in the source class.
 
 ```kotlin[IU]
 import com.intellij.psi.search.GlobalSearchScope
-import com.intellij.refactoring.extractInterface.ExtractInterfaceProcessor
+import com.intellij.refactoring.extractSuperclass.ExtractSuperClassUtil
+import com.intellij.refactoring.memberPullUp.PullUpProcessor
 import com.intellij.refactoring.util.DocCommentPolicy
 import com.intellij.refactoring.util.classMembers.MemberInfo
 
@@ -15,6 +16,9 @@ val targetDirPath = "/path/to/target/dir" // TODO: Set target directory
 val memberName = "methodToExtract"  // TODO: Set member name
 val dryRun = true
 
+
+fun PsiMethod.canExtract() =
+    body != null && !isConstructor && hasModifierProperty(PsiModifier.PUBLIC) && !hasModifierProperty(PsiModifier.STATIC)
 
 data class ExtractPlan(
     val summary: String,
@@ -30,6 +34,7 @@ val (summary, plan) = readAction {
         ?: return@readAction "Source class not found: $sourceClassFqn" to null
     val member = sourceClass.findMethodsByName(memberName, false).firstOrNull()
         ?: return@readAction "Method not found: $memberName in $sourceClassFqn" to null
+    if (!member.canExtract()) return@readAction "Expected a public instance method with a body: $memberName" to null
     val targetDirVf = findFile(targetDirPath)
         ?: return@readAction "Target directory not found: $targetDirPath" to null
     val targetDir = PsiManager.getInstance(project).findDirectory(targetDirVf)
@@ -69,59 +74,30 @@ writeIntentReadAction {
         println("Method not found: ${plan.memberName} in ${plan.sourceFqn}")
         return@writeIntentReadAction
     }
-    val info = MemberInfo(member)
-    info.isChecked = true
-    val processor = ExtractInterfaceProcessor(
-        project,
-        false,
-        targetDir,
-        plan.interfaceName,
-        sourceClass,
-        arrayOf(info),
-        DocCommentPolicy(DocCommentPolicy.COPY)
-    )
-    processor.run()
-    PsiDocumentManager.getInstance(project).commitAllDocuments()
+    if (!member.canExtract()) {
+        println("Expected a public instance method with a body: ${plan.memberName}")
+        return@writeIntentReadAction
+    }
+    val fileName = "${plan.interfaceName}.java"
+    if (targetDir.findFile(fileName) != null) {
+        println("Target file already exists: $fileName")
+        return@writeIntentReadAction
+    }
+    // ExtractInterfaceProcessor.run() renames the source and gives the interface its old name.
+    // Use the same pull-up operation as IDEA's direct extraction to keep the original class.
+    val members = arrayOf(MemberInfo(member).apply { isToAbstract = true })
+    WriteCommandAction.runWriteCommandAction(project) {
+        val references = checkNotNull(if (sourceClass.isInterface) sourceClass.extendsList else sourceClass.implementsList)
+        val api = JavaDirectoryService.getInstance().createInterface(targetDir, plan.interfaceName)
+        references.add(ExtractSuperClassUtil.createExtendingReference(api, sourceClass, members))
+        PullUpProcessor(sourceClass, api, members, DocCommentPolicy(DocCommentPolicy.COPY)).moveMembersToBase()
+        PsiDocumentManager.getInstance(project).commitAllDocuments()
+        check(sourceClass.isInheritor(api, false) && member.findSuperMethods().any { it.containingClass == api }) {
+            "Interface extraction did not complete: ${plan.interfaceName}"
+        }
+    }
+    println("Extracted interface: ${plan.interfaceName}")
 }
-
-WriteCommandAction.runWriteCommandAction(project) {
-    val scope = GlobalSearchScope.projectScope(project)
-    val sourceClass = JavaPsiFacade.getInstance(project).findClass(plan.sourceFqn, scope) ?: return@runWriteCommandAction
-    val targetDirVf = findFile(plan.targetDirPath) ?: return@runWriteCommandAction
-    val targetDir = PsiManager.getInstance(project).findDirectory(targetDirVf) ?: return@runWriteCommandAction
-    val interfaceFile = targetDir.findFile("${plan.interfaceName}.java")
-    val packageName = JavaDirectoryService.getInstance().getPackage(targetDir)?.qualifiedName
-    val interfaceText = buildString {
-        if (!packageName.isNullOrBlank()) {
-            append("package ").append(packageName).append(";\n\n")
-        }
-        append("public interface ").append(plan.interfaceName).append(" {\n}\n")
-    }
-    val interfaceClass = if (interfaceFile == null) {
-        val created = JavaDirectoryService.getInstance().createInterface(targetDir, plan.interfaceName)
-        created
-    } else {
-        val javaFile = interfaceFile as? com.intellij.psi.PsiJavaFile
-        val existingText = interfaceFile.virtualFile?.let { String(it.contentsToByteArray(), it.charset) }.orEmpty()
-        if (!existingText.contains("interface ${plan.interfaceName}")) {
-            interfaceFile.virtualFile?.let { VfsUtil.saveText(it, interfaceText) }
-        }
-        javaFile?.classes?.firstOrNull()
-    }
-    val referenceList = sourceClass.implementsList ?: sourceClass.extendsList
-    if (referenceList != null && referenceList.referenceElements.none { it.referenceName == plan.interfaceName }) {
-        val factory = JavaPsiFacade.getElementFactory(project)
-        val reference = if (interfaceClass != null) {
-            factory.createClassReferenceElement(interfaceClass)
-        } else {
-            factory.createReferenceFromText(plan.interfaceName, sourceClass)
-        }
-        referenceList.add(reference)
-    }
-    PsiDocumentManager.getInstance(project).commitAllDocuments()
-}
-
-println("Extracted interface: ${plan.interfaceName}")
 ```
 
 # See also

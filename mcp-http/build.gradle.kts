@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
-    implementation("org.slf4j:slf4j-api:2.0.13")
+    implementation("org.slf4j:slf4j-api:2.0.20")
 
     val kotlinxSerialization = providers.gradleProperty("mcp.kotlinx.serialization.version").get()
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinxSerialization")
@@ -23,7 +23,7 @@ dependencies {
     api(project(":mcp-core"))
 
     // Ktor server — the HTTP transport that speaks MCP Streamable HTTP
-    val ktorVersion = "3.3.2"
+    val ktorVersion = "3.4.3"
     api("io.ktor:ktor-server-core:$ktorVersion")
     api("io.ktor:ktor-server-cio:$ktorVersion")
     api("io.ktor:ktor-server-sse:$ktorVersion")
@@ -34,7 +34,7 @@ dependencies {
     testImplementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
     testImplementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
 
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

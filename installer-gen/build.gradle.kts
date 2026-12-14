@@ -13,18 +13,18 @@ dependencies {
     // JDK detection (the data model) + installer-script generation. NO project() dependencies on
     // purpose: the generator tasks compile only this module, never the rest of the build.
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
-    implementation("io.ktor:ktor-client-core:3.3.2")
-    implementation("io.ktor:ktor-client-cio:3.3.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    implementation("io.ktor:ktor-client-core:3.4.3")
+    implementation("io.ktor:ktor-client-cio:3.4.3")
     // BouncyCastle PGP: verify the detached OpenPGP signatures (Corretto .sig, Azul signature-binary).
     // Pin the latest (1.84) — past the 1.77/1.78-era CVEs (CVE-2024-29857/30171/30172/34447); bcpg pulls
     // bcprov-jdk18on transitively at the same version.
-    implementation("org.bouncycastle:bcpg-jdk18on:1.84")
+    implementation("org.bouncycastle:bcpg-jdk18on:1.87")
     // Apache Commons Compress: stream tar.gz / zip entries to locate each JDK's inner JAVA_HOME (bin/java).
-    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.apache.commons:commons-compress:1.28.0")
 
     testImplementation(kotlin("test"))
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // The installerIntegrationTest source set drives Docker via :test-helper (flows in via

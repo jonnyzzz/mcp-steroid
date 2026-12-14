@@ -228,7 +228,7 @@ interface McpScriptContext {
      *
      * @param file The virtual file to wait for analysis completion
      * @param timeout Maximum time to wait (default: 30 seconds)
-     * @return true if highlighting completed, false if timeout occurred
+     * @return true only after observed completion, false for no editor, timeout, or disposal while polling
      *
      * ```kotlin
      * val file = findProjectFile("src/Main.kt") ?: error("File not found")

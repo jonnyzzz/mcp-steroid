@@ -41,7 +41,7 @@ dependencies {
     implementation(project(":ai-agents"))
     implementation(project(":intellij-downloader"))
 
-    implementation(platform("org.junit:junit-bom:5.11.4"))
+    implementation(platform("org.junit:junit-bom:6.1.3"))
     implementation("org.junit.jupiter:junit-jupiter-api")
     // jdom2 is IntelliJ's own XML serialization library; infra code uses it to
     // generate the pre-start jdk.table.xml (mirrors IntelliJ's own approach).
@@ -52,7 +52,7 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    testImplementation("org.slf4j:slf4j-simple:2.0.17")
+    testImplementation("org.slf4j:slf4j-simple:2.0.20")
     // Pure-JVM (no IntelliJ platform) protocol/marker classes (PidMarker, Npx* bridge models,
     // McpSteroidServerInfo, DevrigEndpointInfo) used by DevrigFakeIdeBridgeIntegrationTest to forge a
     // fake IDE marker + the devrig↔IDE bridge wire format. The fake bridge itself uses the JDK's built-in

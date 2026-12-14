@@ -6,6 +6,7 @@ import com.jonnyzzz.mcpSteroid.ideDownloader.IdeTarget
 import java.util.concurrent.ConcurrentHashMap
 import com.jonnyzzz.mcpSteroid.ideDownloader.McpSteroidIdeTargets
 import com.jonnyzzz.mcpSteroid.ideDownloader.resolveAndUnpackLocally
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -189,6 +190,9 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 
+    // Package Jackson 3 for printJson instead of depending on an IDE-internal module.
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
+
     implementation(project(":mcp-core"))
     // Ktor server + McpHttpTransport, transitively brings :mcp-core in
     implementation(project(":mcp-http"))
@@ -218,7 +222,7 @@ dependencies {
     implementation(project(":devrig-common"))
 
     // PostHog analytics
-    implementation("com.posthog:posthog-server:2.3.0")
+    implementation("com.posthog:posthog-server:2.3.1")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
@@ -226,11 +230,11 @@ dependencies {
     testImplementation(project(":test-helper"))
 
     // https://mvnrepository.com/artifact/org.testcontainers/testcontainers-bom
-    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.2"))
+    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.5"))
     testImplementation("org.testcontainers:testcontainers")
 
     // Ktor client for MCP SSE transport tests
-    val ktorVersion = "3.3.2"
+    val ktorVersion = "3.4.3"
     testImplementation("io.ktor:ktor-client-core:$ktorVersion")
     testImplementation("io.ktor:ktor-client-cio:$ktorVersion")
     testImplementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
@@ -274,6 +278,10 @@ kotlin.sourceSets.main {
 
 tasks.withType<KotlinCompile>().configureEach {
     dependsOn(generateMetadata)
+
+    // Inline Ktor calls in both the plugin and its tests must match the packaged runtime.
+    val compileLibraries = project.files(libraries.from.toList())
+    libraries.setFrom(compileLibraries.filter { !it.name.startsWith("intellij.libraries.ktor.") })
 }
 
 intellijPlatform {
@@ -318,12 +326,8 @@ intellijPlatform {
             // Verifier IDEs go through `intellij-downloader` too. Each entry is
             // downloaded + unpacked into `build/local-ides/<P>-<build>-<os>-<arch>/`
             // (where <P> is IU for IDEA, PY for PyCharm) and fed to IPGP via
-            // `local(file)`. The per-major matrix lives in
-            // `McpSteroidIdeTargets.verifierTargets` so adding 263 EAP later is
-            // a single-place edit covered by `McpSteroidIdeTargetsTest`. The
-            // product axis follows `targetIdeProduct` so a PyCharm build
-            // verifies against PyCharm IDEs, not IDEA ones (audit #11).
-            McpSteroidIdeTargets.verifierTargets.forEach { target ->
+            // `local(file)`. Exact release build numbers are product-specific.
+            McpSteroidIdeTargets.verifierTargetsFor(verifierIdeProduct).forEach { target ->
                 local(ideRootProviderFor(target, verifierIdeProduct))
             }
         }
@@ -388,6 +392,12 @@ tasks {
     test {
         useJUnit()
 
+        extensions.configure<JacocoTaskExtension> {
+            // The IDE plugin classloader can define plugin classes without a code source location.
+            isIncludeNoLocationClasses = true
+            includes = listOf("com.jonnyzzz.mcpSteroid.*")
+        }
+
         // Explicitly restrict to the main 'test' source set. Without this, the
         // IntelliJ Platform plugin's TestIdeTask includes instrumented classes from
         // ALL test-like source sets (including 'integrationTest'), causing Docker CLI
@@ -427,7 +437,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
     val sourceSets = project.extensions.getByType<SourceSetContainer>()
     mainRuntimeClasspath.from(sourceSets.getByName("main").runtimeClasspath)
     mainRuntimeClasspath.from(configurations.getByName("intellijPlatformDependency"))
-    bundledKotlinVersion.set("2.4.20-RC-197")
+    bundledKotlinVersion.set("2.4.21")
     kotlinPluginVersion.set(providers.provider {
         plugins.getPlugin(org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper::class.java).pluginVersion
     })
@@ -442,7 +452,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
 // bundle. A LinkageError in the forked JVM fails the build at :check time
 // (wired below) and at :verifyPlugin time.
 //
-// One sub-task per verifierTargets entry, so 262 EAP is exercised alongside 261.
+// Run the probe separately for every verifier target.
 val verifyBundledKotlinxRuntimeTasks = McpSteroidIdeTargets.verifierTargets.map { target ->
     tasks.register("verifyBundledKotlinxRuntime${target.major}", VerifyBundledKotlinxRuntimeTask::class) {
         group = "verification"
@@ -612,18 +622,18 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val kotlincFiles = allFiles.filter { it.startsWith("kotlinc/") }.toSortedSet()
         val expectedKotlincFiles = sortedSetOf(
             "kotlinc/annotations-13.0.jar",
-            "kotlinc/kotlin-build-tools-api-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-build-tools-cri-impl-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-build-tools-impl-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-compiler-embeddable-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-build-tools-api-2.4.21.jar",
+            "kotlinc/kotlin-build-tools-cri-impl-2.4.21.jar",
+            "kotlinc/kotlin-build-tools-impl-2.4.21.jar",
+            "kotlinc/kotlin-compiler-embeddable-2.4.21.jar",
             // kotlin-daemon-embeddable stays even though the daemon flow is gone: BTA 2.4.20 RC
             // eagerly links daemon-common (CompileService.TargetPlatform) on every compile,
             // and it is a declared runtime dep of kotlin-compiler-embeddable. See :kotlin-cli.
-            "kotlinc/kotlin-daemon-embeddable-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-daemon-embeddable-2.4.21.jar",
             "kotlinc/kotlin-reflect-1.6.10.jar",
-            "kotlinc/kotlin-script-runtime-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-stdlib-2.4.20-RC-197.jar",
-            "kotlinc/kotlin-tooling-core-2.4.20-RC-197.jar",
+            "kotlinc/kotlin-script-runtime-2.4.21.jar",
+            "kotlinc/kotlin-stdlib-2.4.21.jar",
+            "kotlinc/kotlin-tooling-core-2.4.21.jar",
             "kotlinc/kotlinx-coroutines-core-jvm-1.8.0.jar",
         )
         if (kotlincFiles != expectedKotlincFiles) {
@@ -667,27 +677,30 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             //libraries
             "lib/config-1.4.5.jar",
             "lib/gson-2.10.1.jar",
+            "lib/jackson-annotations-2.23.jar",
+            "lib/jackson-core-3.3.1.jar",
+            "lib/jackson-databind-3.3.1.jar",
             "lib/jansi-2.4.2.jar",
 
-            "lib/ktor-events-jvm-3.3.2.jar",
-            "lib/ktor-http-cio-jvm-3.3.2.jar",
-            "lib/ktor-http-jvm-3.3.2.jar",
-            "lib/ktor-io-jvm-3.3.2.jar",
-            "lib/ktor-network-jvm-3.3.2.jar",
-            "lib/ktor-serialization-jvm-3.3.2.jar",
-            "lib/ktor-server-cio-jvm-3.3.2.jar",
-            "lib/ktor-server-core-jvm-3.3.2.jar",
-            "lib/ktor-server-sse-jvm-3.3.2.jar",
-            "lib/ktor-sse-jvm-3.3.2.jar",
-            "lib/ktor-utils-jvm-3.3.2.jar",
-            "lib/ktor-websockets-jvm-3.3.2.jar",
+            "lib/ktor-events-jvm-3.4.3.jar",
+            "lib/ktor-http-cio-jvm-3.4.3.jar",
+            "lib/ktor-http-jvm-3.4.3.jar",
+            "lib/ktor-io-jvm-3.4.3.jar",
+            "lib/ktor-network-jvm-3.4.3.jar",
+            "lib/ktor-serialization-jvm-3.4.3.jar",
+            "lib/ktor-server-cio-jvm-3.4.3.jar",
+            "lib/ktor-server-core-jvm-3.4.3.jar",
+            "lib/ktor-server-sse-jvm-3.4.3.jar",
+            "lib/ktor-sse-jvm-3.4.3.jar",
+            "lib/ktor-utils-jvm-3.4.3.jar",
+            "lib/ktor-websockets-jvm-3.4.3.jar",
 
-            "lib/okhttp-4.11.0.jar",
-            "lib/okio-jvm-3.2.0.jar",
-            "lib/posthog-6.4.0.jar",
-            "lib/posthog-server-2.3.0.jar",
+            "lib/okhttp-jvm-5.5.1.jar",
+            "lib/okio-jvm-3.18.2.jar",
+            "lib/posthog-6.6.2.jar",
+            "lib/posthog-server-2.3.1.jar",
 
-            "lib/kotlin-build-tools-api-2.4.20-RC-197.jar",
+            "lib/kotlin-build-tools-api-2.4.21.jar",
 
         ).toSortedSet()
 
