@@ -1,5 +1,6 @@
 package com.jonnyzzz.mcpSteroid.integration.tests
 
+import com.jonnyzzz.mcpSteroid.ideDownloader.McpSteroidIdeTargets
 import com.jonnyzzz.mcpSteroid.integration.infra.IdeChannel
 import com.jonnyzzz.mcpSteroid.integration.infra.IdeDistribution
 import com.jonnyzzz.mcpSteroid.integration.infra.IdeProduct
@@ -8,6 +9,7 @@ import com.jonnyzzz.mcpSteroid.integration.infra.IntelliJContainerOpts
 import com.jonnyzzz.mcpSteroid.integration.infra.create
 import com.jonnyzzz.mcpSteroid.testHelper.process.assertExitCode
 import com.jonnyzzz.mcpSteroid.testHelper.runWithCloseableStack
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -15,7 +17,6 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
-import java.util.concurrent.TimeUnit
 
 /**
  * Runtime compatibility: validates the production plugin (built against
@@ -55,6 +56,20 @@ class PluginRuntimeCompatibilityTest {
     fun `runtime compat idea 262`() =
         verifyRuntimeCompat(
             distribution = IdeDistribution.Latest(IdeProduct.IntelliJIdea, IdeChannel.STABLE, version = "262.12573.28"),
+            dockerFileBase = "ide-agent",
+        )
+
+    @Test
+    @Timeout(value = 15, unit = TimeUnit.MINUTES)
+    @DisplayName("Packaged plugin serializes JSON on IntelliJ IDEA 2026.3.1")
+    fun `runtime compat idea 263`() =
+        verifyRuntimeCompat(
+            distribution =
+                IdeDistribution.Latest(
+                    IdeProduct.IntelliJIdea,
+                    IdeChannel.STABLE,
+                    version = McpSteroidIdeTargets.verifierTargets.single { it.major == "263" }.version,
+                ),
             dockerFileBase = "ide-agent",
         )
 
@@ -101,14 +116,18 @@ class PluginRuntimeCompatibilityTest {
         )
 
     private fun verifyRuntimeCompat(
-        distribution: IdeDistribution,
+        distribution: IdeDistribution.Latest,
         dockerFileBase: String,
     ) = runWithCloseableStack { lifetime ->
-        val session = IntelliJContainer.create(lifetime,IntelliJContainerOpts(
-            dockerFileBase,
-            consoleTitle = "runtime-compat",
-            distribution = distribution,
-        ))
+        val session =
+            IntelliJContainer.create(
+                lifetime,
+                IntelliJContainerOpts(
+                    dockerFileBase,
+                    consoleTitle = "runtime-compat",
+                    distribution = distribution,
+                ),
+            )
 
         // 1. list_projects — plugin loaded, MCP server started
         val projects = session.mcpSteroid.mcpListProjects()
@@ -124,9 +143,17 @@ class PluginRuntimeCompatibilityTest {
         // 3. execute_code — compilation + execution works
         val result = session.mcpSteroid.mcpExecuteCode(
             code = """
-                val ideVersion = com.intellij.openapi.application.ApplicationInfo.getInstance().fullVersion
+                val host = com.intellij.openapi.application.ApplicationInfo.getInstance()
+                // Ask the script context's loader, since the IDE may also bundle Jackson.
+                val context = this::class.java
+                val mapper = context.classLoader.loadClass("tools.jackson.databind.json.JsonMapper")
+                check(mapper.classLoader === context.classLoader)
+                fun jar(type: Class<*>) = java.nio.file.Path.of(com.intellij.util.PathUtil.getJarPathForClass(type))
+                check(jar(mapper).parent == jar(context).parent && jar(mapper).parent.fileName.toString() == "lib")
                 printJson(mapOf(
-                    "ideVersion" to ideVersion,
+                    "ideVersion" to host.fullVersion,
+                    "ideBuild" to host.build.asStringWithoutProductCode(),
+                    "jackson" to jar(mapper).fileName.toString(),
                     "payload" to mapOf(
                         "message" to "Привет 😊",
                         "nested" to mapOf("items" to listOf(42, true, null)),
@@ -141,7 +168,14 @@ class PluginRuntimeCompatibilityTest {
         val expected = Json.parseToJsonElement("""{"message":"Привет 😊","nested":{"items":[42,true,null]}}""")
         val actual = Json.parseToJsonElement(result.stdout.substringAfter('\n').trim()).jsonObject
         val ideVersion = actual["ideVersion"] as? JsonPrimitive
-        Assertions.assertTrue(ideVersion?.isString == true && ideVersion.content.isNotBlank(), "Script should read the host IDE version")
+        Assertions.assertTrue(ideVersion?.isString == true && ideVersion.content.isNotBlank(), "Missing IDE version")
+        val build = (actual.getValue("ideBuild") as JsonPrimitive).content
+        when (val requested = distribution.version) {
+            null -> Assertions.assertTrue(build.isNotBlank(), "Missing IDE build")
+            "2026.1" -> Assertions.assertTrue(build.startsWith("261."), "Expected IDEA 261, got $build")
+            else -> Assertions.assertEquals(requested, build, "Unexpected IDE build")
+        }
+        Assertions.assertEquals(JsonPrimitive("jackson-databind-3.3.1.jar"), actual["jackson"])
         Assertions.assertEquals(expected, actual["payload"], "Packaged plugin should preserve JSON values and types")
     }
 }

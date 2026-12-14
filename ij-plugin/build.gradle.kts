@@ -190,8 +190,8 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 
-    // Package Jackson 2 for printJson instead of depending on an IDE-internal module.
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    // Package Jackson 3 for printJson instead of depending on an IDE-internal module.
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
 
     implementation(project(":mcp-core"))
     // Ktor server + McpHttpTransport, transitively brings :mcp-core in
@@ -278,10 +278,8 @@ kotlin.sourceSets.main {
 
 tasks.withType<KotlinCompile>().configureEach {
     dependsOn(generateMetadata)
-}
 
-tasks.named<KotlinCompile>("compileKotlin") {
-    // Compile inline Ktor calls against the same libraries the plugin packages.
+    // Inline Ktor calls in both the plugin and its tests must match the packaged runtime.
     val compileLibraries = project.files(libraries.from.toList())
     libraries.setFrom(compileLibraries.filter { !it.name.startsWith("intellij.libraries.ktor.") })
 }
@@ -328,12 +326,8 @@ intellijPlatform {
             // Verifier IDEs go through `intellij-downloader` too. Each entry is
             // downloaded + unpacked into `build/local-ides/<P>-<build>-<os>-<arch>/`
             // (where <P> is IU for IDEA, PY for PyCharm) and fed to IPGP via
-            // `local(file)`. The per-major matrix lives in
-            // `McpSteroidIdeTargets.verifierTargets` so adding 263 EAP later is
-            // a single-place edit covered by `McpSteroidIdeTargetsTest`. The
-            // product axis follows `targetIdeProduct` so a PyCharm build
-            // verifies against PyCharm IDEs, not IDEA ones (audit #11).
-            McpSteroidIdeTargets.verifierTargets.forEach { target ->
+            // `local(file)`. Exact release build numbers are product-specific.
+            McpSteroidIdeTargets.verifierTargetsFor(verifierIdeProduct).forEach { target ->
                 local(ideRootProviderFor(target, verifierIdeProduct))
             }
         }
@@ -458,7 +452,7 @@ val verifyBundledKotlinCompatibility = tasks.register<VerifyBundledKotlinCompati
 // bundle. A LinkageError in the forked JVM fails the build at :check time
 // (wired below) and at :verifyPlugin time.
 //
-// One sub-task per verifierTargets entry, so 262 EAP is exercised alongside 261.
+// Run the probe separately for every verifier target.
 val verifyBundledKotlinxRuntimeTasks = McpSteroidIdeTargets.verifierTargets.map { target ->
     tasks.register("verifyBundledKotlinxRuntime${target.major}", VerifyBundledKotlinxRuntimeTask::class) {
         group = "verification"
@@ -684,8 +678,8 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "lib/config-1.4.5.jar",
             "lib/gson-2.10.1.jar",
             "lib/jackson-annotations-2.23.jar",
-            "lib/jackson-core-2.23.1.jar",
-            "lib/jackson-databind-2.23.1.jar",
+            "lib/jackson-core-3.3.1.jar",
+            "lib/jackson-databind-3.3.1.jar",
             "lib/jansi-2.4.2.jar",
 
             "lib/ktor-events-jvm-3.4.3.jar",

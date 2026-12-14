@@ -170,7 +170,7 @@ class ScriptClassLoaderFactoryTest : BasePlatformTestCase() {
                 } ?: continue
 
                 for (file in loader.files) {
-                    if (java.nio.file.Files.exists(file) && file.normalize() !in ideEntries) {
+                    if (file.normalize() !in ideEntries && Files.exists(file)) {
                         missingJars += "${descriptor.pluginId} -> $file"
                     }
                 }

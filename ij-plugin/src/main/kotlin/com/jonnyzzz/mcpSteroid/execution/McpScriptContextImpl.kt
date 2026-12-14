@@ -1,8 +1,6 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
 package com.jonnyzzz.mcpSteroid.execution
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
 import com.intellij.codeInsight.daemon.impl.DaemonCodeAnalyzerEx
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.codeInspection.InspectionEngine
@@ -54,6 +52,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
 import kotlin.time.Duration.Companion.seconds
 import java.io.File
 import java.nio.file.FileSystems
@@ -100,11 +100,12 @@ class McpScriptContextImpl(
     private val WAIT_FOR_SMART_MODE_TIMEOUT = 60.seconds
     private val log = Logger.getInstance(McpScriptContextImpl::class.java)
 
-    private val objectMapper = ObjectMapper().apply {
-        enable(SerializationFeature.INDENT_OUTPUT)
-        // Don't fail on empty beans
-        disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-    }.writerWithDefaultPrettyPrinter()
+    private val jsonWriter =
+        JsonMapper
+            .builderWithJackson2Defaults()
+            .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+            .build()
+            .writerWithDefaultPrettyPrinter()
 
     private val disposed = AtomicBoolean(false).also {
         Disposer.register(disposable) { it.set(true) }
@@ -136,7 +137,7 @@ class McpScriptContextImpl(
             val jsonString = when (obj) {
                 null -> "null"
                 is String -> obj
-                else -> objectMapper.writeValueAsString(obj)
+                else -> jsonWriter.writeValueAsString(obj)
             }
             resultBuilder.logMessage(jsonString)
             resultBuilder.noteUserOutput()
@@ -401,18 +402,18 @@ class McpScriptContextImpl(
                 val isComplete = withContext(Dispatchers.EDT) {
                     DaemonCodeAnalyzerEx.isHighlightingCompleted(editor, project)
                 }
-                if (isComplete) break
+                if (isComplete) return@withTimeoutOrNull !isDisposed
                 delay(50.milliseconds)
             }
-            true
-        } ?: false
-
-        if (completed) {
-            log.info("[$executionId] Daemon analysis completed for ${file.name}")
-        } else {
-            log.warn("[$executionId] Timeout waiting for daemon analysis on ${file.name}")
+            false
         }
-        return completed
+
+        when (completed) {
+            true -> log.info("[$executionId] Daemon analysis completed for ${file.name}")
+            false -> log.debug("[$executionId] Disposed while waiting for daemon analysis on ${file.name}")
+            null -> log.warn("[$executionId] Timeout waiting for daemon analysis on ${file.name}")
+        }
+        return completed == true
     }
 
     override suspend fun getHighlightsWhenReady(

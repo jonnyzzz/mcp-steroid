@@ -97,9 +97,11 @@ if (dryRun) {
     return println("Set dryRun=false to apply changes.")
 }
 
-writeAction {
-    fix.applyFix(project, problemInfo.problem)
-    PsiDocumentManager.getInstance(project).commitAllDocuments()
+writeIntentReadAction {
+    WriteCommandAction.runWriteCommandAction(project) {
+        fix.applyFix(project, problemInfo.problem)
+        PsiDocumentManager.getInstance(project).commitAllDocuments()
+    }
 }
 
 println("Applied quick fix: $fixName")
@@ -191,7 +193,7 @@ problems.take(10).forEach { println("- ${it.descriptionTemplate}") }
 ```
 
 Applying a quick fix in the other project works exactly like the main recipe — substitute
-`target` for `project` in the `writeAction { fix.applyFix(target, problem) }` step.
+`target` for `project` in both the write command and the call to `fix.applyFix`.
 
 # See also
 

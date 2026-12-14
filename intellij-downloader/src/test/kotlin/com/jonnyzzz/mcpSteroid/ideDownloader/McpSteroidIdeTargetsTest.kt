@@ -23,12 +23,24 @@ class McpSteroidIdeTargetsTest {
     }
 
     @Test
-    fun `verifier covers exactly 261 and 262`() {
+    fun `verifier covers exactly 261, 262 and 263`() {
         assertEquals(
             "verifierTargets must enumerate every major the plugin claims to support; " +
                 "missing or extra entries indicate a silent EAP slide.",
-            setOf("261", "262"),
+            setOf("261", "262", "263"),
             McpSteroidIdeTargets.verifierTargets.map { it.major }.toSet(),
+        )
+    }
+
+    @Test
+    fun `263 pins the exact build for each verifier product`() {
+        assertEquals(
+            IdeTarget(major = "263", version = "263.8311.190"),
+            McpSteroidIdeTargets.verifierTargetsFor(IdeProduct.IntelliJIdea).singleOrNull { it.major == "263" },
+        )
+        assertEquals(
+            IdeTarget(major = "263", version = "263.8311.194"),
+            McpSteroidIdeTargets.verifierTargetsFor(IdeProduct.PyCharm).singleOrNull { it.major == "263" },
         )
     }
 

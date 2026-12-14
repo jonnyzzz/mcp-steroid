@@ -1,11 +1,13 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
 package com.jonnyzzz.mcpSteroid.execution
 
+import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.components.service
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.IndexingTestUtil
+import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -24,6 +26,9 @@ class FindDuplicatesRecipeTest : BasePlatformTestCase() {
 
     private val recipes = IdeIndex().findDuplicatesMd
 
+    // The recipe scans the entire project. A reused light project can retain other tests' source roots.
+    override fun getProjectDescriptor() = LightProjectDescriptor()
+
     override fun runInDispatchThread(): Boolean = false
 
     private val calculation = """
@@ -37,6 +42,8 @@ class FindDuplicatesRecipeTest : BasePlatformTestCase() {
         }
         println("[invoice] done — total=${'$'}total count=${'$'}count")
     """.trimIndent()
+
+    private val ordinaryBody = "$calculation\nreturn total"
 
     // IDEA 263 indexes property initializers even when its Kotlin duplicate scope misses function bodies.
     private val indexedBody = withIndexedInitializer("$calculation\ntotal")
@@ -82,7 +89,8 @@ class FindDuplicatesRecipeTest : BasePlatformTestCase() {
         "fun $name(items: List<Pair<Int, Double>>): Double {\n${body.prependIndent("    ")}\n}"
 
     fun testTypedDuplicateProblemDescriptorAccessFindsCluster(): Unit = timeoutRunBlocking(120.seconds) {
-        val (invoiceLines, orderLines) = createFixture(indexedBody, indexedBody)
+        val body = if (ApplicationInfo.getInstance().build.baselineVersion < 263) ordinaryBody else indexedBody
+        val (invoiceLines, orderLines) = createFixture(body, body)
         val text = executeRecipe(recipes.ktBlock002.readPrompt(), "duplicate-warm-index")
         assertTrue(text, "Scanning 1 file(s) for clones" in text.lineSequence())
         assertTrue(text, "CLUSTERS_FOUND: 1" in text.lineSequence())
@@ -120,7 +128,6 @@ class FindDuplicatesRecipeTest : BasePlatformTestCase() {
 
     fun testPrimaryDuplicateRecipeFindsIdenticalPlainKotlinBodies(): Unit = timeoutRunBlocking(120.seconds) {
         // Keep the original block-body fixture alongside the warm-index fixture.
-        val ordinaryBody = "$calculation\nreturn total"
         val differentBody = "$calculation\nreturn total + count.toDouble()"
         createFixture(ordinaryBody, ordinaryBody, differentBody)
         val text = executeRecipe(recipes.ktBlock000.readPrompt(), "duplicate-primary-psi")
