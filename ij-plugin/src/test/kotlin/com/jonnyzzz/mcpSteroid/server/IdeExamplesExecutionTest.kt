@@ -934,6 +934,17 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
             assertEquals(before, documentText(extractSourcePath))
         }
 
+    fun testExtractInterfaceKeepsAbstractDeclarationUntouched(): Unit =
+        timeoutRunBlocking(60.seconds) {
+            val text = "package sample.extract; public abstract class Base { public abstract void run(); }"
+            val file = writeSampleFile("src/sample/extract/Base.java", text)
+            val code = configureExample(extractCode("run", "Runner"), sourceClassFqn = "sample.extract.Base")
+            assertExampleResult(executeExample("extract-abstract", code), "Expected a public instance method")
+            val target = "$extractTargetDirPath/Runner.java"
+            readAction { assertNull(LocalFileSystem.getInstance().findFileByPath(target)) }
+            assertEquals(text, documentText(file))
+        }
+
     fun testExtractInterfacePreservesTypeParameters(): Unit =
         timeoutRunBlocking(60.seconds) {
             val result = executeExample("extract-generic", extractCode("echo", "Echo"))

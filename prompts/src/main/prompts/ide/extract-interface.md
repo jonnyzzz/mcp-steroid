@@ -1,6 +1,6 @@
 IDE: Extract Interface
 
-Extract a public instance method into a new interface while keeping the implementation in the source class.
+Extract a public instance method with a body into a new interface while keeping the implementation in the source class.
 
 ```kotlin[IU]
 import com.intellij.psi.search.GlobalSearchScope
@@ -18,7 +18,7 @@ val dryRun = true
 
 
 fun PsiMethod.canExtract() =
-    !isConstructor && hasModifierProperty(PsiModifier.PUBLIC) && !hasModifierProperty(PsiModifier.STATIC)
+    body != null && !isConstructor && hasModifierProperty(PsiModifier.PUBLIC) && !hasModifierProperty(PsiModifier.STATIC)
 
 data class ExtractPlan(
     val summary: String,
@@ -34,7 +34,7 @@ val (summary, plan) = readAction {
         ?: return@readAction "Source class not found: $sourceClassFqn" to null
     val member = sourceClass.findMethodsByName(memberName, false).firstOrNull()
         ?: return@readAction "Method not found: $memberName in $sourceClassFqn" to null
-    if (!member.canExtract()) return@readAction "Expected a public instance method: $memberName" to null
+    if (!member.canExtract()) return@readAction "Expected a public instance method with a body: $memberName" to null
     val targetDirVf = findFile(targetDirPath)
         ?: return@readAction "Target directory not found: $targetDirPath" to null
     val targetDir = PsiManager.getInstance(project).findDirectory(targetDirVf)
@@ -75,7 +75,7 @@ writeIntentReadAction {
         return@writeIntentReadAction
     }
     if (!member.canExtract()) {
-        println("Expected a public instance method: ${plan.memberName}")
+        println("Expected a public instance method with a body: ${plan.memberName}")
         return@writeIntentReadAction
     }
     val fileName = "${plan.interfaceName}.java"
