@@ -6,6 +6,7 @@ import com.jonnyzzz.mcpSteroid.ideDownloader.IdeTarget
 import java.util.concurrent.ConcurrentHashMap
 import com.jonnyzzz.mcpSteroid.ideDownloader.McpSteroidIdeTargets
 import com.jonnyzzz.mcpSteroid.ideDownloader.resolveAndUnpackLocally
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -396,6 +397,12 @@ tasks.withType<Test>().configureEach {
 tasks {
     test {
         useJUnit()
+
+        extensions.configure<JacocoTaskExtension> {
+            // The IDE plugin classloader can define plugin classes without a code source location.
+            isIncludeNoLocationClasses = true
+            includes = listOf("com.jonnyzzz.mcpSteroid.*")
+        }
 
         // Explicitly restrict to the main 'test' source set. Without this, the
         // IntelliJ Platform plugin's TestIdeTask includes instrumented classes from
