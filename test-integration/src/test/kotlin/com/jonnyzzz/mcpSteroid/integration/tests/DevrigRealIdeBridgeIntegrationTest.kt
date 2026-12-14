@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 
@@ -59,6 +60,7 @@ class DevrigRealIdeBridgeIntegrationTest {
 
     @Test
     @Timeout(value = 20, unit = TimeUnit.MINUTES)
+    @DisplayName("DevRig discovers the packaged plugin and preserves JSON output from execute_code")
     fun devrigStdioDiscoversRunningIdeAndExecutesCode() {
         val diagnostics = session.diagnosticsSummary()
         val devrigCommand = DevrigSteroidDriver.deploy(session.scope, session.mcpSteroid).devrigCommand
@@ -69,7 +71,6 @@ class DevrigRealIdeBridgeIntegrationTest {
         process.initialize()
 
         val projectName = waitForProjectName(process, diagnostics)
-        val marker = "DEVRIG_REAL_IDE_EXEC_OK"
         val result = toolCall(
             process = process,
             name = "steroid_execute_code",
@@ -77,16 +78,22 @@ class DevrigRealIdeBridgeIntegrationTest {
                 put("project_name", projectName)
                 put("task_id", "real-ide-devrig-stdio")
                 put("reason", "verify devrig stdio routes to the already-running IDE")
-                put("code", """println("$marker")""")
+                put("code", """
+                    printJson(mapOf(
+                        "message" to "Привет 😊",
+                        "nested" to mapOf("items" to listOf(42, true, null)),
+                    ))
+                """.trimIndent())
             },
             diagnostics = diagnostics,
         )
 
         assertFalse(isToolError(result), "execute_code must not return a tool error\n$diagnostics\n$result")
-        assertTrue(
-            textContent(result).contains(marker),
-            "execute_code result must contain marker $marker\n$diagnostics\n$result",
-        )
+        val output = textContent(result)
+        assertTrue(output.startsWith("execution_id: "), "Missing execution ID\n$diagnostics\n$result")
+        val expected = json.parseToJsonElement("""{"message":"Привет 😊","nested":{"items":[42,true,null]}}""")
+        val actual = json.parseToJsonElement(output.substringAfter('\n').trim())
+        assertEquals(expected, actual, "DevRig should preserve JSON values and types\n$diagnostics\n$result")
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.jonnyzzz.mcpSteroid.report
 
+import java.util.Locale
+
 /**
  * Renders a [Report] into a single self-contained HTML document (inline CSS, no external assets) so it
  * can be dropped straight into a CI report tab or opened from disk after a local run.
@@ -144,7 +146,7 @@ object HtmlRenderer {
         r.buildSuccess?.let { bits += if (it) "<span class=\"ok\">build ✔</span>" else "<span class=\"bad\">build ✗</span>" }
         if (r.testsRun != null) bits += "tests ${r.testsRun - (r.testsFail ?: 0)}/${r.testsRun}"
         r.agentDurationMs?.let { bits += fmtDuration(it) + " agent" }
-        r.costUsd?.let { bits += "$" + String.format("%.2f", it) }
+        r.costUsd?.let { bits += "$" + String.format(Locale.US, "%.2f", it) }
         if (r.inputTokens != null || r.outputTokens != null) {
             bits += "${fmtInt(r.inputTokens)}→${fmtInt(r.outputTokens)} tokens"
         }
@@ -190,7 +192,7 @@ object HtmlRenderer {
         bits += "${h.runs} runs" + (h.spanDays?.let { " over " + fmtSpan(it) } ?: "")
         h.weightedSuccessPct?.let { bits += "$it% ✓ (weighted)" }
         h.weightedMedianDurationMs?.let { bits += "median " + fmtDuration(it) }
-        h.weightedMedianCostUsd?.let { bits += "$" + String.format("%.2f", it) }
+        h.weightedMedianCostUsd?.let { bits += "$" + String.format(Locale.US, "%.2f", it) }
         if (h.crashed > 0) bits += "${h.crashed} crashed"
         if (h.models.size > 1) {
             bits += "${h.models.size} models: " + esc(h.models.first()) + " → " + esc(h.models.last())
@@ -209,7 +211,7 @@ object HtmlRenderer {
         }
     }
 
-    private fun fmtInt(n: Long?): String = if (n == null) "?" else String.format("%,d", n)
+    private fun fmtInt(n: Long?): String = if (n == null) "?" else String.format(Locale.US, "%,d", n)
 
     // ── Secondary: top problems ─────────────────────────────────────────────────
     private fun renderProblems(sb: StringBuilder, report: Report) {
@@ -273,8 +275,8 @@ object HtmlRenderer {
     private fun costDelta(usd: Double?): String {
         if (usd == null) return "—"
         return when {
-            usd < 0 -> "<span class=\"good\">−$%.2f</span>".format(-usd)
-            usd > 0 -> "<span class=\"warn\">+$%.2f</span>".format(usd)
+            usd < 0 -> "<span class=\"good\">−$%.2f</span>".format(Locale.US, -usd)
+            usd > 0 -> "<span class=\"warn\">+$%.2f</span>".format(Locale.US, usd)
             else -> "$0.00"
         }
     }

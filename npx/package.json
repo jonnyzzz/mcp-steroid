@@ -14,9 +14,9 @@
     "test": "npm run build --silent"
   },
   "devDependencies": {
-    "@types/node": "^24.3.0",
-    "esbuild": "^0.25.0",
-    "typescript": "^5.9.2"
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
   },
   "license": "SEE LICENSE IN LICENSE"
 }

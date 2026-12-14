@@ -46,7 +46,7 @@ If you are about to write any of these in a `steroid_execute_code` script, you o
 | `ChangeListManager.getInstance(project).allChanges` | `readAction { }` |
 | `vf.createChildData(...)` / `createChildDirectory(...)` / `delete(...)` / `rename(...)` / `move(...)` | `writeAction { }` |
 | `VfsUtil.saveText(vf, text)` / `VfsUtil.createDirectoryIfMissing(parent, rel)` | `writeAction { }` |
-| `PsiDocumentManager.getInstance(project).commitAllDocuments()` | `writeAction { }` |
+| `PsiDocumentManager.getInstance(project).commitAllDocuments()` | `writeIntentReadAction { }` (requires EDT) |
 | Refactoring processor `.run()` (Rename / Move / SafeDelete / Inline / ChangeSignature / Extract*) | `writeIntentReadAction { }` (NOT `writeAction` — deadlocks) |
 
 **Safe outside any wrap:** `LocalFileSystem.getInstance().findFileByPath(path)` (resolution only), `findProjectFile(relPath)` helper, `vf.path` / `vf.name` / `vf.isDirectory` (cached metadata), and plain `java.io.File` / `Files.*` / `Path.*` operations. The wrap becomes mandatory the moment you read the file's *structure* or hand it to a PSI API. Do NOT call `findFile` / `findProjectFile` *inside* `readAction { }` "to be safe" — under a read action they silently skip their disk refresh and can return stale content; resolve at the top level, then wrap only the PSI/structure reads.

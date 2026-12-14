@@ -2,7 +2,8 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "CommonJS",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
     "rootDir": "src",
     "outDir": "dist",
     "esModuleInterop": true,

@@ -53,7 +53,7 @@ dependencies {
 
     api(project(":prompts-api"))
 
-    testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(project(":test-helper"))
     testImplementation(project(":kotlin-cli")) {

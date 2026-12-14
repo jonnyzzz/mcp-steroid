@@ -645,6 +645,7 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
         }
         assertTrue(!oldExists)
         assertTrue(newFileText.contains("package sample.moved"))
+        assertTrue("Move File should preserve the original method body", newFileText.contains("return \"move\";"))
     }
 
     fun testSafeDeleteExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {
@@ -664,7 +665,29 @@ class IdeExamplesExecutionTest : BasePlatformTestCase() {
             val document = FileDocumentManager.getInstance().getDocument(vf) ?: return@readAction ""
             document.text
         }
+        assertTrue("Safe Delete must preserve the neighboring method", updatedText.contains("void keep()"))
         assertTrue(!updatedText.contains("unused("))
+    }
+
+    fun testSafeDeleteDryRunLeavesSourceUnchanged(): Unit = timeoutRunBlocking(60.seconds) {
+        suspend fun sourceText(): String = readAction {
+            val file = checkNotNull(LocalFileSystem.getInstance().findFileByPath(safeDeletePath))
+            checkNotNull(FileDocumentManager.getInstance().getDocument(file)).text
+        }
+
+        val before = sourceText()
+        val raw = index.safeDeleteMd.ktBlock000.readPrompt()
+        val code = configureExample(
+            raw,
+            filePath = safeDeletePath,
+            line = safeDeletePosition.line,
+            column = safeDeletePosition.column,
+            dryRun = true,
+        )
+
+        val result = executeExample("safe-delete-dry-run", code)
+        assertExampleResult(result, "Safe delete prepared for: unused")
+        assertEquals("Dry run must preserve the source text", before, sourceText())
     }
 
     fun testOptimizeImportsExampleExecutes(): Unit = timeoutRunBlocking(60.seconds) {

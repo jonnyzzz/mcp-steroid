@@ -60,9 +60,11 @@ val processor = SafeDeleteProcessor.createInstance(
     false
 )
 
-writeIntentReadAction { processor.run() }
-
-writeAction { PsiDocumentManager.getInstance(project).commitAllDocuments() }
+writeIntentReadAction {
+    processor.run()
+    // Committing documents requires EDT, including after the refactoring finishes.
+    PsiDocumentManager.getInstance(project).commitAllDocuments()
+}
 println("Safely deleted: $targetName")
 ```
 

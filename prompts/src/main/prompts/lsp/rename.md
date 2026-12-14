@@ -106,8 +106,11 @@ if (dryRun) {
 // updates or none do. Use writeIntentReadAction (not writeAction): refactoring
 // processors perform their own read/write action management internally, matching
 // the pattern used by safe-delete / move-class / change-signature recipes.
-writeIntentReadAction { renamePlan.processor.run() }
-writeAction { PsiDocumentManager.getInstance(project).commitAllDocuments() }
+writeIntentReadAction {
+    renamePlan.processor.run()
+    // Committing documents requires EDT, including after the refactoring finishes.
+    PsiDocumentManager.getInstance(project).commitAllDocuments()
+}
 
 println(renamePlan.analysis)
 println()

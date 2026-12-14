@@ -94,6 +94,33 @@ class McpScriptContextTest : BasePlatformTestCase() {
         assertEquals("null", builder.messages[0])
     }
 
+    fun testPrintJsonWritesPreformattedJsonWithoutQuotingIt() {
+        val (context, builder) = createContext()
+        val document = """{"city":"Москва","flags":[true,null]}"""
+
+        context.printJson(document)
+
+        assertEquals(listOf(document), builder.messages)
+    }
+
+    fun testPrintJsonReportsSerializationFailureAndStillWritesNextValue() {
+        val (context, builder) = createContext()
+
+        context.printJson(UnserializableJsonValue())
+        context.printJson(true)
+
+        assertEquals(2, builder.messages.size)
+        val diagnostic = builder.messages.first()
+        assertTrue(diagnostic, diagnostic.startsWith("Failed to serialize to JSON:"))
+        assertTrue(diagnostic, diagnostic.contains("broken JSON getter"))
+        assertEquals("true", builder.messages.last())
+    }
+
+    private class UnserializableJsonValue {
+        val value: String
+            get() = error("broken JSON getter")
+    }
+
     fun testPrintException() {
         val (context, builder) = createContext()
 
