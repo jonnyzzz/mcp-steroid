@@ -1,4 +1,5 @@
 # Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
+# Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -30,7 +31,7 @@ ensure-public-repo:
 # (a gitignored build/ dir Hugo merges via its `staticDir` list): version.json + updatePlugins.xml
 # (resolving the published GitHub release itself — downloads the plugin ZIP, reads the real version +
 # since-build from META-INF/plugin.xml), install.sh + install.ps1 (via :installer-gen:generateInstaller),
-# and EULA + LICENSE (copied from the repo root). One task, one output dir — no out-of-band file copying.
+# and EULA + LICENSE + NOTICE (copied from the repo root). One task, one output dir — no out-of-band file copying.
 update-config: ensure-public-repo
 	@echo "Updating version to $(VERSION)"
 	@sed -i.bak 's/version = ".*"/version = "$(VERSION)"/' hugo.toml && rm -f hugo.toml.bak

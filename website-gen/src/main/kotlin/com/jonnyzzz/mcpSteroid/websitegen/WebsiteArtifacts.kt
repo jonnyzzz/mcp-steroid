@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; make DESCRIPTION_HTML public and reuse the artifact writer in the local preview.
 package com.jonnyzzz.mcpSteroid.websitegen
 
 import com.jonnyzzz.mcpSteroid.installer.KtorHttpFetcher
@@ -124,8 +125,9 @@ private fun readZipEntry(zipBytes: ByteArray, predicate: (String) -> Boolean): B
     return null
 }
 
-// Keep aligned with the <description> CDATA in ij-plugin/src/main/resources/META-INF/plugin.xml.
-private const val DESCRIPTION_HTML =
+// Keep aligned with the <description> CDATA in ij-plugin/src/main/resources/META-INF/plugin.xml
+// (PluginDescriptionAlignmentTest compares the two).
+const val DESCRIPTION_HTML =
     "<p><strong>MCP Steroid</strong> gives AI agents the whole IDE, not just the files.</p>\n" +
         "<p>It runs a Model Context Protocol (MCP) server inside your IDE. Connected agents — Claude Code, " +
         "Codex, Gemini CLI, or any MCP-compatible agent — execute Kotlin against the live IntelliJ Platform: " +
@@ -134,10 +136,12 @@ private const val DESCRIPTION_HTML =
         "<p>The recommended way to connect an agent is the <a href=\"https://devrig.dev/docs/devrig/\">devrig CLI</a>: " +
         "one bridge that reaches every IDE you have open and keeps working across restarts and port changes. " +
         "Documentation and examples: <a href=\"https://devrig.dev\">devrig.dev</a>.</p>\n" +
-        "<p>MCP Steroid is an independent research project by Eugene Petrenko " +
-        "(<a href=\"https://jonnyzzz.com\">@jonnyzzz</a>). Not affiliated with, endorsed by, or supported by " +
-        "JetBrains s.r.o.</p>\n" +
-        "<p><small>IntelliJ Platform and JetBrains are trademarks of JetBrains s.r.o.</small></p>"
+        "<p>Eugene Petrenko maintains this fork of " +
+        "<a href=\"https://github.com/JetBrains/mcp-steroid\">JetBrains/mcp-steroid</a>. " +
+        "The upstream source is licensed under the Apache License, Version 2.0. This fork is not affiliated with, " +
+        "sponsored by, or endorsed by JetBrains. See LICENSE and NOTICE for licensing and attribution.</p>\n" +
+        "<p><small>JetBrains, IntelliJ IDEA, IntelliJ Platform, and other JetBrains product names are trademarks " +
+        "or registered trademarks of JetBrains.</small></p>"
 
 /** Convert release-notes markdown (`release/notes/<version>.md`) to the change-notes HTML fragment. */
 fun markdownToHtml(notes: String?, version: String): String {
@@ -211,23 +215,29 @@ fun main(argv: Array<String>) {
     fun req(k: String) = m[k] ?: error("required --$k not provided")
     val version = req("version")
     val outDir = Path.of(req("out-dir"))
-    Files.createDirectories(outDir)
-
-    // version.json — the only published field is version-base. Encoded via the serializer (not a hand-
-    // interpolated string) so a version with a quote/backslash can't emit invalid JSON.
-    Files.writeString(outDir.resolve("version.json"), ghJson.encodeToString(VersionJson.serializer(), VersionJson(version)) + "\n")
-
+    val notes = m["notes"]?.let { Path.of(it) }?.takeIf(Files::isRegularFile)?.let(Files::readString)
     val zipUrl = m["zip-url"] ?: resolveReleaseZipUrl(version)
+    writeWebsiteArtifacts(version, outDir, zipUrl, notes, HttpBytesFetcher)
+}
+
+fun writeWebsiteArtifacts(
+    version: String,
+    outDir: Path,
+    zipUrl: String,
+    notes: String?,
+    download: UrlBytesFetcher,
+) {
     // github-release .zip AND it must carry the version (guards a wrong --zip-url override; the
     // version-in-plugin-version check below backstops via the real bytes).
     require(GITHUB_RELEASE_ZIP.matches(zipUrl) && version in zipUrl) {
         "release ZIP URL must be a github release .zip containing version '$version', got: $zipUrl"
     }
-    val coords = extractPluginCoordinates(HttpBytesFetcher.fetch(zipUrl))
+    val coords = extractPluginCoordinates(download.fetch(zipUrl))
     require(version in coords.version) { "release version '$version' not in plugin version '${coords.version}'" }
 
-    val notesFile = m["notes"]?.let { Path.of(it) }
-    val notes = notesFile?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it) }
+    Files.createDirectories(outDir)
+    Files.writeString(outDir.resolve("version.json"), ghJson.encodeToString(VersionJson.serializer(), VersionJson(version)) + "\n")
+
     val xml = renderUpdatePluginsXml(coords, zipUrl, markdownToHtml(notes, version))
     outDir.resolve("updatePlugins.xml").let { Files.writeString(it, xml) }
 

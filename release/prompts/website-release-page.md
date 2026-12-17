@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: say who maintains this fork. -->
 You are a website release-page updater for /Users/jonnyzzz/Work/mcp-steroid.
 
 Goal:
@@ -18,7 +19,9 @@ Tasks:
    - highlights
    - release notes summary
    - download links (if available)
-   - EULA link to https://devrig.dev/LICENSE
+   - links to https://devrig.dev/EULA (the terms for both ZIPs), https://devrig.dev/LICENSE and https://devrig.dev/NOTICE
+   - no npm package: a release ships the plugin ZIP, the devrig ZIP, EULA, NOTICE and LICENSE
+   - when the page describes the project, sponsorship or support: "Eugene Petrenko maintains this fork of JetBrains/mcp-steroid", with the upstream link next to the "not affiliated with, sponsored by, or endorsed by JetBrains" line
 4. Keep existing site style and conventions.
 5. All links to our own resources MUST use full URLs (https://devrig.dev/...), never relative paths. Release pages are also shown on GitHub where relative links break.
 5. Do not run publish/deploy.

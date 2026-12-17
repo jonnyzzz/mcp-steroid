@@ -1,9 +1,12 @@
+# Modified by the fork maintainers in 2026: ignore .claude session files; retire the :npx launcher.
 # Gradle
 .gradle/
 .gradle*/
 .kotlin
 *.kotlin_module
 build/
+
+brand/
 
 .claude/scheduled_tasks.lock
 .claude/worktrees
@@ -40,11 +43,3 @@ runs/run_*/
 
 # run-agent.sh handoff dirs (codex / claude / gemini per-task transcripts)
 .run-agent-*/
-
-# NPX package artifacts
-npx/node_modules/
-npx/dist/
-npx/dist-test/
-npx/.npm/
-npx/.cache/
-npx/*.log

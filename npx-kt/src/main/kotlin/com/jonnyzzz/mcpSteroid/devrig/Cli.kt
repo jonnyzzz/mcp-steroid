@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; describe supported IntelliJ-based IDEs in CLI help.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.github.ajalt.clikt.core.CliktCommand
@@ -397,7 +398,7 @@ class DevrigRootCommand(
     private val tools: List<CliToolSpec> = devrigCliTools(),
 ) : JsonDevrigCliktCommand(
     name = "devrig",
-    help = "Give coding agents deterministic access to JetBrains IDE capabilities.",
+    help = "Give coding agents deterministic access to IntelliJ Platform capabilities.",
     selected = selected,
     parent = null,
     invokeWithoutSubcommand = true,
@@ -582,7 +583,7 @@ private class InstallPluginCommand(
     parent: DevrigCliktCommand,
 ) : DevrigCliktCommand(
     name = "plugin",
-    help = "Install MCP Steroid into locally running JetBrains IDEs.",
+    help = "Install MCP Steroid into locally running IntelliJ-based IDEs.",
     selected = selected,
     parent = parent,
 ) {
@@ -686,7 +687,7 @@ private class BackendCommand(
     parent: DevrigCliktCommand,
 ) : JsonDevrigCliktCommand(
     name = "backend",
-    help = "Inspect and manage JetBrains IDE backends.",
+    help = "Inspect and manage IntelliJ-based IDE backends.",
     selected = selected,
     parent = parent,
     invokeWithoutSubcommand = true,
@@ -814,12 +815,27 @@ private class BackendProvisionCommand(
     }
 }
 
+/**
+ * Printed after the version by `devrig --version` (GNU convention: line 1 is the version, the
+ * attribution follows), and as `notice` in its JSON form. Keep it in step with the repo-root NOTICE,
+ * which ships in the devrig distribution.
+ */
+val DEVRIG_UPSTREAM_NOTICE: List<String> = listOf(
+    "Eugene Petrenko maintains this fork of https://github.com/JetBrains/mcp-steroid (Apache License 2.0).",
+    "This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See the LICENSE and NOTICE files.",
+)
+
 fun printVersion(out: PrintStream, json: Boolean = false): Int {
     val version = DevrigVersionMetadata.getDevrigVersion()
     if (json) {
-        out.println(buildJsonObject { put("version", version) })
+        out.println(buildJsonObject {
+            put("version", version)
+            put("notice", DEVRIG_UPSTREAM_NOTICE.joinToString(" "))
+        })
     } else {
+        // The version stays alone on the first line: scripts read `devrig --version | head -1`.
         out.println(version)
+        DEVRIG_UPSTREAM_NOTICE.forEach(out::println)
     }
     return 0
 }

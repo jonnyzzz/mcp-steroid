@@ -6,6 +6,7 @@ group: "Vision"
 aliases:
   - /strategy/
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; classify Android Studio as an IntelliJ-based IDE. -->
 
 ## Reliable code changes for AI agents
 
@@ -33,7 +34,7 @@ lower token usage, and less rework on the human side than the same AI agents wit
 
 ### Phase 1: Plugin distribution (current)
 
-Today MCP Steroid runs as a plugin inside JetBrains IDEs. A developer connects their AI agent 
+Today MCP Steroid runs as a plugin inside IntelliJ-based IDEs. A developer connects their AI agent
 (Claude Code, Codex, Gemini, or any MCP client) to a running IDE instance -- IntelliJ IDEA, PyCharm, Android Studio, Rider, and others -- where their project is already open.
 
 ### Phase 2: Fine-tune -- evals, benchmarks, learn, and iterate
@@ -48,20 +49,20 @@ The collected data is analyzed to identify sharp edges in the current implementa
 and documentation. AI agents help us craft the better product for AI agents. This is an iterative process; we have
 completed roughly seven optimization rounds so far, primarily on the MCP Steroid project itself.
 
-This validation loop is described in [Learning Methodology](/docs/learning-methodology/). See also [IntelliJ as a Skill Factory](/docs/skill-factory/) for how skills turn one-off API explorations into reusable AI agent capabilities.
+This validation loop is described in [Learning Methodology](/docs/learning-methodology/). See also [The IntelliJ Platform as a Skill Factory](/docs/skill-factory/) for how skills turn one-off API explorations into reusable AI agent capabilities.
 
 ### Phase 3: Scale -- self-contained runtime, SaaS, B2B
 
 The long-term target is a self-contained runtime, available both as SaaS and as an end-user product, that runs the IDE for
 AI agents without a developer's desktop session. Today an attended IDE uses the normal GUI on macOS/Windows or Xvfb on
-Linux/CI; devrig also supports a frontendless IDEA Ultimate 2026.2 Remote Development backend. Remote Development
+Linux/CI; devrig also supports a frontendless IntelliJ IDEA Ultimate 2026.2 Remote Development backend. Remote Development
 product mode is supported regardless of whether a client window is attached and takes precedence over the raw AWT-headless
 flag; only plain non-backend headless mode is unsupported (see
 [#177](https://github.com/jonnyzzz/mcp-steroid/issues/177) and [Running devrig in CI](/docs/running-on-ci/)).
 
 ## Easy experimentation
 
-MCP Steroid provides an easy way to experiment with new tasks, prompts, and skills locally. Create a new skill, ask your AI agent to use `steroid_execute_code`, and give it an example code snippet using IntelliJ API to solve your goal:
+MCP Steroid provides an easy way to experiment with new tasks, prompts, and skills locally. Create a new skill, ask your AI agent to use `steroid_execute_code`, and give it an example code snippet using IntelliJ Platform APIs to solve your goal:
 
 ```kotlin
 import com.intellij.psi.search.PsiSearchHelper

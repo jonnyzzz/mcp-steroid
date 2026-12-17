@@ -1,6 +1,13 @@
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte, including the nested plugin ZIP, and verify the bundled dependency license index.
 import com.jonnyzzz.mcpSteroid.gradle.GenerateMetadataTask
+import com.jonnyzzz.mcpSteroid.gradle.checkBundledLicenseIndex
+import com.jonnyzzz.mcpSteroid.gradle.checkPackagedLegalFiles
+import com.jonnyzzz.mcpSteroid.gradle.legalFilesInZip
+import com.jonnyzzz.mcpSteroid.gradle.topLevelDirOfZip
+import com.jonnyzzz.mcpSteroid.gradle.zipEntryBytes
 import com.jonnyzzz.mcpSteroid.gradle.VerifyClassFileVersionTask
 import com.jonnyzzz.mcpSteroid.gradle.configurePathingJarClasspath
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.attributes.Usage
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.time.Duration
@@ -223,9 +230,13 @@ distributions {
             // its own license text alongside the launcher and bundled plugin.
             from(rootProject.layout.projectDirectory.file("EULA"))
 
-            // Repo-root NOTICE — Apache 2.0 §4(d) attribution for third-party
-            // code (IntelliJ IDEA) compiled into the distribution jars.
+            // Repo-root NOTICE — Apache 2.0 §4(d) attribution: the project is based
+            // on JetBrains/mcp-steroid, plus third-party code (IntelliJ IDEA)
+            // compiled into the distribution jars.
             from(rootProject.layout.projectDirectory.file("NOTICE"))
+
+            // Repo-root LICENSE — Apache 2.0 §4(a): recipients get a copy of the License.
+            from(rootProject.layout.projectDirectory.file("LICENSE"))
 
             // Keep the plugin as the original archive. Managed backend install
             // expands it on demand, which avoids re-packing the plugin payload and
@@ -260,9 +271,11 @@ distributions {
             into("licenses/mcp-steroid") {
                 from(rootProject.layout.projectDirectory.file("EULA"))
                 from(rootProject.layout.projectDirectory.file("NOTICE"))
+                from(rootProject.layout.projectDirectory.file("LICENSE"))
             }
 
-            // JDK bundling intentionally disabled — devrig expects Java on PATH (see TODO-NPX-BOOTSTRAPPER.md).
+            // No JDK inside the zip: install.sh / install.ps1 install a Java runtime next to devrig
+            // (see :installer-gen and licenses/README.md).
         }
     }
 }
@@ -472,6 +485,59 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         allFiles = allFiles.map { it.removePrefix(pluginPrefix) }.toSortedSet()
         check(allFiles.isNotEmpty()) { "distZip has no entries" }
 
+        // EULA, NOTICE and LICENSE must be the repository-root files of this build, byte-for-byte, at the devrig
+        // root, under licenses/mcp-steroid/ and inside the nested ij-plugin.zip; the root NOTICE must keep the
+        // upstream credits.
+        val distBytes = zip.readBytes()
+        val nestedPlugin = zipEntryBytes(distBytes, pluginPrefix + "ij-plugin.zip")
+            ?: error("$distName has no ij-plugin.zip")
+        check(nestedPlugin.contentEquals(ijPluginZipFile.get().readBytes())) {
+            "The nested plugin must match the standalone plugin ZIP"
+        }
+        val nestedPluginDir = topLevelDirOfZip(nestedPlugin)
+        checkPackagedLegalFiles(
+            rootProject.projectDir,
+            mapOf(
+                "the devrig ZIP root" to legalFilesInZip(distBytes, pluginPrefix),
+                "the devrig ZIP licenses/mcp-steroid/" to legalFilesInZip(distBytes, pluginPrefix + "licenses/mcp-steroid/"),
+                "the plugin ZIP nested in the devrig ZIP" to legalFilesInZip(nestedPlugin, nestedPluginDir),
+            ),
+        )
+
+        val licenseIndex = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "licenses/README.md")) {
+            "Missing bundled license index"
+        }
+        check(licenseIndex.contentEquals(rootProject.file("npx-kt/src/main/dist/licenses/README.md").readBytes())) {
+            "The packaged license index must match the source index"
+        }
+        val unversionedJars = configurations.runtimeClasspath.get().incoming.artifacts.artifacts.mapNotNull { artifact ->
+            val module = artifact.id.componentIdentifier as? ModuleComponentIdentifier
+            if (module != null && artifact.file.name == "${module.module}.jar") {
+                "lib/${artifact.file.name}" to module.version
+            } else {
+                null
+            }
+        }.toMap()
+        checkBundledLicenseIndex(licenseIndex.decodeToString(), "devrig", devrigVersion, allFiles, unversionedJars)
+
+        val downloaderJar = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "lib/intellij-downloader-$devrigVersion.jar")) {
+            "Missing bundled IntelliJ IDE downloader"
+        }
+        for (name in listOf("7z.exe", "7z.dll", "License.txt")) {
+            val payload = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "7z/$name")) {
+                "Missing Windows x64 7-Zip file: $name"
+            }
+            check(zipEntryBytes(downloaderJar, "7z/win-x64/$name")?.contentEquals(payload) == true) {
+                "The downloader's Windows x64 7-Zip payload differs: $name"
+            }
+            if (name == "License.txt") {
+                check(zipEntryBytes(downloaderJar, "7z/$name")?.contentEquals(payload) == true &&
+                    zipEntryBytes(distBytes, pluginPrefix + "licenses/seven-zip/$name")?.contentEquals(payload) == true) {
+                    "The 7-Zip license copies differ"
+                }
+            }
+        }
+
         val ijPluginZipEntry = "ij-plugin.zip"
         check(ijPluginZipEntry in allFiles) {
             "Expected $ijPluginZipEntry to be bundled in $distName"
@@ -494,6 +560,7 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             "licenses/seven-zip/License.txt",
             "licenses/mcp-steroid/EULA",
             "licenses/mcp-steroid/NOTICE",
+            "licenses/mcp-steroid/LICENSE",
         )
         if (licensesFiles != expectedLicensesFiles) {
             val missing = expectedLicensesFiles - licensesFiles
@@ -539,9 +606,11 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val expectedFiles = sortedSetOf(
             // EULA — repo-root EULA at the distribution root, mirroring the
             // copy `:ij-plugin` ships inside its plugin zip. NOTICE carries the
-            // Apache 2.0 §4(d) third-party attribution (see repo-root NOTICE).
+            // Apache 2.0 §4(d) attribution (see repo-root NOTICE); LICENSE is the
+            // Apache 2.0 §4(a) copy of the License.
             "EULA",
             "NOTICE",
+            "LICENSE",
             "ij-plugin.zip",
 
             // Launchers — the `application` plugin marks BOTH executable in the zip

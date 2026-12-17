@@ -6,6 +6,7 @@ group: "Vision"
 aliases:
   - /learning-methodology/
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
 
 ## Why this exists
 
@@ -22,7 +23,7 @@ for the call, and agents periodically send feedback with a text message and a sc
 
 This telemetry drives continuous improvement. We analyze call patterns, failure modes, and feedback signals
 to refine prompts, tool schemas, and skill descriptions. The result is an MCP server that handles increasingly
-sophisticated tasks across the full surface of IntelliJ-platform IDEs -- including third-party plugins and extensions,
+sophisticated tasks across the full surface of IntelliJ-based IDEs -- including third-party plugins and extensions,
 both private and public.
 
 We are looking for your support:
@@ -31,4 +32,4 @@ We are looking for your support:
 
 Submissions are accepted through [Need Your Experiments and Support](/docs/need-your-experiments-and-support/).
 
-See [IntelliJ as a Skill Factory](/docs/skill-factory/) for how this learning process feeds into reusable agent skills.
+See [The IntelliJ Platform as a Skill Factory](/docs/skill-factory/) for how this learning process feeds into reusable agent skills.

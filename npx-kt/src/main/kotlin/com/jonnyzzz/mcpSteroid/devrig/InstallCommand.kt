@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: use the mixed-vendor IDE family name in install guidance.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.jonnyzzz.mcpSteroid.aiAgents.AgentCliNotLaunchableException
@@ -89,7 +90,7 @@ fun runInstallDevrigCommand(
 fun renderInstallDevrigInfo(launcherPath: Path): String = buildString {
     // Every agent listed on one line, derived from the enum — no favorite named first in prose.
     val nextSteps = listOf(
-        "devrig install plugin" to "install the MCP Steroid plugin into your running JetBrains IDEs",
+        "devrig install plugin" to "install the MCP Steroid plugin into your running IntelliJ-based IDEs",
         "devrig install ${AiAgentCli.entries.joinToString("|") { it.binary }}" to "connect devrig to your AI agent",
         "devrig install config" to "print the mcp.json snippet for any other MCP client",
     )

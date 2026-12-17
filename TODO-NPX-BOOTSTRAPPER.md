@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: retire the :npx launcher. -->
 # TODO — npx bootstrapper, per-user lazy-fetch architecture
 
 > **NOTE (2026-06-18): the `:jdk-downloader` AND `:pgp-verifier` modules referenced below have been REMOVED.**
@@ -109,9 +110,9 @@ below:
 - The bridge protocol names remain `Npx*` and `/npx/v1/*` for compatibility
   with the IDE plugin. Do not rename those protocol DTOs/routes as part of a
   bootstrapper change unless there is a separate compatibility plan.
-- A future npm bootstrapper should launch the Kotlin `devrig` binary. The
-  temporary stub contract is `DEVRIG_KOTLIN_LAUNCHER=<path-to-devrig> npx
-  devrig ...`.
+- The `:npx` TypeScript launcher stub (`DEVRIG_KOTLIN_LAUNCHER=<path-to-devrig>
+  npx devrig ...`) was removed in December 2026: devrig ships as a ZIP, not
+  through npm. A future npm bootstrapper would be a new module.
 
 Status: **planned, not started.** The current `:npx-kt` distZip
 requires a pre-installed JVM. The bootstrapper is the planned place for

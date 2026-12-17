@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; say who maintains this fork; align the docs with the fork rules; link the upstream provenance record. -->
 # Contributing to MCP Steroid
 
 We welcome contributions to MCP Steroid! Whether you are fixing a bug, adding a feature,
@@ -18,7 +19,7 @@ improving tests, or enhancing documentation, your help makes the project better 
 - **Feature implementations** linked to an existing issue
 - **Documentation improvements** that clarify usage or architecture
 - **Scenario submissions** -- share reproducible test scenarios from real repositories
-  (see [Support the Project](https://devrig.dev/docs/need-your-experiments-and-support/))
+  (see [Support This Fork](https://devrig.dev/docs/need-your-experiments-and-support/))
 
 ## Pull Request Guidelines
 
@@ -30,23 +31,83 @@ improving tests, or enhancing documentation, your help makes the project better 
 3. **Keep PRs focused** -- one logical change per PR. Avoid mixing refactoring with feature work.
 4. **Follow project conventions** -- read [CLAUDE.md](CLAUDE.md) for coding standards, banned
    patterns, and architectural guidelines.
-5. **Build and test locally** -- run `./gradlew build` and `./gradlew test` before submitting.
+5. **Build and test locally** -- run the scoped tasks for the modules you changed (see
+   [Development Setup](#development-setup)). Do not run `./gradlew test` at the repository root: it fans
+   out to every module, including the Docker suites, and can take hours.
 
 ## Development Setup
 
-- **JDK 25** or later (matches IDEA 2026.1's bundled JBR; build output targets **Java 21 bytecode** so the plugin also loads in JBR-21 IDEs like Android Studio)
-- **Gradle 8.11.1** (wrapper included)
+- **JDK 25** for the Gradle daemon and toolchain (matches the JetBrains Runtime bundled with IntelliJ IDEA
+  2026.1). The build output targets **Java 21 bytecode** (class-file version 65), so the plugin also loads in
+  IDEs that bundle a Java 21 runtime, such as Android Studio.
+- **Gradle 9.6.1** through the included wrapper (`./gradlew`); no separate Gradle install is needed.
 - **IntelliJ IDEA 2026.1+** recommended for development
-- **Docker** required for integration tests
+- **Docker** required for the integration tests
 
-Key Gradle tasks:
+Run the tasks for the modules you change:
 
-| Task | Description |
-|------|-------------|
-| `build` | Compile and run checks |
-| `test` | Run unit tests |
-| `buildPlugin` | Build the plugin ZIP |
-| `deployPlugin` | Hot-reload plugin into running IDE |
+| Task | What it does |
+|------|--------------|
+| `./gradlew :ij-plugin:test` | Plugin unit and in-process tests |
+| `./gradlew :ij-plugin:buildPlugin` | Build the plugin ZIP |
+| `./gradlew :ij-plugin:verifyBundledLibraries` | Check the plugin ZIP contents, including `EULA`, `NOTICE` and `LICENSE` |
+| `./gradlew :npx-kt:test` | devrig unit tests |
+| `./gradlew :npx-kt:verifyBundledLibraries` | Check the devrig ZIP contents |
+| `./gradlew :npx-kt:integrationTest` | devrig stdio tests (Docker) |
+| `./gradlew :website-gen:test` | Website generator tests |
+| `./gradlew :buildSrc:test` | Build-logic tests, including the change-notice check below |
+| `./gradlew deployPlugin` | Hot-reload the plugin into a running IDE |
+
+## Changing files that came from upstream
+
+This repository is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid), licensed
+under the Apache License, Version 2.0. Section 4 of that licence requires every file changed from the
+upstream version to carry a prominent notice saying so. `:buildSrc:test` (`UpstreamChangeNoticeTest`)
+compares each file with the upstream snapshot (commit `1c7128165`) and fails when a changed file has
+no notice. The [upstream provenance record](docs/upstream-provenance.md) documents that pin and how to
+check it against Git and GitHub.
+
+The notice is one comment line that starts with `Modified by the fork maintainers`, says when, and says what
+changed. Keep the original copyright header above it; never remove or rewrite inherited credits.
+
+Worked example: `npx-kt/src/main/kotlin/com/jonnyzzz/mcpSteroid/devrig/Cli.kt` was changed to print the
+upstream attribution in `devrig --version`. Its header becomes:
+
+```kotlin
+/* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: print the upstream attribution in devrig --version.
+package com.jonnyzzz.mcpSteroid.devrig
+```
+
+If the file already has a notice, extend its description instead of adding a second line. Use the comment
+syntax of the file and keep the file valid:
+
+| File type | Notice | Where |
+|---|---|---|
+| Kotlin, Gradle Kotlin DSL, Java | `// Modified by the fork maintainers in 2026: …` | after the copyright header |
+| Shell scripts, TOML, Makefile, `.gitignore` | `# Modified by the fork maintainers in 2026: …` | after the shebang, if any |
+| Markdown | `<!-- Modified by the fork maintainers in 2026: … -->` | after the Hugo front matter, if any |
+| Hugo templates (`.html`) | `{{/* Modified by the fork maintainers in 2026: … */}}` | first line |
+| XML | `<!-- Modified by the fork maintainers in 2026: … -->` | after the XML declaration, if any |
+| Plain-text legal files (`NOTICE`, `EULA`) | a visible `Modified by the fork maintainers in 2026: …` line | end of the file |
+
+A file that cannot hold a comment (`VERSION`) is listed instead in the "Files changed without an inline
+notice" section of `NOTICE`, which the test also checks. A file renamed or ported from upstream keeps the
+original header and gets a notice that names its upstream path. New files that did not come from upstream
+need no notice; their header names only their actual authors.
+
+### Review checklist
+
+- [ ] Every changed upstream file carries a notice that says what changed (`./gradlew :buildSrc:test`).
+- [ ] Original copyright headers and inherited credits are unchanged.
+- [ ] `NOTICE` still names both upstream repositories and credits the ported `VersionComparatorUtil` and
+      `VersionComparatorTest`.
+- [ ] `EULA`, `NOTICE` and `LICENSE` are changed only at the repository root; the plugin ZIP, the devrig ZIP and
+      the website copy them unchanged (`./gradlew :ij-plugin:verifyBundledLibraries :npx-kt:verifyBundledLibraries`).
+- [ ] Text that describes the project uses the fork statement, with the upstream link next to the "not affiliated
+      with, sponsored by, or endorsed by JetBrains" line, and the JetBrains product names from `CLAUDE.md`. See the [brand audit](docs/brand-usage.md).
+- [ ] `devrig --version` still prints the version alone on the first line (`./gradlew :npx-kt:test`).
+- [ ] The PR lists the scoped tasks that ran, the tested commit and anything that could not run.
 
 ## Reporting Issues
 

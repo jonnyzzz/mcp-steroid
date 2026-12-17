@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: add the devrig telemetry opt-out.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.jonnyzzz.mcpSteroid.logger
@@ -6,6 +7,7 @@ import com.jonnyzzz.mcpSteroid.testHelper.CloseableStack
 import com.posthog.server.PostHog
 import com.posthog.server.PostHogCaptureOptions
 import com.posthog.server.PostHogConfig
+import com.posthog.server.PostHogInterface
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -25,15 +27,18 @@ import kotlinx.coroutines.yield
 class DevrigBeacon(
     private val homePaths: HomePaths,
     lifetime: CloseableStack,
+    telemetry: String? = System.getenv("DEVRIG_TELEMETRY"),
+    disabled: Boolean = System.getProperty("devrig.beacon.disabled") == "true",
+    createClient: (PostHogConfig) -> PostHogInterface = { PostHog.with(it) },
 ) {
+    private val enabled = !disabled && !telemetry.equals("off", ignoreCase = true)
     private val log = logger<DevrigBeacon>()
 
     private val job = SupervisorJob().also { lifetime.registerCleanupAction { it.cancel() } }
     private val scope = CoroutineScope(CoroutineName("DevrigBeacon") + Dispatchers.IO + job)
 
     private val posthog by lazy {
-        // Opt-out for unit tests (set in :npx-kt:test) so they never reach PostHog over the network.
-        if (System.getProperty("devrig.beacon.disabled") == "true") return@lazy null
+        if (!enabled) return@lazy null
         try {
             val config = PostHogConfig
                 .builder("phc_IPtbjwwy9YIGg0YNHNxYBePijvTvHEcKAjohah6obYW")
@@ -47,7 +52,7 @@ class DevrigBeacon(
                 .sendFeatureFlagEvent(false)
                 .build()
 
-            val hog = PostHog.with(config)
+            val hog = createClient(config)
 
             lifetime.registerCleanupAction {
                 runCatching { hog.flush() }
@@ -113,6 +118,7 @@ class DevrigBeacon(
     }
 
     fun runHeartbeat() {
+        if (!enabled) return
         scope.launch {
             while (isActive) {
                 yield()

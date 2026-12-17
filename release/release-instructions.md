@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; call the project a fork of JetBrains/mcp-steroid; align the docs with the fork rules; link the provenance record and document the Marketplace authorization check. -->
 # MCP Steroid Release Instructions
 
 ## Repository Layout
@@ -26,7 +27,7 @@ the promoted version downloads and runs the install script (see
 `docs/updates-check/devrig-auto-update.md`). Two rules follow:
 
 1. **`version.json` may only ever change as part of Stage 7c** — after the GitHub release with the
-   plugin ZIP, the devrig ZIP, and the EULA is published and verified
+   plugin ZIP, the devrig ZIP, the EULA, NOTICE and LICENSE is published and verified
    (`release/scripts/verify-release-ready.sh`). There is no other legitimate path that changes the
    promoted version.
 2. **Never advance `website` inside a release window** — from the moment `VERSION` is bumped on
@@ -61,7 +62,7 @@ Correct order:
 2. Push to `origin/main` and sync to `jb/main`
 3. Build the plugin **and the devrig CLI zip** (one Gradle invocation, same git hash)
 4. Create tags on both remotes
-5. Create the GitHub release (attaches to existing tag) — plugin zip + devrig zip + EULA
+5. Create the GitHub release (attaches to existing tag) — plugin zip + devrig zip + EULA + NOTICE + LICENSE
 6. Upload to JetBrains Marketplace
 7. **Verify release readiness** (`release/scripts/verify-release-ready.sh`), then **advance the
    `website` branch** (merge `main → website`, push `origin website`) — this is what deploys the
@@ -88,7 +89,10 @@ those artifacts.
    release-notes file is `release/notes/<VERSION>.md`. Note `release/scripts/bump-version.sh`
    only understands `X.Y.Z` — for a two-component bump (e.g. `0.96` → `0.100`), edit `VERSION`
    and commit by hand.
-4. `~/.marketplace` token file exists (one-line JetBrains permanent token).
+4. Review the [upstream provenance record](../docs/upstream-provenance.md) and [brand audit](../docs/brand-usage.md).
+   Before a JetBrains Marketplace upload, confirm the distributor has permission for the specific
+   listing and channel. Stage 8 also requires a `~/.marketplace` token file (one-line JetBrains
+   permanent token).
 5. **Plugin verifier sanity check across all supported major IntelliJ versions.**
 
    ```bash
@@ -374,7 +378,7 @@ the tag already exists on the remote — drop `--target` from the `gh` command.
 gh release create "v<version>" \
   "ij-plugin/build/distributions/mcp-steroid-<version>.0-r-<gitHash>.zip" \
   "npx-kt/build/distributions/devrig-<version>.0-r-<gitHash>.zip" \
-  EULA \
+  EULA NOTICE LICENSE \
   --repo jonnyzzz/mcp-steroid \
   --notes-file "release/notes/<version>.md" \
   --title "v<version>"
@@ -385,10 +389,15 @@ it with HTTP 422. The release attaches to the existing tag automatically.
 
 **Assets**: The `gh` CLI uses each source filename as the asset name, so the release page
 carries `mcp-steroid-<version>.0-r-<gitHash>.zip` (plugin), `devrig-<version>.0-r-<gitHash>.zip`
-(devrig CLI), and `EULA`.
+(devrig CLI), `EULA`, `NOTICE` and `LICENSE`.
 
-**EULA**: The root `EULA` file is uploaded directly. The `gh` CLI uses the source
-filename as the asset name — it appears as `EULA` on the release page.
+**EULA / NOTICE / LICENSE**: The root `EULA`, `NOTICE` and `LICENSE` files are uploaded
+directly. The `gh` CLI uses the source filename as the asset name — they appear as `EULA`,
+`NOTICE` and `LICENSE` on the release page. `EULA` covers both ZIPs; `NOTICE` carries the
+attribution (this project is a fork of JetBrains/mcp-steroid and uses the IntelliJ Platform from
+JetBrains/intellij-community, Apache 2.0 §4(d)); `LICENSE` is the Apache License 2.0. The plugin
+and devrig ZIPs carry the same three files byte-for-byte, enforced by `verifyBundledLibraries`.
+There is no npm package: the five assets above are the whole release.
 
 **Immutable assets, editable body**: Once created, releases cannot have assets added —
 if an artifact is wrong, delete and recreate the release. The release **notes body**,
@@ -406,7 +415,7 @@ exists — and gate the push on the readiness check:
 
 ```bash
 # MANDATORY gate: release exists, is published (not draft/prerelease), and carries
-# mcp-steroid-<version>-*.zip + devrig-<version>-*.zip + EULA. Fails loudly otherwise.
+# mcp-steroid-<version>-*.zip + devrig-<version>-*.zip + EULA + NOTICE + LICENSE. Fails loudly otherwise.
 release/scripts/verify-release-ready.sh
 
 git fetch origin
@@ -540,6 +549,8 @@ The website template automatically renders an obsolete banner on older release p
 | `CONTRIBUTORS.md` | Contributor acknowledgements (update each release) |
 | `VERSION` | Current plugin version (`X.Y.Z`) |
 | `EULA` | End User License Agreement (uploaded to GitHub releases) |
+| `NOTICE` | Apache 2.0 attribution: fork of JetBrains/mcp-steroid + third-party code (in plugin/devrig ZIPs, on GitHub releases and the website) |
+| `LICENSE` | Apache 2.0 license text (in plugin/devrig ZIPs, on GitHub releases and the website) |
 | `npx-kt/build/distributions/devrig-<version>.0-r-<gitHash>.zip` | devrig CLI archive (`:npx-kt:distZip`); uploaded to GitHub releases |
 | `release/notes/<version>.md` | Release notes (used as GitHub release body) |
 | `release/scripts/bump-version.sh` | Version bump with rerun guard |

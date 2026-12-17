@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: use JetBrains product names consistently.
 package com.jonnyzzz.mcpSteroid.settings
 
 import com.intellij.icons.AllIcons
@@ -114,7 +115,7 @@ class McpSteroidConfigurable : BoundConfigurable(DISPLAY_NAME) {
                 // by the time a user got to something clickable they had read a dozen lines of prose.
                 row {
                     text(
-                        "One bridge between your agent and <b>every</b> IntelliJ IDE you have open. It survives " +
+                        "One bridge between your agent and <b>every</b> JetBrains IDE you have open. It survives " +
                             "IDE restarts and port changes, and can even start an IDE on demand for headless runs."
                     )
                 }

@@ -1,40 +1,18 @@
-# Third-Party Notices
+<!-- Modified by the fork maintainers in 2026: document the Windows x64 7-Zip payload and the build-only bootstrap tools. -->
+# Third-party notices
 
-The `intellij-downloader` module redistributes the following third-party software.
-
-## 7-Zip 23.01 (LGPL v2.1 or later)
+## 7-Zip 23.01
 
 Copyright (C) 1999-2023 Igor Pavlov.
 
-Bundled binaries:
+The devrig distribution and the `intellij-downloader` JAR ship `7z.exe`, `7z.dll` and
+the original `License.txt` from the official
+[7-Zip Windows x64 installer](https://www.7-zip.org/a/7z2301-x64.exe). The JAR carries them under
+`7z/win-x64/`, with a copy of the license at `7z/License.txt`. The devrig ZIP also includes
+`licenses/seven-zip/License.txt`. The license describes LGPL-2.1-or-later, the unRAR restriction and
+BSD-3-Clause portions of the DLL. The [corresponding 23.01 source](https://www.7-zip.org/a/7z2301-src.tar.xz)
+is published by Igor Pavlov.
 
-| Resource | Architecture | Source |
-|---|---|---|
-| `7z/linux-x64/7zz` | Linux x86_64 | https://www.7-zip.org/a/7z2301-linux-x64.tar.xz |
-| `7z/linux-arm64/7zz` | Linux aarch64 | https://www.7-zip.org/a/7z2301-linux-arm64.tar.xz |
-| `7z/mac/7zz` | macOS universal (x86_64 + arm64) | https://www.7-zip.org/a/7z2301-mac.tar.xz |
-
-The `7zz` console executable is the **full** version of 7-Zip (NSIS, DMG, and other
-container formats supported). It is invoked as a separate process by
-`com.jonnyzzz.mcpSteroid.ideDownloader.SevenZipLocator` to extract Windows IDE
-installers (NSIS `.exe`).
-
-The 7-Zip license text is published at <https://www.7-zip.org/license.txt> and
-also shipped alongside each binary at `7z/<platform>/License.txt` (and at the top
-level `7z/License.txt`) in this JAR.
-
-### LGPL v2.1+ compliance
-
-* 7-Zip is **dynamically used as an external executable** (forked and run by
-  `SevenZipLocator.locate()`). No 7-Zip code is linked into our codebase.
-* This satisfies LGPL §6: end-users can replace the bundled binary by dropping a
-  different `7zz` build into `~/.cache/mcp-steroid/7z/<hash>/7zz` or by placing
-  `7z` / `7za` / `7zz` on `PATH` (the locator prefers PATH when present).
-* On Windows hosts no 7-Zip binary is bundled — the locator falls back to PATH
-  lookup, so users supply their own 7-Zip installation.
-
-### Source code
-
-The 7-Zip source is published by Igor Pavlov at <https://www.7-zip.org/download.html>.
-The corresponding source archive for the bundled version is
-<https://www.7-zip.org/a/7z2301-src.tar.xz>.
+The build uses Unix `7zz` or the Windows `7zr.exe` and `7za.exe` bootstrap tools to extract that
+Windows payload. They do not ship as part of this distribution. On Unix, runtime 7-Zip discovery
+uses a system installation. See the [bundled license index](../npx-kt/src/main/dist/licenses/README.md).

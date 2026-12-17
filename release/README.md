@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; align the docs with the fork rules. -->
 ## Release Automation Workspace
 
 This directory contains release orchestration assets for `mcp-steroid`:
@@ -34,7 +35,7 @@ For a quick release without the full Docker build matrix, use Claude Code agents
    gh release create "v<version>" \
      ij-plugin/build/distributions/mcp-steroid-*.zip \
      npx-kt/build/distributions/devrig*-*.zip \
-     EULA \
+     EULA NOTICE LICENSE \
      --repo jonnyzzz/mcp-steroid \
      --target "$(git -C website rev-parse HEAD)" \
      --title "<version>" \
@@ -43,7 +44,7 @@ For a quick release without the full Docker build matrix, use Claude Code agents
    Glob caveat: `devrig*-*.zip` also matches stale local dev builds
    (`devrig-<version>.19999-SNAPSHOT-<hash>.zip`). Ensure a clean `build/distributions`
    (the `clean` in step 3 handles this) or name the release zip explicitly.
-   **EULA handling**: The `gh` CLI uses the source filename as the asset name. The root `EULA` file is uploaded directly.
+   **EULA / NOTICE / LICENSE handling**: The `gh` CLI uses the source filename as the asset name. The root `EULA`, `NOTICE` and `LICENSE` files are uploaded directly. A release has exactly five assets: the plugin ZIP, the devrig ZIP, `EULA` (terms for both ZIPs), `NOTICE` (attribution: this project is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid) and uses the IntelliJ Platform from [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community), Apache 2.0 §4(d)) and `LICENSE` (Apache 2.0). Both ZIPs carry the same three files byte-for-byte, enforced by `verifyBundledLibraries`. There is no npm package.
 5. **Upload to JetBrains Marketplace**:
    ```bash
    release/scripts/publish-marketplace.sh ij-plugin/build/distributions/mcp-steroid-*.zip
@@ -145,7 +146,7 @@ Custom plugin repository URL: `https://devrig.dev/updatePlugins.xml`
 
 - [ ] VERSION bumped in both repos (main + website)
 - [ ] Release tags created in both repos (`git tag -a "v<version>"`)
-- [ ] GitHub release has both assets: plugin ZIP + EULA
+- [ ] GitHub release has all assets: plugin ZIP + devrig ZIP + EULA + NOTICE + LICENSE
 - [ ] Plugin uploaded to JetBrains Marketplace (`release/scripts/publish-marketplace.sh`)
 - [ ] Website homepage version and whatsnew updated (`hugo.toml`)
 - [ ] Older GitHub releases marked obsolete (prepend banner pointing to latest)

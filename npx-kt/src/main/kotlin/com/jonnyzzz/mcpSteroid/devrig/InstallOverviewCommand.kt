@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: use the mixed-vendor IDE family name in the install overview.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.jonnyzzz.mcpSteroid.aiAgents.AiAgentCli
@@ -66,7 +67,7 @@ fun renderInstallOverview(detected: Map<AiAgentCli, Path?>): String = buildStrin
             ?: "${agent.binary} CLI not found on PATH"
         appendLine("  ${agent.binary.padEnd(8)} register devrig as the mcp-steroid MCP server in ${agent.displayName} ($status)")
     }
-    appendLine("  ${"plugin".padEnd(8)} install the MCP Steroid plugin into locally-running JetBrains IDEs")
+    appendLine("  ${"plugin".padEnd(8)} install the MCP Steroid plugin into locally running IntelliJ-based IDEs")
     appendLine("  ${"devrig".padEnd(8)} re-register devrig's own launcher and PATH, then print the next steps")
     appendLine("  ${"config".padEnd(8)} print the manual MCP configuration: the stdio mcpServers JSON (mcp.json)")
     appendLine("  ${"".padEnd(8)} snippet plus per-agent mcp-add commands")

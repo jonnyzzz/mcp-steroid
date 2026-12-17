@@ -1,3 +1,4 @@
+// Modified by the fork maintainers in 2026: retire the :npx launcher.
 pluginManagement {
     repositories {
         // TeamCity-only: redirector first — the TC Mac farm's shared egress IP is 429-throttled
@@ -116,7 +117,6 @@ include(":test-integration")
 include(":test-integration-agent-launch")
 include(":test-experiments")
 
-include(":npx")
 include(":npx-kt")
 
 include(":installer-gen")

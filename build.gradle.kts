@@ -1,9 +1,9 @@
+// Modified by the fork maintainers in 2026: retire the :npx launcher.
 @file:Suppress("HasPlatformType")
 
 plugins {
     id("de.undercouch.download") version "5.6.0" apply false
     id("org.jetbrains.intellij.platform") version "2.18.1" apply false
-    id("com.github.node-gradle.node") version "7.1.0" apply false
     kotlin("jvm") version "2.3.20" apply false
     kotlin("plugin.serialization") version "2.3.20" apply false
 }
@@ -242,7 +242,7 @@ val buildPluginOnCI = tasks.register("buildPluginOnCI") {
  * * `test-helper` — pure-test plumbing (Docker reaper, etc.); not exercised by the plugin.
  * * `test-integration` — Docker-based smoke matrix; runs on its own dedicated TC config.
  * * `test-experiments` — long-running experimental Docker tests; ditto.
- * * `npx`, `npx-kt` — standalone devrig (the stdio MCP entrypoint). NOT part of the
+ * * `npx-kt` — standalone devrig (the stdio MCP entrypoint). NOT part of the
  *   per-OS plugin matrix, but covered by its own [ciDevrigTests] aggregator
  *   (`:npx-kt:test` + `:npx-kt:integrationTest`) on a dedicated TeamCity build config,
  *   since devrig now ships as a release artifact and is the agent's stdio entrypoint.
@@ -254,7 +254,6 @@ val nonPluginTestSubprojects = setOf(
     "test-helper",
     "test-integration",
     "test-experiments",
-    "npx",
     "npx-kt",
 )
 

@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains".
 package com.jonnyzzz.mcpSteroid.devrig.cli
 
 import com.jonnyzzz.mcpSteroid.testHelper.CloseableStackHost
@@ -74,14 +75,15 @@ class CliOptionsIntegrationTest {
     // ------------------------------ --version -------------------------------
 
     @Test
-    fun `--version prints a single non-empty line on stdout`() {
+    fun `--version prints the version line then the upstream notice on stdout`() {
         val r = runLauncher("--version")
         assertEquals(0, r.exitCode, "--version must exit 0; stdout=\n${r.stdout}\nstderr=\n${r.stderr}")
         assertTrue(r.stderr.isBlank(), "--version must keep stderr clean; got:\n${r.stderr}")
         val lines = r.stdout.trimEnd().lines()
-        assertEquals(1, lines.size,
-            "--version must be a single line; got ${lines.size} lines:\n${r.stdout}")
-        assertTrue(lines.single().isNotBlank(), "--version line must be non-empty")
+        assertTrue(Regex("^\\d+\\.\\d+\\S*$").matches(lines.first()),
+            "--version line 1 must be the bare version (scripts read `head -1`); got:\n${r.stdout}")
+        assertTrue(lines.drop(1).any { it.contains("https://github.com/JetBrains/mcp-steroid") },
+            "--version must name the upstream repository after the version line; got:\n${r.stdout}")
     }
 
     @Test

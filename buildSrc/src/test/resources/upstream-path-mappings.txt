@@ -1,0 +1,11 @@
+# Reviewed mappings for moves that Git rename/copy detection gets wrong, read by the history-aware
+# change-notice check (:buildSrc:upstreamHistoryTest, see docs/upstream-provenance.md).
+#
+#   moved <upstream path> -> <fork path>
+#       The fork file derives from the upstream file, but Git does not pair them (for example, a move with
+#       heavy edits). The fork file must carry a change notice that names the upstream path.
+#   not-derived <upstream path> -> <fork path>
+#       Git pairs the two as a rename or copy, but the fork file does not derive from the upstream file
+#       (for example, a short boilerplate file). The check fails once Git stops reporting the pair.
+#
+# Put the reason and the reviewer in a comment line above each entry. Paths are repository paths with '/'.

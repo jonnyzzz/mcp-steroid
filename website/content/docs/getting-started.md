@@ -4,15 +4,16 @@ description: "Install devrig, register your AI agent, and add the MCP Steroid pl
 weight: 10
 group: "Getting Started"
 ---
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; classify Android Studio as an IntelliJ-based IDE. -->
 
 ## What is devrig?
 
 **devrig** is the product you install: a small command-line tool that connects your
-AI coding agent (Claude Code, Codex, or Gemini) to a real JetBrains IDE. It brings its
+AI coding agent (Claude Code, Codex, or Gemini) to a supported IntelliJ-based IDE. It brings its
 own runtime, registers itself with your agent, and bridges the agent's calls to the
 IDE — no manual MCP wiring.
 
-devrig reaches the IDE through **MCP Steroid**, a JetBrains IDE plugin that exposes the
+devrig reaches the IDE through **MCP Steroid**, an IntelliJ Platform plugin that exposes the
 IDE's real semantic actions — typed refactors, inspections, the debugger, and test runs.
 You install devrig; devrig uses MCP Steroid.
 
@@ -45,7 +46,7 @@ backend, it installs the matching MCP Steroid plugin into that isolated backend 
 
 ### Requirements
 
-- A JetBrains IDE — IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, or Android Studio
+- An IntelliJ-based IDE such as IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, or Android Studio
 - A standard desktop IDE runs with a real display: the normal GUI on macOS/Windows, or under Xvfb (a
   virtual X display) on Linux/CI. A devrig-managed IntelliJ IDEA Ultimate 2026.2 backend may instead run
   as a supported frontendless Remote Development backend. Only plain non-backend headless mode is
@@ -65,8 +66,8 @@ codex exec "List all open projects using steroid_list_projects"
 gemini "List all open projects using steroid_list_projects"
 ```
 
-If you see your open IntelliJ projects, the connection works and your agent can now use all
-MCP Steroid capabilities. We recommend asking your agent to use IntelliJ APIs and the IDE
+If you see the projects open in your IDE, the connection works and your agent can now use all
+MCP Steroid capabilities. We recommend asking your agent to use IntelliJ Platform APIs and the IDE
 while it works.
 
 An empty project list is valid when no IDE/project is open yet. The agent can discover downloadable
@@ -76,7 +77,7 @@ backends, download one, and call `steroid_open_project`; managed backends start 
 
 **MCP server not starting**
 
-- Check that IntelliJ is running
+- Check that the IDE is running
 - Verify `.idea/mcp-steroid.md` exists in your project
 - Check the registry key: `Help > Find Action > Registry...` → `mcp.steroid.server.port`
 
@@ -87,7 +88,7 @@ If port 6315 is in use, change it:
 1. Go to `Help > Find Action > Registry...`
 2. Search for `mcp.steroid.server.port`
 3. Set a different port (e.g., 6316)
-4. Restart IntelliJ
+4. Restart the IDE
 5. Update your MCP client with the new URL from `.idea/mcp-steroid.md`
 
 **Plain headless IDE (unsupported)**

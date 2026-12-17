@@ -1,6 +1,51 @@
 MCP Steroid (devrig)
 https://github.com/jonnyzzz/mcp-steroid
 
+This software is a fork of the JetBrains/mcp-steroid repository:
+https://github.com/JetBrains/mcp-steroid
+
+Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
+Copyright 2025-2026 JetBrains
+
+The JetBrains/mcp-steroid repository is licensed under the Apache
+License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+This software contains modifications that are not part of that
+repository; the Git history of https://github.com/jonnyzzz/mcp-steroid
+records every change.
+
+This software is not affiliated with, sponsored by, or endorsed by
+JetBrains. JetBrains, IntelliJ IDEA, IntelliJ Platform, and
+other JetBrains product names are trademarks or registered trademarks
+of JetBrains.
+
+----------------------------------------------------------------------
+
+Files changed without an inline notice
+
+Each file this fork changed from JetBrains/mcp-steroid commit
+1c71281651238ddff5b19e11c00ebf0dafe05f93 carries a "Modified by the fork
+maintainers" notice, except these files, which cannot hold a comment:
+
+- VERSION (the release version, changed for this fork's releases)
+
+----------------------------------------------------------------------
+
+IntelliJ Platform
+https://github.com/JetBrains/intellij-community
+
+The MCP Steroid plugin uses IntelliJ Platform APIs. The plugin and devrig
+include a modified Kotlin port of VersionComparatorUtil, and the test
+sources include a modified Kotlin port of VersionComparatorTest, both
+from that repository and credited in the next section. The IDE itself is
+supplied separately and is subject to the terms accompanying the selected
+build.
+
+devrig can download an IDE for the plugin to run in. A downloaded IDE is
+not part of this distribution and is subject to the terms accompanying
+the selected build.
+
+----------------------------------------------------------------------
+
 This software includes code from IntelliJ IDEA
 Copyright (C) JetBrains s.r.o.
 https://www.jetbrains.com/idea/
@@ -14,3 +59,5 @@ notices describing the modifications made:
   (from platform/util-rt/src/com/intellij/util/text/VersionComparatorUtil.java)
 - mcp-core/src/test/kotlin/com/jonnyzzz/mcpSteroid/util/text/VersionComparatorTest.kt
   (from platform/util/testSrc/com/intellij/util/text/VersionComparatorTest.java)
+
+Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; describe the IntelliJ Platform use; list the files changed without an inline notice.

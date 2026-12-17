@@ -1,3 +1,4 @@
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; retire the :npx launcher; align the docs with the fork rules. -->
 # CLAUDE.md, AGENTS.md
 
 Guidance for Claude Code when working with this repository. **Instructions here override default behavior.**
@@ -20,6 +21,49 @@ purpose; the **IntelliJ capability** surface stays full, exposed via
 combination — `steroid_execute_code` reaches every IDE API, and the
 `mcp-steroid://` prompt corpus teaches the agent how. New tools and new
 context methods are not the lever.
+
+## Naming JetBrains products and the upstream repository
+
+This repository is a fork of https://github.com/JetBrains/mcp-steroid (Apache 2.0). The product ships as
+two ZIPs, the MCP Steroid plugin and the devrig CLI (no npm package), and every GitHub release has five
+assets: both ZIPs plus the repo-root `EULA` (terms for both ZIPs), `NOTICE` (attribution) and `LICENSE`
+(Apache 2.0). There is one copy of each legal file, at the root; the ZIPs and the website copy them
+byte-for-byte (`verifyBundledLibraries`, `:website-gen:generateWebsite`). `NOTICE` names both upstream
+repositories (JetBrains/mcp-steroid and https://github.com/JetBrains/intellij-community) and credits the
+ported `VersionComparatorUtil`/`VersionComparatorTest`; `checkPackagedLegalFiles` (buildSrc) fails the bundled-file checks without them, or when
+a packaged copy differs from the root file.
+
+- **Fork statement** — use it wherever the project describes itself (README, plugin description and its
+  `updatePlugins.xml` copy, website footer/home/devrig page, support pages, `devrig --version`): "Eugene
+  Petrenko maintains this fork of JetBrains/mcp-steroid. The upstream source is licensed under the Apache
+  License, Version 2.0. This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See
+  LICENSE and NOTICE for licensing and attribution." Keep the upstream link next to the disclaimer.
+  Support and sponsorship are support for this fork.
+- **Change notices (Apache 2.0 §4(b))** — a file changed from upstream commit `1c7128165` carries a
+  `Modified by the fork maintainers in <year>: <what changed>` comment (format table and worked example in
+  `CONTRIBUTING.md`). `:buildSrc:test` (`UpstreamChangeNoticeTest`) fails on a changed file without one.
+  Never edit inherited copyright headers.
+- **`devrig --version`** — version alone on line 1, then the notice lines; `--json` is one object with
+  `version` and `notice`; `devrig mcp` prints neither. Contract: `docs/devrig-cli-contract.md`.
+
+In user-facing text (README, website, plugin description, devrig help/output, release notes):
+
+- Spell names exactly: **JetBrains**, **IntelliJ IDEA**, **IntelliJ Platform**, **PyCharm**, **WebStorm**,
+  **GoLand**, **Rider**, **CLion**, **PhpStorm**, **RubyMine**, **DataGrip**, **RustRover**.
+- The IDE family is "JetBrains IDEs" (or "IntelliJ-based IDEs") — not "IntelliJ-family IDEs" or "IntelliJ IDEs".
+- The product is "IntelliJ IDEA" — never bare "IntelliJ" or "IDEA" (also "IntelliJ IDEA Ultimate").
+- APIs, PSI, plugins: "IntelliJ Platform API(s)", "IntelliJ Platform plugin".
+- The running IDE in generic steps: "the IDE" ("Restart the IDE", "the IDE's Registry").
+- No possessives or plurals of the marks ("the IntelliJ IDEA debugger", not "IntelliJ IDEA's debugger");
+  never put a JetBrains mark in our own product or plugin names.
+- The company is always plain **"JetBrains"** — never a legal-entity form ("JetBrains s.r.o.", "JetBrains
+  GmbH", …). Only exceptions, all legal text that must stay verbatim: retained upstream copyright notices
+  (the IntelliJ IDEA section of `NOTICE`, headers of files ported from IntelliJ IDEA) and the EULA's
+  definition of "JetBrains".
+- Non-affiliation wording: "not affiliated with, sponsored by, or endorsed by JetBrains."
+- Trademark line: "JetBrains, IntelliJ IDEA, IntelliJ Platform, … and other JetBrains product names are
+  trademarks or registered trademarks of JetBrains." (link jetbrains.com where HTML/Markdown allows).
+- Titles of external works (blog posts, videos) are quoted verbatim; historical release notes stay as published.
 
 ## Recursive context lookup (do this before sub-folder work)
 

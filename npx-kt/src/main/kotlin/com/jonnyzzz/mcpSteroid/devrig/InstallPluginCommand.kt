@@ -1,4 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
+// Modified by the fork maintainers in 2026: use the mixed-vendor IDE family name in the install status.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.jonnyzzz.mcpSteroid.devrig.monitor.DiscoveredIde
@@ -178,7 +179,7 @@ suspend fun installPluginIntoRunningIdes(
 
     if (candidates.isEmpty()) {
         if (targets.isEmpty()) {
-            out.println("No running JetBrains IDE answered on the scanned ports " +
+            out.println("No running IntelliJ-based IDE answered on the scanned ports " +
                 "(${describePortRanges(IntelliJPortDiscovery.DEFAULT_PORT_RANGES)}).")
             out.println("If an IDE is running, it may use a non-default port. Open it and retry, or install")
             out.println("from Settings -> Plugins -> Marketplace -> search \"MCP Steroid\" -> Install.")

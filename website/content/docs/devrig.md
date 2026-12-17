@@ -1,19 +1,25 @@
 ---
 title: "devrig CLI"
-description: "A standalone CLI that registers MCP Steroid with your AI Agent, bridges it to a running IDE, and can download and start a managed IntelliJ backend"
+description: "A standalone CLI that registers MCP Steroid with your AI Agent, bridges it to a running IDE, and can download and start a managed IntelliJ-based IDE backend"
 weight: 15
 group: "Getting Started"
 ---
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; document the CLI analytics opt-out; use the supported IDE family name for mixed-vendor compatibility. -->
 
-> **Independent open-source project.** MCP Steroid and devrig are independent
-> open-source projects. They are **not made by, endorsed by, or affiliated
-> with JetBrains s.r.o.** *IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider,
-> CLion, and JetBrains are trademarks of JetBrains s.r.o.*
+> Eugene Petrenko maintains this fork of
+> [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). The
+> upstream source is licensed under the Apache License, Version 2.0. This fork
+> is **not affiliated with, sponsored by, or endorsed by JetBrains.** See
+> [LICENSE](/LICENSE) and [NOTICE](/NOTICE) for licensing and attribution; the
+> binaries are distributed under the [EULA](/EULA).
+> *JetBrains, IntelliJ IDEA, IntelliJ Platform, PyCharm, WebStorm, GoLand, Rider,
+> CLion, and other JetBrains product names are trademarks or registered
+> trademarks of [JetBrains](https://www.jetbrains.com).*
 
 ## What is devrig?
 
 **devrig** is a small standalone command-line tool that connects your AI Agent
-to a JetBrains IDE running MCP Steroid — with no manual MCP configuration.
+to a supported IntelliJ-based IDE running MCP Steroid — with no manual MCP configuration.
 
 It does three jobs:
 
@@ -26,18 +32,18 @@ It does three jobs:
    bridge, every IDE.
 3. **Provisions an IDE.** `devrig backend download`, `devrig backend start`, and
    `devrig backend stop` download and run
-   a managed IntelliJ backend under devrig's home directory, so an agent can spin
+   a managed IntelliJ-based IDE backend under devrig's home directory, so an agent can spin
    up an IDE with no manual setup.
 
 ### One bridge, every IDE
 
-A single `devrig mcp` process connects your AI Agent to **all** the IntelliJ-family
+A single `devrig mcp` process connects your AI Agent to **all** the JetBrains
 IDEs running on your machine at once — each open on a different project — and can
 download and start more on demand:
 
 <figure style="margin:1.5rem 0;text-align:center;">
 <img src="/devrig-bridge.svg" alt="One devrig bridge connects your AI Agent to all running IDEs at once — and can start more" style="width:100%;max-width:720px;height:auto;border-radius:12px;">
-<figcaption style="color:#909090;font-size:0.85rem;margin-top:0.4rem;">One <code>devrig</code> process bridges your agent to every IntelliJ-family IDE running on the machine — and can start more.</figcaption>
+<figcaption style="color:#909090;font-size:0.85rem;margin-top:0.4rem;">One <code>devrig</code> process bridges your agent to supported IntelliJ-based IDEs running on the machine — and can start more.</figcaption>
 </figure>
 
 devrig is a Java application. The one-command installer downloads devrig
@@ -190,7 +196,7 @@ Re-registers devrig's stable launcher and user `PATH` entry.
 
 ### `devrig install plugin [--check]`
 
-Installs MCP Steroid into locally running JetBrains IDEs. `--check` lists the
+Installs MCP Steroid into locally running IntelliJ-based IDEs. `--check` lists the
 IDEs that would be asked without showing installation dialogs.
 
 ### `devrig backend [--json]`
@@ -260,6 +266,14 @@ Environment variables:
   bundled runtime. It overrides `JAVA_HOME` for the devrig process only.
 - `DEVRIG_JVM_OPTS` adds JVM options to the devrig launch, for example
   `-Xmx512m`.
+- `DEVRIG_TELEMETRY=off` disables devrig CLI analytics. Set it in the
+  environment that launches devrig, including the agent's MCP server
+  environment when using `devrig mcp`. The JVM option
+  `-Ddevrig.beacon.disabled=true` also disables CLI analytics. The plugin
+  uses its own `mcp.steroid.analytics.enabled` registry key inside each IDE.
+- `DEVRIG_NO_AUTO_UPDATE=1` disables automatic devrig installation of
+  updates for that process. Passive version checks are independent of CLI
+  analytics.
 
 ## Example: an agent provisions an IDE
 
@@ -308,7 +322,7 @@ requirement: wait until the requested path appears in `steroid_list_projects`, k
 `project_name`, then trigger and await Maven/Gradle import before indexed semantic work. If an attended
 frontend exists, `steroid_list_windows` remains useful for dialogs and indexing progress.
 
-The native frontendless launcher is intentionally limited to IDEA Ultimate baseline 262. Other managed
+The native frontendless launcher is intentionally limited to IntelliJ IDEA Ultimate baseline 262. Other managed
 products/build lines currently use their standard launcher and may still need a display/Xvfb.
 
 ## Next Steps
