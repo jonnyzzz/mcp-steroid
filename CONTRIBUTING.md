@@ -1,4 +1,4 @@
-<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; say who maintains this fork; align the docs with the fork rules. -->
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; say who maintains this fork; align the docs with the fork rules; link the upstream provenance record. -->
 # Contributing to MCP Steroid
 
 We welcome contributions to MCP Steroid! Whether you are fixing a bug, adding a feature,
@@ -63,8 +63,9 @@ Run the tasks for the modules you change:
 This repository is a fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid), licensed
 under the Apache License, Version 2.0. Section 4 of that licence requires every file changed from the
 upstream version to carry a prominent notice saying so. `:buildSrc:test` (`UpstreamChangeNoticeTest`)
-compares each file with the upstream snapshot it was forked from (commit `1c7128165`) and fails when a
-changed file has no notice.
+compares each file with the upstream snapshot (commit `1c7128165`) and fails when a changed file has
+no notice. The [upstream provenance record](docs/upstream-provenance.md) documents that pin and how to
+check it against Git and GitHub.
 
 The notice is one comment line that starts with `Modified by the fork maintainers`, says when, and says what
 changed. Keep the original copyright header above it; never remove or rewrite inherited credits.
@@ -104,7 +105,7 @@ need no notice; their header names only their actual authors.
 - [ ] `EULA`, `NOTICE` and `LICENSE` are changed only at the repository root; the plugin ZIP, the devrig ZIP and
       the website copy them unchanged (`./gradlew :ij-plugin:verifyBundledLibraries :npx-kt:verifyBundledLibraries`).
 - [ ] Text that describes the project uses the fork statement, with the upstream link next to the "not affiliated
-      with, sponsored by, or endorsed by JetBrains" line, and the JetBrains product names from `CLAUDE.md`.
+      with, sponsored by, or endorsed by JetBrains" line, and the JetBrains product names from `CLAUDE.md`. See the [brand audit](docs/brand-usage.md).
 - [ ] `devrig --version` still prints the version alone on the first line (`./gradlew :npx-kt:test`).
 - [ ] The PR lists the scoped tasks that ran, the tested commit and anything that could not run.
 

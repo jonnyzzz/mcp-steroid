@@ -1,4 +1,4 @@
-<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; call the project a fork of JetBrains/mcp-steroid; align the docs with the fork rules. -->
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; call the project a fork of JetBrains/mcp-steroid; align the docs with the fork rules; link the provenance record and document the Marketplace authorization check. -->
 # MCP Steroid Release Instructions
 
 ## Repository Layout
@@ -89,7 +89,10 @@ those artifacts.
    release-notes file is `release/notes/<VERSION>.md`. Note `release/scripts/bump-version.sh`
    only understands `X.Y.Z` — for a two-component bump (e.g. `0.96` → `0.100`), edit `VERSION`
    and commit by hand.
-4. `~/.marketplace` token file exists (one-line JetBrains permanent token).
+4. Review the [upstream provenance record](../docs/upstream-provenance.md) and [brand audit](../docs/brand-usage.md).
+   Before a JetBrains Marketplace upload, confirm the distributor has permission for the specific
+   listing and channel. Stage 8 also requires a `~/.marketplace` token file (one-line JetBrains
+   permanent token).
 5. **Plugin verifier sanity check across all supported major IntelliJ versions.**
 
    ```bash

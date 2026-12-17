@@ -1,4 +1,4 @@
-<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; align the docs with the fork rules. -->
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; align the docs with the fork rules and explain the local release preview. -->
 # MCP Steroid Website
 
 This directory contains the Hugo source for the MCP Steroid website at https://devrig.dev (the site's
@@ -99,6 +99,15 @@ make dev
 make build
 ```
 
+## Preview a release with local archives
+
+Build the plugin and devrig ZIPs, then pass both local paths to
+`sh website/scripts/preview-release.sh PLUGIN_ZIP DEVRIG_ZIP` from the repository root.
+With the pinned Hugo Docker image, Gradle and Python 3.11+, this renders the site and runs
+the legal, asset, attribution and download-link checks. The command prints a temporary
+directory for inspection. It uses fixture release metadata, the real local archive
+files and the production renderers. The installer JDK URLs use `example.invalid`.
+
 ## Publishing
 
 Do not publish by hand. Merge `main` into the `website` branch once the matching GitHub release
@@ -150,7 +159,7 @@ the plugin is the stable secondary path. Conventions established for that:
   into the page gradient, and keep the `viewBox` tight (currently `0 0 780 280`).
 
 - **Social/OG preview image.** `og:image` / `twitter:image` (in `layouts/_default/baseof.html`)
-  point to **`static/og-devrig.png`** (1200×630) — a branded card built FROM the bridge diagram
+  point to **`static/og-devrig.png`** (2400×1260, 1200×630 at 2×) — a branded card built FROM the bridge diagram
   (MCP Steroid logo + name + `devrig` badge + slogan + the diagram). The older `og-image.png` /
   `og-image.svg` are **kept in place** but are no longer the active preview. To regenerate
   `og-devrig.png`: render an HTML composition with Playwright (`page.setContent(...)`,

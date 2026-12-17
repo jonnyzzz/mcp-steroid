@@ -80,7 +80,7 @@ All rights not expressly granted to You in this EULA are reserved by the Develop
 - remove, obscure, or alter any copyright or proprietary notices in the Plugin Binaries;
 - sublicense any rights to the Plugin;
 - redistribute the Plugin Binaries without prior written authorization from the Developer;
-- attempt to circumvent, disable, or interfere with the update check mechanism;
+- interfere with the operation of the Update Server;
 - use the Plugin in violation of applicable laws or third-party rights; or
 - use the Plugin to execute code, scripts, or actions that You do not have the
   legal right or authorization to run.
@@ -99,32 +99,29 @@ for that component.
 
 3. Update Checks and Network Communication
 
-3.1. Automatic Update Checks. The Plugin periodically communicates with the
-Update Server at https://devrig.dev to:
-- Check for available Plugin updates;
-- Retrieve version information;
-- Notify You of newer Plugin Builds.
-devrig can also download and install a newer devrig build. Set the
-DEVRIG_NO_AUTO_UPDATE environment variable to "yes" to turn that off; the update
-notice remains.
+3.1. Update Checks. MCP Steroid periodically checks https://devrig.dev for
+new plugin versions and can display an update notice. The
+`mcp.steroid.updates.enabled` registry key controls this check in the IDE.
+devrig checks for available versions separately and can download and install
+a newer devrig build during an MCP session. Set `DEVRIG_NO_AUTO_UPDATE=1`
+to stop automatic installation. The passive version check may still run.
 
-3.2. Data Transmitted. During update checks, the following information is
-transmitted to the Update Server:
-- Current Plugin or devrig version;
-- JetBrains Product build number (by the MCP Steroid plugin only).
+3.2. Data Transmitted. MCP Steroid sends the IDE build in the version
+request and the plugin version and IDE build in the User-Agent. devrig
+sends the devrig version in the User-Agent and a timestamp in the version
+request to avoid cached responses. Automatic installation can also retrieve
+an installer from the Update Server and download the binary and runtime
+from their configured download hosts.
 
-3.3. Consent. By installing and using the Plugin, You consent to these automatic
-update checks and the transmission of the information described above. The
-update check functionality is integral to the Plugin's operation.
+3.3. Controls. Update requests use the settings in Section 3.1. Analytics
+events about automatic installation use the separate controls in Section 9.1.
 
-3.4. Privacy. The update check mechanism is not intended to collect personal data.
-Standard server logs (if any) may include technical connection metadata such as
-IP address, timestamps, and request headers. For detailed privacy practices, see
-the Documentation.
+3.4. Connection Metadata. Server logs may include the IP address,
+request timestamp, and request headers.
 
 3.5. Network Availability. You are responsible for your network configuration,
-security settings, and any data charges. If update checks cannot reach the Update
-Server, the Plugin may not function correctly or may stop functioning.
+security settings, and any data charges. Unavailable update servers can
+delay update notices or automatic installation.
 
 4. Code Execution, Data, and Security
 
@@ -250,34 +247,38 @@ warranties regarding third-party components.
 
 9.1. Third-Party Analytics Services
 
-The Plugin and its website use third-party analytics services to improve the
-product and prioritize development. The analytics are minimalistic and
-privacy-conscious.
+The MCP Steroid plugin, devrig CLI, and website use third-party analytics.
 
-(a) PostHog (https://posthog.com). The MCP Steroid plugin uses PostHog as a
-server-side analytics service. It may collect and send the following technical
-event data:
-- JetBrains IDE build, version, and product code;
-- Plugin version;
-- A random analytics identifier stored in the IDE settings;
-- An anonymous project identifier (random UUID, not the project name);
-- Plugin usage events: plugin startup, MCP session start (the MCP client and
-  server names and versions), exec_code calls (success/error), feedback ratings
-  and scores, and devrig setup steps.
-You may opt out of the plugin analytics by disabling the
-`mcp.steroid.analytics.enabled` registry key in the IDE.
+(a) MCP Steroid sends analytics to PostHog at https://us.i.posthog.com.
+Events include a timestamp, IDE build, version and product code, plugin
+version, and a random identifier stored in the IDE's application settings.
+Project-scoped events also carry a random identifier stored in that project's
+IDE settings. Events include startup, heartbeat, MCP session initialization
+(client and server names, versions and protocol versions), code execution
+outcome (success or error), and feedback (score and context). When devrig
+onboarding or installation runs in the IDE, events may include install state,
+the action selected, and installer success, exit code, timeout, cancellation
+and elapsed time. The `mcp.steroid.analytics.enabled` registry key controls
+plugin analytics in both locally installed and devrig-managed IDEs.
 
-(b) devrig uses PostHog in the same way. It may send its version, a random
-identifier stored in the devrig home folder (~/.mcp-steroid), and usage events:
-start (with the start mode), a periodic heartbeat, and feedback scores.
+(b) devrig sends analytics to PostHog at https://us.i.posthog.com. Events
+include a timestamp, devrig version, and a random identifier stored in
+`~/.mcp-steroid/.devrig-user-id`. Events include startup mode, heartbeat,
+MCP session initialization (client and server names, versions and protocol
+versions), code execution outcome (success or error), feedback (score and
+context), and self-update start, completion or failure (target version and,
+when available, installer exit code). Set `DEVRIG_TELEMETRY=off` in the
+devrig process environment or `-Ddevrig.beacon.disabled=true` on its JVM
+to turn off CLI analytics. Either setting prevents devrig from initializing
+its analytics client, creating the analytics identifier, or sending analytics
+events. Existing identifiers stay on disk. The IDE registry key and browser
+analytics are controlled separately.
 
-No personally identifiable information is collected by these analytics features.
-
-(c) Website analytics. The website at https://devrig.dev uses Cloudflare Web
-Analytics (https://www.cloudflare.com/web-analytics/), which does not use
-client-side state such as cookies and does not track individuals across sites,
-and PostHog, which may store a random identifier in a cookie or in the local
-storage of Your browser.
+(c) The website at https://devrig.dev loads Cloudflare Web Analytics
+(https://www.cloudflare.com/web-analytics/) and PostHog. Cloudflare Web
+Analytics measures traffic and performance. The website's PostHog browser
+client connects to https://us.i.posthog.com and may store a browser identifier
+in a cookie or local storage.
 
 10. Termination
 
@@ -327,4 +328,4 @@ download, install, or use after the effective date of the changes.
 the Plugin's official website at https://devrig.dev or the issue tracker at
 https://github.com/jonnyzzz/mcp-steroid/issues.
 
-Modified by the fork maintainers in 2026: cover devrig and keep the open-source rights.
+Modified by the fork maintainers in 2026: cover devrig, keep the open-source rights, and describe analytics and update requests and controls.

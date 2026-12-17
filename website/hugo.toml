@@ -1,5 +1,5 @@
 # Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com)
-# Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently.
+# Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; remove a historical support claim from the demos summary.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -98,7 +98,7 @@ staticDir = ['static', 'build/generated-static']
 
 [[params.whatsnew]]
   date = "2026-04-08"
-  text = "v0.92.0 released — Open source (Apache 2.0), JetBrains-supported, critical classpath fix (#16), exact error locations"
+  text = "v0.92.0 released — Open source (Apache 2.0), critical classpath fix (#16), exact error locations"
 
 [[params.whatsnew]]
   date = "2026-03-28"

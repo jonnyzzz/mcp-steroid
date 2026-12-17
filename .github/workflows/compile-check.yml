@@ -118,10 +118,9 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # All buildSrc tests use injected fetchers and local fixtures; none reaches a vendor service.
-      # `test` holds the offline checks (UpstreamChangeNoticeTest, PackagedLegalFilesTest,
-      # BuildScriptIncrementalInputsTest, UpstreamProvenanceTest, ...); `upstreamHistoryTest` the
-      # history-aware ones. Both tasks never track state, so their results cannot come from a cache.
+      # The build-logic suite includes snapshot checks and a live JetBrains product-feed test.
+      # `upstreamHistoryTest` verifies the pinned Git objects and checks notices across renames and copies.
+      # Both tasks never track state, so their results cannot come from a cache.
       - name: Run buildSrc tests
         run: ./gradlew -p buildSrc test upstreamHistoryTest --continue --no-daemon --stacktrace
 

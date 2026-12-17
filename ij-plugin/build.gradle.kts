@@ -1,4 +1,4 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte and verify the bundled dependency license index.
 @file:Suppress("HasPlatformType")
 
 import com.jonnyzzz.mcpSteroid.gradle.*
@@ -604,6 +604,8 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
             rootProject.projectDir,
             mapOf("the plugin ZIP" to legalFilesInZip(zip.readBytes(), pluginPrefix)),
         )
+
+        checkBundledLicenseIndex(rootProject.file("npx-kt/src/main/dist/licenses/README.md").readText(), "plugin", pluginVersion, allFiles)
 
         val ocrFiles = allFiles.filter { it.startsWith("ocr-tesseract/") }.toSortedSet()
         check(ocrFiles.contains("ocr-tesseract/bin/ocr-tesseract:X")) { "ocr-tesseract must be included in " + ocrFiles.joinToString { "\n $it" } }

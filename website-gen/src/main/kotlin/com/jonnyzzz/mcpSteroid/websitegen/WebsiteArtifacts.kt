@@ -1,5 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
-// Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; make DESCRIPTION_HTML public for the alignment test.
+// Modified by the fork maintainers in 2026: use JetBrains product names consistently; use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; make DESCRIPTION_HTML public and reuse the artifact writer in the local preview.
 package com.jonnyzzz.mcpSteroid.websitegen
 
 import com.jonnyzzz.mcpSteroid.installer.KtorHttpFetcher
@@ -215,23 +215,29 @@ fun main(argv: Array<String>) {
     fun req(k: String) = m[k] ?: error("required --$k not provided")
     val version = req("version")
     val outDir = Path.of(req("out-dir"))
-    Files.createDirectories(outDir)
-
-    // version.json — the only published field is version-base. Encoded via the serializer (not a hand-
-    // interpolated string) so a version with a quote/backslash can't emit invalid JSON.
-    Files.writeString(outDir.resolve("version.json"), ghJson.encodeToString(VersionJson.serializer(), VersionJson(version)) + "\n")
-
+    val notes = m["notes"]?.let { Path.of(it) }?.takeIf(Files::isRegularFile)?.let(Files::readString)
     val zipUrl = m["zip-url"] ?: resolveReleaseZipUrl(version)
+    writeWebsiteArtifacts(version, outDir, zipUrl, notes, HttpBytesFetcher)
+}
+
+fun writeWebsiteArtifacts(
+    version: String,
+    outDir: Path,
+    zipUrl: String,
+    notes: String?,
+    download: UrlBytesFetcher,
+) {
     // github-release .zip AND it must carry the version (guards a wrong --zip-url override; the
     // version-in-plugin-version check below backstops via the real bytes).
     require(GITHUB_RELEASE_ZIP.matches(zipUrl) && version in zipUrl) {
         "release ZIP URL must be a github release .zip containing version '$version', got: $zipUrl"
     }
-    val coords = extractPluginCoordinates(HttpBytesFetcher.fetch(zipUrl))
+    val coords = extractPluginCoordinates(download.fetch(zipUrl))
     require(version in coords.version) { "release version '$version' not in plugin version '${coords.version}'" }
 
-    val notesFile = m["notes"]?.let { Path.of(it) }
-    val notes = notesFile?.takeIf { Files.isRegularFile(it) }?.let { Files.readString(it) }
+    Files.createDirectories(outDir)
+    Files.writeString(outDir.resolve("version.json"), ghJson.encodeToString(VersionJson.serializer(), VersionJson(version)) + "\n")
+
     val xml = renderUpdatePluginsXml(coords, zipUrl, markdownToHtml(notes, version))
     outDir.resolve("updatePlugins.xml").let { Files.writeString(it, xml) }
 

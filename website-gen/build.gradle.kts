@@ -1,4 +1,4 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; give the description alignment test the plugin.xml path.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; configure the description alignment test and the isolated fixture preview.
 plugins {
     kotlin("jvm")
     kotlin("plugin.serialization")
@@ -89,3 +89,18 @@ val generateWebsite = tasks.register<JavaExec>("generateWebsite") {
 }
 
 // `generateJdkModel` moved to :installer-gen (it owns JDK detection now).
+
+
+tasks.register<JavaExec>("generateWebsitePreview") {
+    group = "verification"
+    description = "Generate local website artifacts with fixture metadata and locally built ZIPs."
+    mainClass.set("com.jonnyzzz.mcpSteroid.websitegen.WebsitePreviewKt")
+    classpath = sourceSets["test"].runtimeClasspath
+
+    doFirst {
+        args = listOf(rootProject.projectDir.absolutePath) +
+            listOf("previewSource", "previewPluginZip", "previewDevrigZip").map { name ->
+                providers.gradleProperty(name).orNull ?: error("Set -P$name to run the local website preview")
+            }
+    }
+}

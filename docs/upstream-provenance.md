@@ -4,7 +4,7 @@ This is the public, factual record of where this repository's code comes from. I
 fact:
 
 - **Immutable facts** come from Git objects: the pinned upstream commit, its tree, its file blobs and their
-  hashes. Anyone with a clone that contains the commit can reproduce them offline, at any later date.
+  hashes. Anyone with a clone that contains the commit can reproduce them from Git objects at any later date.
 - **Hosting facts** come from the GitHub REST API: repository IDs, fork relationship, visibility, branch tips
   and pull requests. They describe GitHub's state at the observation time and can change. Refresh them only
   with the read-only API calls below, and append a new dated observation; never edit an earlier one.
@@ -126,7 +126,8 @@ with no renames or copies under `git diff -M -C --find-copies-harder`.
 
 ## How the repository checks this record
 
-- `./gradlew :buildSrc:test` runs offline, without Git history. `UpstreamProvenanceTest` checks the manifest
+- `./gradlew :buildSrc:test` checks the snapshot without requiring Git history. The wider build-logic suite
+  also includes a live JetBrains product-feed test. `UpstreamProvenanceTest` checks the manifest
   against its pinned SHA-256 and this record's blob IDs; it also proves that an altered blob, a missing or
   duplicate record, or a substituted path (same total count) is detected. `UpstreamChangeNoticeTest` checks
   the change notices; `PackagedLegalFilesTest` checks NOTICE and the packaged legal files.
@@ -152,12 +153,13 @@ for f in LICENSE NOTICE EULA README.md VERSION; do
 done
 ```
 
-Immutable facts, offline, from the root of a clone that contains both commits:
+Compare the pinned revision with GitHub and reproduce the Git evidence from a clone that contains both commits:
 
 ```sh
 set -eu
 base=1c71281651238ddff5b19e11c00ebf0dafe05f93
 reviewed=bfe38007117cd2f6ae90199caffb61db46aabd5a
+gh api "repos/JetBrains/mcp-steroid/commits/$base" --jq '{sha,tree:.commit.tree.sha,parents:[.parents[].sha]}'
 git show -s --format='%H %T %P %aI %cI %s' "$base"
 git ls-tree -r "$base" | awk '{print $1}' | sort | uniq -c
 git merge-base --is-ancestor "$base" "$reviewed"
@@ -188,9 +190,8 @@ for name in ("LICENSE", "NOTICE", "EULA", "README.md", "VERSION"):
 PY
 ```
 
-Without network access, an upstream checkout from any source works as long as `git cat-file -t
-1c71281651238ddff5b19e11c00ebf0dafe05f93` prints `commit`; the commit ID itself authenticates the tree and
-every blob.
+The Git and Python commands use the clone's local objects. The GitHub API calls verify the hosting
+metadata and require network access.
 
 ## What this record does not establish
 
@@ -202,5 +203,17 @@ baseline requires a separately reviewed decision and regenerated evidence.
 
 ## Later observations
 
-Append each new observation below as its own dated section, with the query time in UTC and only the values
-that changed.
+Append each new observation below as its own dated section, with the query time in UTC.
+
+### Observation of 14 December 2026
+
+The public GitHub REST API was checked at 06:28:07–06:28:10 UTC before this documentation change.
+Both `main` tips remained at the pinned baseline. The repository IDs and the fork's parent and source
+matched the 13 December observation.
+
+[PR #6](https://github.com/jonnyzzz/mcp-steroid/pull/6) remained open on `notice-based-on-jetbrains`,
+with base `main` at `1c71281651238ddff5b19e11c00ebf0dafe05f93` and observed head
+[`a8514ab3480185c818e1da1639865fb7fd2df7a7`](https://github.com/jonnyzzz/mcp-steroid/commit/a8514ab3480185c818e1da1639865fb7fd2df7a7).
+At that head `VERSION` was `0.128`. The branch was 21 commits ahead of the base and 0 behind. The GitHub
+API reported 74 changed paths. The local Git comparison with rename and copy detection counted
+54 modified, 12 added and 8 deleted paths.

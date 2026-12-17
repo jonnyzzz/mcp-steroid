@@ -1,5 +1,5 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
-// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork.
+// Modified by the fork maintainers in 2026: print the upstream notice in devrig --version and use plain "JetBrains"; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; describe supported IntelliJ-based IDEs in CLI help.
 package com.jonnyzzz.mcpSteroid.devrig
 
 import com.github.ajalt.clikt.core.CliktCommand
@@ -398,7 +398,7 @@ class DevrigRootCommand(
     private val tools: List<CliToolSpec> = devrigCliTools(),
 ) : JsonDevrigCliktCommand(
     name = "devrig",
-    help = "Give coding agents deterministic access to JetBrains IDE capabilities.",
+    help = "Give coding agents deterministic access to IntelliJ Platform capabilities.",
     selected = selected,
     parent = null,
     invokeWithoutSubcommand = true,
@@ -583,7 +583,7 @@ private class InstallPluginCommand(
     parent: DevrigCliktCommand,
 ) : DevrigCliktCommand(
     name = "plugin",
-    help = "Install MCP Steroid into locally running JetBrains IDEs.",
+    help = "Install MCP Steroid into locally running IntelliJ-based IDEs.",
     selected = selected,
     parent = parent,
 ) {
@@ -687,7 +687,7 @@ private class BackendCommand(
     parent: DevrigCliktCommand,
 ) : JsonDevrigCliktCommand(
     name = "backend",
-    help = "Inspect and manage JetBrains IDE backends.",
+    help = "Inspect and manage IntelliJ-based IDE backends.",
     selected = selected,
     parent = parent,
     invokeWithoutSubcommand = true,

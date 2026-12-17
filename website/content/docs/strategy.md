@@ -6,7 +6,7 @@ group: "Vision"
 aliases:
   - /strategy/
 ---
-<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; classify Android Studio as an IntelliJ-based IDE. -->
 
 ## Reliable code changes for AI agents
 
@@ -34,7 +34,7 @@ lower token usage, and less rework on the human side than the same AI agents wit
 
 ### Phase 1: Plugin distribution (current)
 
-Today MCP Steroid runs as a plugin inside JetBrains IDEs. A developer connects their AI agent 
+Today MCP Steroid runs as a plugin inside IntelliJ-based IDEs. A developer connects their AI agent
 (Claude Code, Codex, Gemini, or any MCP client) to a running IDE instance -- IntelliJ IDEA, PyCharm, Android Studio, Rider, and others -- where their project is already open.
 
 ### Phase 2: Fine-tune -- evals, benchmarks, learn, and iterate

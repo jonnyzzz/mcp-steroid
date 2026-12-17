@@ -4,9 +4,9 @@ description: "The IDE actions devrig and MCP Steroid give your coding agent, who
 weight: 12
 group: "Getting Started"
 ---
-<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently. -->
+<!-- Modified by the fork maintainers in 2026: use JetBrains product names consistently; classify Android Studio as an IntelliJ-based IDE. -->
 
-Once [devrig](/docs/devrig/) connects your agent to a JetBrains IDE through MCP Steroid,
+Once [devrig](/docs/devrig/) connects your agent to an IntelliJ-based IDE through MCP Steroid,
 the agent stops guessing through file edits and calls the IDE's real semantic actions.
 
 ## What your AI agent can do
@@ -43,7 +43,7 @@ the agent stops guessing through file edits and calls the IDE's real semantic ac
 ## Works with your agents and IDEs
 
 Use it with MCP-capable coding agents &mdash; including Claude, Codex, Gemini, Cursor, and OpenCode &mdash;
-and with IntelliJ-family IDEs such as IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, and Android Studio.
+and with IntelliJ-based IDEs such as IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, and Android Studio.
 
 <div class="agents-list">
     <span class="agent-badge">Claude</span>

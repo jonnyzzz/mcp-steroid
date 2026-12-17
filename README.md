@@ -1,4 +1,4 @@
-<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork. -->
+<!-- Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; use JetBrains product names consistently; use plain "JetBrains"; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; say who maintains this fork; link the provenance record and clarify supported IDEs. -->
 # MCP Steroid
 
 <p align="center">
@@ -43,7 +43,7 @@ entire IntelliJ Platform API surface — all inside the running IDE's JVM.
 
 ### One bridge, every IDE
 
-A single `devrig` process connects your AI Agent to **all** the JetBrains IDEs running on
+A single `devrig` process connects your AI Agent to the supported IntelliJ-based IDEs running on
 your machine at once — each open on a different project — and can download and start more on demand.
 
 <p align="center">
@@ -116,11 +116,11 @@ devrig install gemini
 devrig install plugin
 ```
 
-`devrig install plugin` installs (or updates) the MCP Steroid plugin into every JetBrains IDE currently running on your machine — each IDE asks for your confirmation with its own native install dialog, so nothing is installed silently. Alternatively, install **MCP Steroid** from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/30019-mcp-steroid) (search **MCP Steroid** in **Settings > Plugins > Marketplace**).
+`devrig install plugin` installs (or updates) the MCP Steroid plugin into supported IntelliJ-based IDEs currently running on your machine — each IDE asks for your confirmation with its own native install dialog, so nothing is installed silently. Alternatively, install **MCP Steroid** from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/30019-mcp-steroid) (search **MCP Steroid** in **Settings > Plugins > Marketplace**).
 
 **Requirements**
 
-- A JetBrains IDE — IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, or Android Studio.
+- An IntelliJ-based IDE such as IntelliJ IDEA, PyCharm, GoLand, WebStorm, Rider, CLion, or Android Studio.
 - A standard desktop IDE runs with a real display: the normal GUI on macOS/Windows, or under **Xvfb** (a virtual X display) on Linux/CI. Plain non-backend headless mode is unsupported (best-effort, see [#177](https://github.com/jonnyzzz/mcp-steroid/issues/177)); a frontendless Remote Development backend is supported. Backend product mode, not the presence of a client window or the raw AWT-headless flag alone, determines that distinction — see [Running devrig in CI](https://devrig.dev/docs/running-on-ci/).
 - An MCP-compatible AI agent (Claude Code, Codex, or Gemini).
 
@@ -264,7 +264,7 @@ The server runs **inside the IDE's JVM process** — no inter-process communicat
 
 Eugene Petrenko ([@jonnyzzz](https://linkedin.com/in/jonnyzzz)) maintains this fork of [JetBrains/mcp-steroid](https://github.com/JetBrains/mcp-steroid). The upstream source is licensed under the Apache License, Version 2.0. This fork is not affiliated with, sponsored by, or endorsed by JetBrains. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and attribution.
 
-The fork contains changes that are not part of the upstream repository. Each changed upstream file carries a notice saying so, and the Git history records every change.
+The [upstream provenance record](docs/upstream-provenance.md) documents the pinned source and dated GitHub observations. Each changed upstream file carries a change notice, and the Git history records every change.
 
 Read more:
 - [MCP Steroid Is Now Open Source](https://jonnyzzz.com/blog/2026/04/07/mcp-steroid-open-source/) — announcement and project history

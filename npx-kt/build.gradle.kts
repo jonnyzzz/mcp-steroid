@@ -1,11 +1,13 @@
-// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte, including the nested plugin ZIP.
+// Modified by the fork maintainers in 2026: add the attribution to JetBrains/mcp-steroid; ship one NOTICE and name the intellij-community dependency; call the project a fork of JetBrains/mcp-steroid; check the packaged EULA, NOTICE and LICENSE byte-for-byte, including the nested plugin ZIP, and verify the bundled dependency license index.
 import com.jonnyzzz.mcpSteroid.gradle.GenerateMetadataTask
+import com.jonnyzzz.mcpSteroid.gradle.checkBundledLicenseIndex
 import com.jonnyzzz.mcpSteroid.gradle.checkPackagedLegalFiles
 import com.jonnyzzz.mcpSteroid.gradle.legalFilesInZip
 import com.jonnyzzz.mcpSteroid.gradle.topLevelDirOfZip
 import com.jonnyzzz.mcpSteroid.gradle.zipEntryBytes
 import com.jonnyzzz.mcpSteroid.gradle.VerifyClassFileVersionTask
 import com.jonnyzzz.mcpSteroid.gradle.configurePathingJarClasspath
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.attributes.Usage
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.time.Duration
@@ -489,6 +491,9 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
         val distBytes = zip.readBytes()
         val nestedPlugin = zipEntryBytes(distBytes, pluginPrefix + "ij-plugin.zip")
             ?: error("$distName has no ij-plugin.zip")
+        check(nestedPlugin.contentEquals(ijPluginZipFile.get().readBytes())) {
+            "The nested plugin must match the standalone plugin ZIP"
+        }
         val nestedPluginDir = topLevelDirOfZip(nestedPlugin)
         checkPackagedLegalFiles(
             rootProject.projectDir,
@@ -498,6 +503,40 @@ val verifyBundledLibraries = tasks.register("verifyBundledLibraries") {
                 "the plugin ZIP nested in the devrig ZIP" to legalFilesInZip(nestedPlugin, nestedPluginDir),
             ),
         )
+
+        val licenseIndex = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "licenses/README.md")) {
+            "Missing bundled license index"
+        }
+        check(licenseIndex.contentEquals(rootProject.file("npx-kt/src/main/dist/licenses/README.md").readBytes())) {
+            "The packaged license index must match the source index"
+        }
+        val unversionedJars = configurations.runtimeClasspath.get().incoming.artifacts.artifacts.mapNotNull { artifact ->
+            val module = artifact.id.componentIdentifier as? ModuleComponentIdentifier
+            if (module != null && artifact.file.name == "${module.module}.jar") {
+                "lib/${artifact.file.name}" to module.version
+            } else {
+                null
+            }
+        }.toMap()
+        checkBundledLicenseIndex(licenseIndex.decodeToString(), "devrig", devrigVersion, allFiles, unversionedJars)
+
+        val downloaderJar = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "lib/intellij-downloader-$devrigVersion.jar")) {
+            "Missing bundled IntelliJ IDE downloader"
+        }
+        for (name in listOf("7z.exe", "7z.dll", "License.txt")) {
+            val payload = checkNotNull(zipEntryBytes(distBytes, pluginPrefix + "7z/$name")) {
+                "Missing Windows x64 7-Zip file: $name"
+            }
+            check(zipEntryBytes(downloaderJar, "7z/win-x64/$name")?.contentEquals(payload) == true) {
+                "The downloader's Windows x64 7-Zip payload differs: $name"
+            }
+            if (name == "License.txt") {
+                check(zipEntryBytes(downloaderJar, "7z/$name")?.contentEquals(payload) == true &&
+                    zipEntryBytes(distBytes, pluginPrefix + "licenses/seven-zip/$name")?.contentEquals(payload) == true) {
+                    "The 7-Zip license copies differ"
+                }
+            }
+        }
 
         val ijPluginZipEntry = "ij-plugin.zip"
         check(ijPluginZipEntry in allFiles) {
