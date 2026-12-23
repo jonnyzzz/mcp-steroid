@@ -36,8 +36,7 @@ class AnalyticsThrottle(
                     val sentAt = numbers.getOrNull(0)
                     val heldBack = numbers.getOrNull(1) ?: 0
                     val time = now()
-                    // A time in the future is from a clock that was wrong
-                    val isDue = sentAt == null || time - sentAt !in 0 until periodOf(event).inWholeMilliseconds
+                    val isDue = sentAt == null || isDue(event, sentAt, time)
                     write(file, if (isDue) "$time 0" else "$sentAt ${heldBack + 1}")
                     if (isDue) heldBack.toInt() else null
                 }
@@ -69,6 +68,15 @@ class AnalyticsThrottle(
         /** They only say that somebody uses it. */
         private val PRESENCE = setOf("heartbeat", "started", "session_initialized", "mcp_session_initialized", "plugin_startup_per_project")
 
-        fun periodOf(event: String): Duration = if (event in PRESENCE) 12.hours else 1.hours
+        private fun periodOf(event: String): Duration = if (event in PRESENCE) 12.hours else 1.hours
+
+        private fun isDue(event: String, sentAt: Long, now: Long): Boolean {
+            // A time in the future is from a clock that was wrong
+            if (now - sentAt !in 0 until periodOf(event).inWholeMilliseconds) return true
+            // To count the installations in use on each day, which PostHog counts in UTC
+            return event in PRESENCE && now / DAY != sentAt / DAY
+        }
+
+        private val DAY = 24.hours.inWholeMilliseconds
     }
 }

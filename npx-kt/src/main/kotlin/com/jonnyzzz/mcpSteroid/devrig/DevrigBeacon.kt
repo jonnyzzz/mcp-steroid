@@ -116,7 +116,7 @@ class DevrigBeacon(
         }
     }
 
-    /** [AnalyticsThrottle] lets one through every 12 hours. */
+    /** [AnalyticsThrottle] lets one through every 12 hours, and on each day. */
     fun runHeartbeat() {
         scope.launch {
             while (isActive) {

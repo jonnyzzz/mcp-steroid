@@ -29,6 +29,18 @@ class AnalyticsThrottleTest {
     }
 
     @Test
+    fun `sends a heartbeat on each day, even within 12 hours`(@TempDir folder: Path) {
+        val throttle = throttle(folder)
+        // From 8:00 UTC to 23:00, and 1:00
+        time += 15 * hour
+        assertEquals(0, throttle.takeTurn("heartbeat", emptyMap()))
+        time += 2 * hour
+        assertEquals(0, throttle.takeTurn("heartbeat", emptyMap()))
+        time += 2 * hour
+        assertNull(throttle.takeTurn("heartbeat", emptyMap()))
+    }
+
+    @Test
     fun `sends other events every hour, and errors apart from successes`(@TempDir folder: Path) {
         val throttle = throttle(folder)
         assertEquals(0, throttle.takeTurn("exec_code", mapOf("result" to "success")))
