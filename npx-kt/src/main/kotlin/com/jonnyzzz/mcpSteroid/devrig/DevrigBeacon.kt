@@ -8,8 +8,7 @@ import com.posthog.server.PostHog
 import com.posthog.server.PostHogCaptureOptions
 import com.posthog.server.PostHogConfig
 import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import java.time.Instant
 import java.util.UUID
 import kotlin.io.path.readText
 import kotlin.time.Duration.Companion.minutes
@@ -99,7 +98,7 @@ class DevrigBeacon(
             val opts = PostHogCaptureOptions.builder()
             enrichedProperties.forEach { (key, value) -> opts.property(key, value) }
             opts.appendFeatureFlags(false)
-            opts.timestamp(LocalDateTime.now().toInstant(ZoneOffset.UTC))
+            opts.timestamp(Instant.now())
 
             scope.launch {
                 try {

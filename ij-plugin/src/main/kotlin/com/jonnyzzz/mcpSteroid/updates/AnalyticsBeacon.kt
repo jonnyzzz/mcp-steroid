@@ -4,6 +4,7 @@ package com.jonnyzzz.mcpSteroid.updates
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationInfo
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
@@ -23,8 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import java.time.Instant
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 
@@ -54,6 +54,8 @@ class AnalyticsBeacon(
     private val throttle = AnalyticsThrottle(PathManager.getSystemDir().resolve("mcp-steroid").resolve("analytics"))
 
     private val posthog: PostHogInterface? by lazy {
+        // Tests must not send real events
+        if (ApplicationManager.getApplication().isUnitTestMode) return@lazy null
         try {
             val config = PostHogConfig
                 .builder("phc_IPtbjwwy9YIGg0YNHNxYBePijvTvHEcKAjohah6obYW")
@@ -153,7 +155,7 @@ class AnalyticsBeacon(
         opts.property("plugin_version", pluginVersion)
 
         opts.appendFeatureFlags(false)
-        opts.timestamp(LocalDateTime.now().toInstant(ZoneOffset.UTC))
+        opts.timestamp(Instant.now())
 
         ph.capture(distinctId(), "ide_$event", opts.build())
     }
