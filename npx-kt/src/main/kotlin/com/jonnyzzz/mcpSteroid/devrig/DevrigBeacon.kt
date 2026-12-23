@@ -1,6 +1,7 @@
 /* Copyright 2025-2026 Eugene Petrenko (mcp@jonnyzzz.com); Copyright 2025-2026 JetBrains. Use of this source code is governed by the Apache 2.0 license. */
 package com.jonnyzzz.mcpSteroid.devrig
 
+import com.jonnyzzz.mcpSteroid.analytics.AnalyticsThrottle
 import com.jonnyzzz.mcpSteroid.logger
 import com.jonnyzzz.mcpSteroid.testHelper.CloseableStack
 import com.posthog.server.PostHog
@@ -30,6 +31,8 @@ class DevrigBeacon(
 
     private val job = SupervisorJob().also { lifetime.registerCleanupAction { it.cancel() } }
     private val scope = CoroutineScope(CoroutineName("DevrigBeacon") + Dispatchers.IO + job)
+
+    private val throttle = AnalyticsThrottle(homePaths.home.resolve("analytics"))
 
     private val posthog by lazy {
         // Opt-out for unit tests (set in :npx-kt:test) so they never reach PostHog over the network.
@@ -82,6 +85,7 @@ class DevrigBeacon(
     fun capture(event: String, properties: Map<String, Any> = emptyMap()) {
         try {
             val ph = posthog ?: return
+            val heldBack = throttle.takeTurn(event, properties) ?: return
 
             val distinctId = distinctId()
 
@@ -90,6 +94,7 @@ class DevrigBeacon(
 
             enrichedProperties["devrig_version"] = DevrigVersionMetadata.getDevrigVersion()
             enrichedProperties["devrig_host"] = distinctId
+            enrichedProperties["held_back"] = heldBack
 
             val opts = PostHogCaptureOptions.builder()
             enrichedProperties.forEach { (key, value) -> opts.property(key, value) }
@@ -112,6 +117,7 @@ class DevrigBeacon(
         }
     }
 
+    /** [AnalyticsThrottle] lets one through every 12 hours. */
     fun runHeartbeat() {
         scope.launch {
             while (isActive) {

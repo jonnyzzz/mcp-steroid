@@ -4,7 +4,7 @@ package com.jonnyzzz.mcpSteroid.updates
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationInfo
-import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
@@ -12,6 +12,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.registry.Registry
 import com.jonnyzzz.mcpSteroid.PluginDescriptorProvider
+import com.jonnyzzz.mcpSteroid.analytics.AnalyticsThrottle
 import com.posthog.server.PostHog
 import com.posthog.server.PostHogCaptureOptions
 import com.posthog.server.PostHogConfig
@@ -41,6 +42,8 @@ inline val analyticsBeacon: AnalyticsBeacon get() = service()
  * - status_score events (0-100 score as dedicated metric)
  * - mcp_session_initialized events (MCP client + server name/version on handshake)
  *
+ * [AnalyticsThrottle] limits how often each kind goes out. The property held_back is the number of those since the last one.
+ *
  * Registry key: mcp.steroid.analytics.enabled (default: true)
  */
 @Service(Service.Level.APP)
@@ -48,6 +51,7 @@ class AnalyticsBeacon(
     private val coroutineScope: CoroutineScope
 ) : Disposable {
     private val log = thisLogger()
+    private val throttle = AnalyticsThrottle(PathManager.getSystemDir().resolve("mcp-steroid").resolve("analytics"))
 
     private val posthog: PostHogInterface? by lazy {
         try {
@@ -97,7 +101,9 @@ class AnalyticsBeacon(
 
         coroutineScope.launch(Dispatchers.IO) {
             try {
+                val heldBack = throttle.takeTurn(event, properties) ?: return@launch
                 val enrichedProps = properties.toMutableMap()
+                enrichedProps["held_back"] = heldBack
 
                 // Add project ID if project is provided
                 if (project != null) {
